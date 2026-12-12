@@ -408,7 +408,7 @@ function afficherChef(d) {
   const c = d.chef;
   if (!c.disponible) {
     $('sous-chef').textContent = '';
-    $('chef').replaceChildren(h('div', { class: 'vide' }, h('div', null, c.indication), h('div', { class: 'faint', style: 'margin-top:.3rem' }, 'Dans .env : HISTORIQUE_AGENT=~/.claude/projects')));
+    $('chef').replaceChildren(h('div', { class: 'vide' }, h('div', null, c.indication), h('div', { class: 'faint', style: 'margin-top:.3rem' }, 'Dans .env : HISTORIQUE_AGENT = dossier des transcriptions JSONL (voir README.md, section Tableau)')));
     return;
   }
   const seg = [['entree', 'c-e', 'Entrée'], ['sortie', 'c-s', 'Sortie'], ['cache_creation', 'c-w', 'Cache écrit']];
