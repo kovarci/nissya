@@ -401,6 +401,38 @@ async function statut() {
   for (const [p, l] of Object.entries(cfg.profils)) console.log(`  profil ${p.padEnd(7)}: ${l.join(' > ')}`);
   return 0;
 }
+// Une question neutre à chaque travailleur texte configuré, en parallèle et sans cache : valide les clés d'un coup.
+const SONDE = 'Réponds seulement : ok';
+const secondes = s => `${s.toFixed(1).replace('.', ',')} s`;
+async function sonder(opts) {
+  const textes = Object.keys(cfg.workers).filter(n => cfg.workers[n].type !== 'cli');
+  const noms = opts.via ? opts.via.split(',') : textes.filter(n => cfg.workers[n].actif !== false);
+  const desactives = opts.via ? 0 : textes.length - noms.length, delai = Number(opts.delai || 60);
+  log(`sonde ${noms.length} travailleur(s) texte : question neutre, sans cache${desactives ? ` (${desactives} désactivé(s) exclu(s))` : ''}…`);
+  const lignes = await Promise.all(noms.map(async nom => {
+    const w = cfg.workers[nom];
+    if (w?.type === 'cli') return [nom, 'sauté', 'agent : non sondé (voir statut)'];
+    const s = etat(nom);
+    if (s !== 'ok') return [nom, 'sauté', s];
+    const t0 = Date.now();
+    try {
+      const { jetons } = w.type === 'gemini' ? await gemini({ ...w, delai }, [{ text: SONDE }]) : await openai({ ...w, delai }, SONDE);
+      const d = (Date.now() - t0) / 1000;
+      noter({ cmd: 'sonder', travailleur: nom, modele: w.modele, resultat: 'ok', duree: Math.round(d), jetons });
+      return [nom, 'ok', `${secondes(d)}  ${w.modele}`];
+    } catch (e) {
+      const d = (Date.now() - t0) / 1000, quota = e instanceof ErreurQuota;
+      const msg = String(e.name === 'AbortError' ? `délai de ${delai} s dépassé` : e.cause?.code || e.message);
+      if (quota) pauser(nom, msg);
+      noter({ cmd: 'sonder', travailleur: nom, modele: w.modele, resultat: quota ? 'quota' : 'echec', duree: Math.round(d), erreur: msg.slice(0, 200) });
+      return [nom, quota ? 'quota' : 'erreur', `${secondes(d)}  ${msg.slice(0, 120)}`];
+    }
+  }));
+  for (const [nom, r, x] of lignes) console.log(`  ${nom.padEnd(11)} ${r.padEnd(7)} ${x}`);
+  const ok = lignes.filter(l => l[1] === 'ok').length, sondes = lignes.filter(l => l[1] !== 'sauté').length;
+  log(`${ok}/${sondes} ok${sondes < lignes.length ? `, ${lignes.length - sondes} non sondé(s)` : ''}`);
+  return !sondes ? 4 : ok === sondes ? 0 : 1;
+}
 function journal(n) {
   const l = lire(path.join(JOURNAL, 'journal.jsonl')).split('\n').filter(Boolean).map(x => JSON.parse(x));
   for (const e of l.slice(-n)) console.log(`${new Date(e.quand).toLocaleString('sv-SE').slice(0, 16)}  ${e.cmd.padEnd(6)} ${String(e.travailleur).padEnd(11)} ${e.resultat}${e.duree != null ? ` ${e.duree} s` : ''}`);
@@ -422,6 +454,7 @@ function competence(dossier) {
 
 const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   statut                                     qui est disponible
+  sonder [--via a,b] [--delai 60]            une question neutre à chaque travailleur texte : valide les clés
   agir --brief b.md [--dans dossier] [--critere "cmd"] [--essais 2] [--via a,b] [--delai s]
   texte "question" [--fichier f]... [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
@@ -456,6 +489,7 @@ async function main() {
   }
   switch (cmd) {
     case 'statut': return statut();
+    case 'sonder': return sonder(opts);
     case 'agir': return agir(opts);
     case 'texte': return texte(opts, pos.join(' '));
     case 'resumer': return resumer(opts, pos[0]);

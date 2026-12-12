@@ -9,6 +9,7 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 | Commande | Rôle |
 |---|---|
 | `node nissya.mjs statut` | travailleurs disponibles, reste estimé du jour |
+| `node nissya.mjs sonder [--via a,b]` | une question neutre à chaque travailleur texte configuré, sans cache : une ligne chacun, ok ou erreur et durée (valide les clés d'un coup) |
 | `node nissya.mjs agir --brief b.md --dans <dossier> --critere "<cmd>" --essais 2` | un agent gratuit modifie le dossier ; le critère décide du succès |
 | `node nissya.mjs meilleur --brief b.md --dans <dépôt> --critere "<cmd>" [--n 3]` | N agents en parallèle, chacun dans un worktree ; le diff du premier qui passe le critère est appliqué |
 | `node nissya.mjs texte "question" --fichier a.md [--sortie r.md]` | réponse texte : gros documents, traductions |
@@ -73,7 +74,7 @@ Non retenus faute d'offre gratuite vérifiée : API Mistral (payante), GitHub Mo
 
 1. Copier `env.exemple` en `.env` et remplir les clés utiles (`.env` est ignoré par git). `ovhcloud` marche sans clé.
 2. Installer les agents voulus (voir le site de chacun), par exemple `npm i -g @openai/codex` puis `codex` une fois pour se connecter.
-3. `node nissya.mjs statut`
+3. `node nissya.mjs statut`, puis `node nissya.mjs sonder` : une ligne par travailleur texte, ok ou l'erreur reçue (clé refusée, modèle inconnu, quota)
 4. `node nissya.mjs competence ~/.claude/skills` (dossier des compétences de Claude Code)
 5. Essais sans aucun modèle : `node test/essai.mjs`
 

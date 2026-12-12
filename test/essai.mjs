@@ -23,7 +23,9 @@ const cfg = { max_caracteres: 20000, profils: { agir: ['f-quota', 'f-ok'], dec: 
     'f-var': { type: 'openai', base: 'http://127.0.0.1:18765/{FAUX_CHEMIN}', modele: 'var' },
     'f-sansvar': { type: 'openai', base: 'http://127.0.0.1:18765/{ESSAI_ABSENTE}/v1', modele: 'x' },
     'f-meil': { type: 'openai', base: API, modele: 'meil', limites: { rpj: 1 } },
-    'f-gem': { type: 'gemini', base: 'http://127.0.0.1:18765/v1beta', cle: 'FAUX_CLE', modele: 'g' } } };
+    'f-gem': { type: 'gemini', base: 'http://127.0.0.1:18765/v1beta', cle: 'FAUX_CLE', modele: 'g' },
+    'f-q429': { type: 'openai', base: API, modele: 'q429' },
+    'f-off': { type: 'openai', base: API, modele: 'off', actif: false } } };
 fs.writeFileSync(path.join(tmp, 'cfg.json'), JSON.stringify(cfg));
 fs.writeFileSync(path.join(tmp, 'brief.md'), 'ECRIRE 42 dans sortie.txt');
 fs.writeFileSync(path.join(tmp, 'verif.mjs'), "import fs from 'node:fs'; process.exit(fs.readFileSync('sortie.txt','utf8')==='42'?0:1);");
@@ -37,12 +39,13 @@ const lancer = args => new Promise(res => {
 let echecs = 0;
 const verifie = (nom, cond, out) => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}`); if (!cond) { echecs++; console.log(out); } };
 
-// Faux serveur : renvoie usage (OpenAI) ou usageMetadata (Gemini), compte les appels et garde le dernier corps.
+// Faux serveur : renvoie usage (OpenAI) ou usageMetadata (Gemini), 429 pour le modèle q429 ; compte les appels et garde le dernier corps.
 let appels = 0, dernier = '';
 const srv = http.createServer((q, r) => {
   let b = ''; q.on('data', d => b += d);
   q.on('end', () => {
     appels++; dernier = b; r.setHeader('content-type', 'application/json');
+    if (b.includes('"model":"q429"')) { r.statusCode = 429; return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
     r.end(JSON.stringify(/generateContent/.test(q.url)
       ? { candidates: [{ content: { parts: [{ text: 'réponse gemini' }] } }], usageMetadata: { promptTokenCount: 200, candidatesTokenCount: 100 } }
       : { choices: [{ message: { content: 'réponse factice 7' } }], usage: { prompt_tokens: 1000, completion_tokens: 500 } }));
@@ -147,6 +150,20 @@ fs.writeFileSync(path.join(tmp, 'long.json'), 'DEBUT' + 'y'.repeat(60000) + 'FIN
 r = await lancer(['resumer', 'long.json']);
 const m10 = JSON.parse(dernier).messages[0].content;
 verifie('resumer : ligne géante coupée, début et fin gardés', r.code === 0 && m10.includes('DEBUT') && m10.endsWith('FIN') && /lignes coupées/.test(m10) && m10.length < 20000, r.out + m10.length);
+// sonder : une question neutre à chaque travailleur texte, en parallèle, sans cache, une ligne chacun.
+n = appels;
+r = await lancer(['sonder', '--via', 'f-http,f-gem,f-mort,f-sanscle,f-q429,f-ok']);
+const ligne = (out, nom) => out.split('\n').find(l => l.trim().startsWith(nom + ' ')) || '';
+verifie('sonder : ok, erreur, quota et sautés, une ligne chacun (code 1)', r.code === 1 && /ok +\d+,\d s +x$/.test(ligne(r.out, 'f-http')) && /ok +\d+,\d s +g$/.test(ligne(r.out, 'f-gem'))
+  && /erreur/.test(ligne(r.out, 'f-mort')) && /sauté +clé ESSAI_SANS_CLE absente/.test(ligne(r.out, 'f-sanscle')) && /quota +\d+,\d s +HTTP 429/.test(ligne(r.out, 'f-q429'))
+  && /agent/.test(ligne(r.out, 'f-ok')) && /2\/4 ok, 2 non sondé/.test(r.out) && appels === n + 3, r.out);
+const sondes = jl().filter(e => e.cmd === 'sonder');
+verifie('sonder : journalisé, quota mis en pause', sondes.length === 4 && sondes.some(e => e.travailleur === 'f-q429' && e.resultat === 'quota') && pauses()['f-q429'], JSON.stringify(sondes));
+n = appels;
+r = await lancer(['sonder', '--via', 'f-http,f-gem']);
+const deux = appels - n, r3 = await lancer(['sonder']);
+verifie('sonder : sans cache, code 0 si tout répond ; par défaut ni agents ni désactivés', r.code === 0 && /2\/2 ok/.test(r.out) && deux === 2
+  && !/f-off|f-ok|f-quota/.test(r3.out) && /f-sanscle +sauté/.test(r3.out) && /1 désactivé/.test(r3.out), r.out + r3.out);
 srv.close();
 fs.rmSync(tmp, { recursive: true, force: true });
 
