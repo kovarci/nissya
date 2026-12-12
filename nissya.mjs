@@ -387,11 +387,11 @@ function texte(opts, question) {
   return repondre(opts, 'texte', [{ text: contenu }], contenu, 'texte', [question, contenu]);
 }
 const profilOu = (opts, p) => (opts.via || cfg.profils[p]) ? p : 'texte';
-function resumer(opts, f) {
+function resumer(opts, f, cmd = 'resumer') {
   if (!f) throw new Error('usage : resumer <fichier | -> [--consigne "…"] [--sortie f]');
   const consigne = `Résume ce journal ou cette sortie pour un chef qui ne lira pas l'original : état final, erreurs avec leurs lignes exactes, essais en échec, avertissements utiles. 15 lignes au plus.${opts.consigne ? `\nConsigne en plus : ${opts.consigne}` : ''}`;
   const contenu = `${consigne}\n\n===== ${nomEntree(f)} =====\n` + couper(lireEntree(f), budget() - consigne.length - 100);
-  return repondre(opts, profilOu(opts, 'resumer'), [{ text: contenu }], contenu, 'resumer', [consigne, contenu]);
+  return repondre(opts, profilOu(opts, 'resumer'), [{ text: contenu }], contenu, cmd, [consigne, contenu]);
 }
 const git = (dans, ...a) => spawnSync('git', ['-C', dans, ...a], { encoding: 'utf8', maxBuffer: 256e6 });
 // Fichier texte lisible de taille raisonnable ? (null : binaire ou trop gros)
@@ -501,6 +501,47 @@ async function sonder(opts) {
   log(`${ok}/${sondes} ok${sondes < lignes.length ? `, ${lignes.length - sondes} non sondé(s)` : ''}`);
   return !sondes ? 4 : ok === sondes ? 0 : 1;
 }
+// lancer : exécute une commande (shell, dossier courant), garde toute sa sortie, n'en montre que l'essentiel.
+const RE_ERREUR = /error|erreur|fail|échec|panic|exception|traceback|assert|✗|✖|not ok/i;
+function lignesErreur(l, max = 20) {
+  const r = [];
+  l.forEach((t, i) => {
+    if (!RE_ERREUR.test(t)) return;
+    const p = r.at(-1);
+    if (p && p.t === t && p.fin === i - 1) { p.fin = i; p.n++; } else r.push({ i: i + 1, t, fin: i, n: 1 });
+  });
+  const fmt = e => `${e.i}: ${e.t.length > 200 ? e.t.slice(0, 200) + '…' : e.t}${e.n > 1 ? ` (x${e.n})` : ''}`;
+  return [...r.slice(0, max).map(fmt), ...(r.length > max ? [`… ${r.length - max} autre(s) ligne(s) d'erreur`] : [])];
+}
+async function lancer(opts, commande) {
+  if (!commande.length) throw new Error('usage : lancer [--delai s] [--lignes n] [--resumer] -- <commande…>');
+  const ligne = commande.map(a => commande.length > 1 && /\s/.test(a) && !a.includes('"') ? `"${a}"` : a).join(' '), max = Number(opts.lignes || 40), delai = Number(opts.delai || 1800);
+  const b = fichierJournal('lancer'), t0 = Date.now();
+  let f = b + '.txt'; for (let k = 2; fs.existsSync(f); k++) f = `${b}-${k}.txt`; // deux lancements dans la même seconde ne partagent pas leur sortie
+  const code = await executer(ligne, process.cwd(), delai, f);
+  const d = (Date.now() - t0) / 1000, sortie = lire(f);
+  const l = sortie.split(/\r?\n/); if (l.at(-1) === '') l.pop();
+  console.log(`code ${code}, ${secondes(d)}, ${l.length} lignes, sortie complète : ${f}`);
+  let affiche = '', resume = false;
+  const dire = t => { console.log(t); affiche += t + '\n'; };
+  if (l.length <= max) { if (l.length) dire(l.join('\n')); }
+  else {
+    if (opts.resumer) {
+      const av = process.stdout.write, tampon = [];
+      process.stdout.write = (c, ...a) => { tampon.push(String(c)); return true; };
+      let rc; try { rc = await resumer({ ...opts, sortie: undefined }, f, 'lancer'); } finally { process.stdout.write = av; }
+      if (rc === 0) {
+        resume = true;
+        dire(tampon.join('').replace(/^\[nissya\].*\n/gm, '').trim());
+      }
+    }
+    if (!resume) { const e = lignesErreur(l); if (e.length) dire('erreurs :\n' + e.join('\n')); }
+    dire(`${Math.min(15, l.length)} dernières lignes :\n` + l.slice(-15).join('\n'));
+  }
+  // Avec un résumé, la ligne « lancer » est celle de l'appel au travailleur (limites, jetons) ; sinon une ligne locale.
+  if (!resume) noter({ cmd: 'lancer', travailleur: 'local', resultat: 'ok', code, duree: Math.round(d), journal: f, economise: Math.max(0, car4(sortie.length) - car4(affiche.length)) });
+  return code;
+}
 function journal(n) {
   const l = entrees().filter(e => e.quand);
   for (const e of l.slice(-n)) console.log(`${new Date(e.quand).toLocaleString('sv-SE').slice(0, 16)}  ${String(e.cmd).padEnd(6)} ${String(e.travailleur).padEnd(larg())} ${e.resultat}${e.duree != null ? ` ${e.duree} s` : ''}`);
@@ -528,6 +569,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   texte "question" [--fichier f|-]... [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
   resumer <fichier|-> [--consigne "…"] [--sortie f]   résumé d'un journal ou d'une sortie longue
+  lancer [--delai s] [--lignes n] [--resumer] -- <commande…>   exécute, garde la sortie, montre erreurs et fin
   relire [--dans dossier] [--base ref]       relecture du diff (RAS si rien)
   carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
   brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
@@ -540,10 +582,11 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur.`;
 // Options sans valeur.
-const DRAPEAUX = new Set(['discret', 'sans-cache']);
-const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port']);
+const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer']);
+const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes']);
 async function main() {
-  const [cmd, ...r] = process.argv.slice(2);
+  let [cmd, ...r] = process.argv.slice(2), commande = [];
+  if (cmd === 'lancer') { const i = r.indexOf('--'); if (i >= 0) { commande = r.slice(i + 1); r = r.slice(0, i); } }
   if (['aide', 'help', '--help', '-h'].includes(cmd)) { console.log(AIDE); return 0; }
   const opts = { fichier: [] }, pos = [];
   for (let i = 0; i < r.length; i++) {
@@ -571,6 +614,7 @@ async function main() {
     case 'carte': return carte(opts, pos[0]);
     case 'brief': return brief(opts, pos);
     case 'video': return video(opts, pos[0], pos.slice(1).join(' '));
+    case 'lancer': return lancer(opts, commande);
     case 'journal': return journal(Number(pos[0]) || 10);
     case 'competence': return competence(pos[0]);
     default: console.log(AIDE); return cmd ? 1 : 0;

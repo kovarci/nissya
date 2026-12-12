@@ -272,6 +272,37 @@ r = await lancer(['statut']);
 verifie('statut : cli texte affiché comme texte', /f-ctexte +texte +ok/.test(r.out) && /f-ok +agent/.test(r.out), r.out);
 r = await lancer(['texte', 'q', '--via', 'f-ok', '--sans-cache']);
 verifie('cli agent refusé comme travailleur texte', r.code === 4 && /agent, pas un travailleur texte/.test(r.out), r.out);
+
+// lancer : sortie gardée dans le journal du jour, rapport local ; --resumer par un travailleur, repli local sans travailleur.
+const nj = () => jl().length;
+n = appels;
+const script = path.join(tmp, 'sortie.mjs');
+fs.writeFileSync(script, "const n = Number(process.argv[2]), code = Number(process.argv[3] || 0);\nfor (let i = 1; i <= n; i++) { console.log(i === 3 ? 'ERREUR: boum' : i > 5 && i < 9 ? 'Test echoue: fail' : 'ligne ' + i); if (i === 2) console.error('stderr deux'); }\nprocess.exit(code);");
+const cmdl = (nl, code = 0) => ['--', 'node', script.replace(/\\/g, '/'), String(nl), String(code)];
+r = await lancer(['lancer', ...cmdl(5)]);
+verifie('lancer : sortie courte entière, ordre stdout/stderr, une ligne au journal, aucun appel', r.code === 0 && /^code 0, \d+,\d s, 6 lignes, sortie complète : /.test(r.out) && /ligne 1\nligne 2\nstderr deux\nERREUR: boum/.test(r.out)
+  && dernierJ().cmd === 'lancer' && dernierJ().travailleur === 'local' && appels === n, r.out);
+const fSortie = /sortie complète : (.+)/.exec(r.out)[1].trim();
+verifie('lancer : sortie complète dans le dossier du jour du journal', fSortie.startsWith(path.join(tmp, 'journal')) && fs.readFileSync(fSortie, 'utf8').includes('stderr deux'), fSortie);
+r = await lancer(['lancer', ...cmdl(100, 3)]);
+verifie('lancer : sortie longue, code de la commande, erreurs numérotées, répétition fusionnée, 15 dernières lignes', r.code === 3 && /^code 3, .*, 101 lignes/.test(r.out) && /erreurs :/.test(r.out) && /^4: ERREUR: boum/m.test(r.out)
+  && /^7: Test echoue: fail \(x3\)/m.test(r.out) && /15 dernières lignes :\nligne 86/.test(r.out) && /ligne 100$/.test(r.out.trim()) && !/^ligne 50$/m.test(r.out) && dernierJ().code === 3 && dernierJ().economise > 0, r.out);
+r = await lancer(['lancer', '--lignes', '200', ...cmdl(100)]);
+verifie('lancer --lignes : sortie entière si elle tient', r.code === 0 && /ligne 50/.test(r.out) && !/erreurs :/.test(r.out), r.out);
+fs.writeFileSync(path.join(tmp, 'beaucoup.mjs'), "for (let i = 0; i < 30; i++) console.log('error numero ' + i); for (let i = 0; i < 20; i++) console.log('fin ' + i);");
+r = await lancer(['lancer', '--', 'node', 'beaucoup.mjs']);
+verifie('lancer : 20 lignes d\'erreur au plus', (r.out.match(/^\d+: error numero/gm) || []).length === 20 && /10 autre/.test(r.out), r.out);
+r = await lancer(['lancer', '--delai', '1', '--', 'node', '-e', '"setTimeout(()=>{},20000)"']);
+verifie('lancer : délai dépassé, code 124', r.code === 124 && /^code 124/.test(r.out), r.out);
+n = appels;
+r = await lancer(['lancer', '--resumer', '--via', 'f-resume', ...cmdl(100)]);
+verifie('lancer --resumer : résumé du travailleur à la place des erreurs, 15 dernières lignes, une ligne de journal', r.code === 0 && /réponse factice 7/.test(r.out) && !/erreurs :/.test(r.out) && /15 dernières lignes/.test(r.out) && appels === n + 1
+  && JSON.parse(dernier).model === 'resume' && JSON.parse(dernier).messages[0].content.includes('stderr deux') && dernierJ().cmd === 'lancer' && dernierJ().travailleur === 'f-resume', r.out);
+const avant = nj();
+r = await lancer(['lancer', '--resumer', '--via', 'f-mort', ...cmdl(100, 2)]);
+verifie('lancer --resumer : sans travailleur, rapport local', r.code === 2 && /erreurs :/.test(r.out) && /15 dernières lignes/.test(r.out), r.out);
+r = await lancer(['lancer']);
+verifie('lancer sans commande : erreur', r.code === 1 && /usage : lancer/.test(r.out), r.out);
 srv.close();
 fs.rmSync(tmp, { recursive: true, force: true });
 
