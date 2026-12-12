@@ -20,6 +20,9 @@ const QUOTA = /rate.?limit|quota|\b429\b|too many requests|usage limit|limit rea
 const finSortie = t => t.split(/\r?\n/).filter(l => l.trim() && !/^\s+at\s/.test(l)).slice(-10).join('\n').slice(-2000);
 // Consigne courte en ASCII : passe sans souci par cmd.exe ; le vrai travail est dans le brief.
 const CONSIGNE = 'Lis le fichier .nissya-brief.md du dossier courant et execute-le en entier. Respecte son perimetre. Termine par ton rapport dans .nissya-rapport.md.';
+// Travailleur texte en ligne de commande : la demande est lue dans un dossier vide, la réponse écrite dans un fichier.
+const DEMANDE = '.nissya-demande.md', REPONSE = '.nissya-reponse.md';
+const CONSIGNE_TEXTE = `Lis ${DEMANDE} et reponds a la demande. Ecris ta reponse complete, et rien d'autre, dans ${REPONSE}. Ne lis ni ne modifie aucun autre fichier.`;
 const REGLES = `
 
 ---
@@ -164,7 +167,7 @@ function tuer(pid) {
 function executer(ligne, cwd, delaiS, sortie) {
   return new Promise(res => {
     const fd = fs.openSync(sortie, 'a');
-    const p = spawn(ligne, { cwd, shell: true, stdio: ['ignore', fd, fd], windowsHide: true, detached: process.platform !== 'win32' });
+    const p = spawn(ligne, { cwd, env: { ...process.env, PWD: cwd }, shell: true, stdio: ['ignore', fd, fd], windowsHide: true, detached: process.platform !== 'win32' });
     let delai = false, fini = false;
     const t = setTimeout(() => { delai = true; tuer(p.pid); }, delaiS * 1000);
     const fin = code => { if (fini) return; fini = true; clearTimeout(t); fs.closeSync(fd); res(delai ? 124 : (code ?? 1)); };
@@ -182,11 +185,28 @@ function finGit(dans) {
   const r = spawnSync('git', ['-C', dans, 'status', '--short'], { encoding: 'utf8' });
   if (r.status === 0) { const l = r.stdout.trim(); log(l ? `git status :\n${tete(l, 30)}` : 'git : aucun changement'); }
 }
+// Dossier temporaire vide, demande complète dans DEMANDE, réponse lue dans REPONSE (à défaut, sortie standard sans codes ANSI).
+const ANSI = /\x1b\[[0-9;?]*[A-Za-z]/g;
+async function cliTexte(w, contenu, base) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-texte-'));
+  try {
+    fs.writeFileSync(path.join(dir, DEMANDE), contenu);
+    const ligne = [w.cmd, ...w.args.map(a => a.replace('{modele}', w.modele || '').replace('{consigne}', CONSIGNE_TEXTE))].map(q).join(' ');
+    const sortie = base + '.sortie.txt', code = await executer(ligne, dir, w.delai || 300, sortie);
+    const brut = lire(sortie), fin = finSortie(brut);
+    if (code === 124) throw new Error(`délai dépassé (${w.delai || 300} s)`);
+    if (code !== 0 && QUOTA.test(fin)) throw new ErreurQuota(queue(fin, 3), null);
+    if (code !== 0) throw new Error(`code ${code} : ${queue(fin, 2).replace(ANSI, '').slice(0, 200)}`);
+    const rep = (lire(path.join(dir, REPONSE)).trim() || brut.replace(ANSI, '').trim());
+    if (!rep) throw new Error('réponse vide');
+    return { t: rep, jetons: { entree: car4(contenu.length), sortie: car4(rep.length) } };
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
 async function agir(opts) {
   if (!opts.brief) throw new Error('--brief <fichier.md> obligatoire');
   const dans = path.resolve(opts.dans || '.');
   if (!fs.existsSync(dans) || !fs.statSync(dans).isDirectory()) throw new Error(`dossier introuvable : ${dans}`);
-  const travailleurs = liste(opts, 'agir');
+  const travailleurs = liste(opts, 'agir').filter(n => cfg.workers[n].mode !== 'texte');
   if (!travailleurs.length) { log("aucun travailleur disponible : utilise l'agent mecanique"); return 4; }
   const essais = Number(opts.essais || 2), delai = Number(opts.delai || 1200);
   let brief = fs.readFileSync(opts.brief, 'utf8') + REGLES, i = 0, tentes = 0;
@@ -328,9 +348,10 @@ async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
   for (const nom of travailleurs) {
     const w = cfg.workers[nom], t0 = Date.now(), base = fichierJournal(nom);
     if (!brut && w.type !== 'gemini') { log(`${nom} sauté : ne lit pas les vidéos`); continue; }
+    if (w.type === 'cli' && w.mode !== 'texte') { log(`${nom} sauté : agent, pas un travailleur texte`); continue; }
     if (brut && w.contexte && taille / 3.5 > w.contexte) { log(`${nom} sauté : contexte trop petit (${w.contexte} tokens)`); continue; }
     try {
-      const { t: rep, jetons } = w.type === 'gemini' ? await gemini(w, parts) : await openai(w, brut);
+      const { t: rep, jetons } = w.type === 'gemini' ? await gemini(w, parts) : w.type === 'cli' ? await cliTexte(w, brut, base) : await openai(w, brut);
       fs.writeFileSync(base + '.txt', rep);
       purgerCache();
       fs.mkdirSync(path.join(JOURNAL, 'cache'), { recursive: true });
@@ -443,7 +464,7 @@ async function statut() {
   for (const [nom, w] of Object.entries(cfg.workers)) {
     const s = etat(nom);
     const r = reste(nom);
-    console.log(`  ${nom.padEnd(L)} ${(w.type === 'cli' ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${(w.modele || '').padEnd(24)}${r != null ? ` reste ~${r}/jour (rpj${w.compte ? `, compte ${w.compte}` : ''})` : ''}`);
+    console.log(`  ${nom.padEnd(L)} ${(w.type === 'cli' && w.mode !== 'texte' ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${(w.modele || '').padEnd(24)}${r != null ? ` reste ~${r}/jour (rpj${w.compte ? `, compte ${w.compte}` : ''})` : ''}`);
   }
   for (const [p, l] of Object.entries(cfg.profils)) console.log(`  profil ${p.padEnd(7)}: ${l.join(' > ')}`);
   return 0;
@@ -452,18 +473,18 @@ async function statut() {
 const SONDE = 'Réponds seulement : ok';
 const secondes = s => `${s.toFixed(1).replace('.', ',')} s`;
 async function sonder(opts) {
-  const textes = Object.keys(cfg.workers).filter(n => cfg.workers[n].type !== 'cli');
+  const textes = Object.keys(cfg.workers).filter(n => cfg.workers[n].type !== 'cli' || cfg.workers[n].mode === 'texte');
   const noms = opts.via ? opts.via.split(',') : textes.filter(n => cfg.workers[n].actif !== false);
   const desactives = opts.via ? 0 : textes.length - noms.length, delai = Number(opts.delai || 60);
   log(`sonde ${noms.length} travailleur(s) texte : question neutre, sans cache${desactives ? ` (${desactives} désactivé(s) exclu(s))` : ''}…`);
   const lignes = await Promise.all(noms.map(async nom => {
     const w = cfg.workers[nom];
-    if (w?.type === 'cli') return [nom, 'sauté', 'agent : non sondé (voir statut)'];
+    if (w?.type === 'cli' && w.mode !== 'texte') return [nom, 'sauté', 'agent : non sondé (voir statut)'];
     const s = etat(nom);
     if (s !== 'ok') return [nom, 'sauté', s];
     const t0 = Date.now();
     try {
-      const { jetons } = w.type === 'gemini' ? await gemini({ ...w, delai }, [{ text: SONDE }]) : await openai({ ...w, delai }, SONDE);
+      const { jetons } = w.type === 'gemini' ? await gemini({ ...w, delai }, [{ text: SONDE }]) : w.type === 'cli' ? await cliTexte({ ...w, delai }, SONDE, fichierJournal(nom)) : await openai({ ...w, delai }, SONDE);
       const d = (Date.now() - t0) / 1000;
       noter({ cmd: 'sonder', travailleur: nom, modele: w.modele, resultat: 'ok', duree: Math.round(d), jetons });
       return [nom, 'ok', `${secondes(d)}  ${w.modele}`];

@@ -10,9 +10,12 @@ const ICI = path.dirname(fileURLToPath(import.meta.url)), NISSYA = path.join(ICI
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-essai-'));
 const faux = path.join(ICI, 'faux.mjs').replace(/\\/g, '/');
 const cli = mode => ({ type: 'cli', cmd: 'node', args: [faux, mode] });
+const clit = (mode, plus = {}) => ({ type: 'cli', mode: 'texte', cmd: 'node', args: [faux, mode, '{consigne}'], ...plus });
 const API = 'http://127.0.0.1:18765/v1';
 const cfg = { max_caracteres: 20000, reprise_ms: 50, profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-sanscle', 'f-mort', 'f-http'], resumer: ['f-resume'] },
   workers: { 'f-quota': cli('quota'), 'f-ok': cli('ok'), 'f-dec': cli('decision'), 'f-pile': cli('pile'), 'f-travail': cli('travail'),
+    'f-ctexte': clit('texte', { entraine: false }), 'f-cstdout': clit('texte-stdout'), 'f-cquota': clit('texte-quota', { compte: 'fcq' }), 'f-clent': clit('texte', { delai: 1 }),
+    'f-cabsent': { type: 'cli', mode: 'texte', cmd: 'nissya-inexistant-xyz', args: [] },
     'f-mort': { type: 'openai', base: 'http://127.0.0.1:9/v1', modele: 'x' },
     'f-http': { type: 'openai', base: API, modele: 'x' },
     'f-priv': { type: 'openai', base: API, modele: 'prive', entraine: false },
@@ -38,7 +41,7 @@ const cfg = { max_caracteres: 20000, reprise_ms: 50, profils: { agir: ['f-quota'
 fs.writeFileSync(path.join(tmp, 'cfg.json'), JSON.stringify(cfg));
 fs.writeFileSync(path.join(tmp, 'brief.md'), 'ECRIRE 42 dans sortie.txt');
 fs.writeFileSync(path.join(tmp, 'verif.mjs'), "import fs from 'node:fs'; process.exit(fs.readFileSync('sortie.txt','utf8')==='42'?0:1);");
-const env = { ...process.env, NISSYA_CONFIG: path.join(tmp, 'cfg.json'), NISSYA_JOURNAL: path.join(tmp, 'journal'), FAUX_CLE: 'cle-factice', FAUX_CHEMIN: 'v1' };
+const env = { ...process.env, NISSYA_CONFIG: path.join(tmp, 'cfg.json'), NISSYA_JOURNAL: path.join(tmp, 'journal'), FAUX_CLE: 'cle-factice', FAUX_CHEMIN: 'v1', FAUX_CWD: path.join(tmp, 'cwd.txt') };
 delete env.ESSAI_ABSENTE; delete env.ESSAI_SANS_CLE;
 const lancer = (args, entree = '') => new Promise(res => {
   const p = spawn(process.execPath, [NISSYA, ...args], { env, cwd: tmp });
@@ -243,6 +246,32 @@ r = await lancer(['sonder', '--via', 'f-http,f-gem']);
 const deux = appels - n, r3 = await lancer(['sonder']);
 verifie('sonder : sans cache, code 0 si tout répond ; par défaut ni agents ni désactivés', r.code === 0 && /2\/2 ok/.test(r.out) && deux === 2
   && !/f-off|f-ok|f-quota/.test(r3.out) && /f-sanscle +sauté/.test(r3.out) && /1 désactivé/.test(r3.out), r.out + r3.out);
+// Travailleur texte en ligne de commande : dossier temporaire vide, demande et réponse dans des fichiers, dossier supprimé.
+n = appels;
+r = await lancer(['texte', 'question cli', '--via', 'f-ctexte', '--sans-cache']);
+const [cwdCli, ...argsCli] = fs.readFileSync(path.join(tmp, 'cwd.txt'), 'utf8').split('\n');
+e = dernierJ();
+verifie('cli texte : réponse lue dans .nissya-reponse.md, dossier temporaire supprimé', r.code === 0 && /réponse cli : question cli/.test(r.out) && cwdCli.startsWith(os.tmpdir()) && cwdCli !== tmp
+  && !fs.existsSync(cwdCli) && /Lis \.nissya-demande\.md/.test(argsCli.join('')) && appels === n, r.out + cwdCli);
+verifie('cli texte : journal, jetons estimés (caractères / 4), économie', e.cmd === 'texte' && e.travailleur === 'f-ctexte' && e.resultat === 'ok' && e.jetons?.entree > 0 && e.jetons?.sortie > 0 && e.economise >= 0, JSON.stringify(e));
+r = await lancer(['texte', 'question cli', '--via', 'f-ctexte']);
+verifie('cli texte : cache', r.code === 0 && dernierJ().resultat === 'cache' && /réponse cli/.test(r.out), r.out);
+r = await lancer(['texte', 'q', '--via', 'f-cstdout', '--sans-cache']);
+verifie('cli texte : à défaut de fichier, sortie standard nettoyée', r.code === 0 && /^réponse stdout/m.test(r.out) && !/\x1b/.test(r.out), r.out);
+r = await lancer(['texte', 'q', '--via', 'f-cabsent', '--sans-cache']);
+verifie('cli texte : absent = non installé', r.code === 4 && /f-cabsent \(nissya-inexistant-xyz non installé\)/.test(r.out), r.out);
+r = await lancer(['texte', 'q', '--via', 'f-cquota,f-ctexte', '--sans-cache']);
+verifie('cli texte : quota dans les dernières lignes, pause puis suivant', r.code === 0 && pauses()['f-cquota'] && /réponse cli/.test(r.out) && jl().some(x => x.travailleur === 'f-cquota' && x.resultat === 'quota'), r.out);
+r = await lancer(['texte', 'LENT', '--via', 'f-clent', '--sans-cache']);
+verifie('cli texte : délai dépassé, erreur sans pause', r.code === 4 && /délai dépassé/.test(r.out) && !pauses()['f-clent'] && !fs.existsSync(fs.readFileSync(path.join(tmp, 'cwd.txt'), 'utf8').split('\n')[0]), r.out);
+r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--via', 'f-ctexte']);
+verifie('cli texte : pas utilisé par agir', r.code === 4, r.out);
+r = await lancer(['sonder', '--via', 'f-ctexte,f-ok']);
+verifie('sonder : un travailleur cli texte est sondé, un agent reste exclu', /f-ctexte +ok/.test(r.out) && /f-ok +sauté/.test(r.out), r.out);
+r = await lancer(['statut']);
+verifie('statut : cli texte affiché comme texte', /f-ctexte +texte +ok/.test(r.out) && /f-ok +agent/.test(r.out), r.out);
+r = await lancer(['texte', 'q', '--via', 'f-ok', '--sans-cache']);
+verifie('cli agent refusé comme travailleur texte', r.code === 4 && /agent, pas un travailleur texte/.test(r.out), r.out);
 srv.close();
 fs.rmSync(tmp, { recursive: true, force: true });
 
