@@ -15,6 +15,9 @@ const JOURNAL = process.env.NISSYA_JOURNAL || path.join(ICI, 'journal');
 const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
 const BRIEF = '.nissya-brief.md', RAPPORT = '.nissya-rapport.md';
 const QUOTA = /rate.?limit|quota|\b429\b|too many requests|usage limit|limit reached|resource.?exhausted|insufficient.?(credit|balance|quota)/i;
+// Où chercher le quota d'un agent : ses 10 dernières lignes utiles (ni vides ni de pile), 2 000 caractères au plus.
+// Son travail (code, diff, journaux) peut citer « quota » ou « 429 » : seule l'erreur finale compte.
+const finSortie = t => t.split(/\r?\n/).filter(l => l.trim() && !/^\s+at\s/.test(l)).slice(-10).join('\n').slice(-2000);
 // Consigne courte en ASCII : passe sans souci par cmd.exe ; le vrai travail est dans le brief.
 const CONSIGNE = 'Lis le fichier .nissya-brief.md du dossier courant et execute-le en entier. Respecte son perimetre. Termine par ton rapport dans .nissya-rapport.md.';
 const REGLES = `
@@ -171,8 +174,9 @@ async function agir(opts) {
     const t0 = Date.now(), code = await executer(ligne, dans, delai, base + '.txt');
     const sortie = lire(base + '.txt'), rapport = lire(path.join(dans, RAPPORT)), duree = Math.round((Date.now() - t0) / 1000);
     ranger(dans, base);
-    if (code !== 0 && QUOTA.test(sortie)) {
-      pauser(nom, queue(sortie, 3));
+    const fin = finSortie(sortie);
+    if (code !== 0 && QUOTA.test(fin)) {
+      pauser(nom, queue(fin, 3));
       travailleurs.splice(travailleurs.indexOf(nom), 1);
       noter({ cmd: 'agir', travailleur: nom, resultat: 'quota', duree });
       continue;

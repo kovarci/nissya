@@ -12,7 +12,7 @@ const faux = path.join(ICI, 'faux.mjs').replace(/\\/g, '/');
 const cli = mode => ({ type: 'cli', cmd: 'node', args: [faux, mode] });
 const API = 'http://127.0.0.1:18765/v1';
 const cfg = { max_caracteres: 20000, profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-sanscle', 'f-mort', 'f-http'], resumer: ['f-resume'] },
-  workers: { 'f-quota': cli('quota'), 'f-ok': cli('ok'), 'f-dec': cli('decision'),
+  workers: { 'f-quota': cli('quota'), 'f-ok': cli('ok'), 'f-dec': cli('decision'), 'f-pile': cli('pile'), 'f-travail': cli('travail'),
     'f-mort': { type: 'openai', base: 'http://127.0.0.1:9/v1', modele: 'x' },
     'f-http': { type: 'openai', base: API, modele: 'x' },
     'f-priv': { type: 'openai', base: API, modele: 'prive', entraine: false },
@@ -65,6 +65,12 @@ r = await lancer(['journal']);
 verifie('journal', /aujourd'hui : .*f-ok/.test(r.out), r.out);
 const jl = () => fs.readFileSync(path.join(tmp, 'journal', 'journal.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
 const dernierJ = () => jl().at(-1);
+// Quota d'un agent : seulement la fin de sa sortie.
+const pauses = () => JSON.parse(fs.readFileSync(path.join(tmp, 'journal', 'etat.json'), 'utf8'));
+r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--via', 'f-travail', '--essais', '1']);
+verifie('agir : quota cité par le travail, pas en fin de sortie : échec sans pause', r.code === 2 && !pauses()['f-travail'] && dernierJ().resultat === 'echec', r.out);
+r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--via', 'f-pile', '--essais', '1']);
+verifie('agir : quota suivi d\'une pile d\'appels : pause', r.code === 4 && pauses()['f-pile'] && dernierJ().resultat === 'quota', r.out);
 // 1. usage -> jetons, modèle, économie
 r = await lancer(['texte', 'q usage', '--via', 'f-http']);
 let e = dernierJ();
