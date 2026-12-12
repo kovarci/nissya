@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nissya : tableau</title>
+<style>
+:root { color-scheme: light dark; --fond: #fafafa; --carte: #fff; --texte: #1c1c1e; --doux: #6b6b70; --trait: #e2e2e6; --accent: #2f6fdd; --ok: #1f8a4c; --mal: #c0392b; --att: #b7791f; }
+@media (prefers-color-scheme: dark) { :root { --fond: #151517; --carte: #1e1e21; --texte: #ececef; --doux: #9a9aa2; --trait: #323236; --accent: #6ea0ff; --ok: #4cc27d; --mal: #ff7a6b; --att: #e0a53c; } }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 1rem; background: var(--fond); color: var(--texte); font: 14px/1.45 system-ui, sans-serif; }
+h1 { font-size: 1.3rem; margin: 0 0 .2rem; }
+h2 { font-size: 1rem; margin: 0 0 .5rem; }
+section { background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; padding: .8rem 1rem; margin: .8rem 0; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .25rem .6rem .25rem 0; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+th { color: var(--doux); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+.doux { color: var(--doux); }
+.ok { color: var(--ok); } .mal { color: var(--mal); } .att { color: var(--att); }
+.barre { display: flex; align-items: center; gap: .5rem; margin: .15rem 0; }
+.barre .j { width: 6.5rem; color: var(--doux); }
+.barre .piste { flex: 1; display: flex; height: .9rem; background: var(--trait); border-radius: 3px; overflow: hidden; }
+.barre .piste i { display: block; height: 100%; }
+.c1 { background: var(--accent); } .c2 { background: var(--ok); } .c3 { background: var(--att); } .c4 { background: var(--doux); }
+.legende span { margin-right: 1rem; }
+.legende i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .3rem; }
+</style>
+</head>
+<body>
+<h1>nissya</h1>
+<div class="doux" id="maj">Chargement…</div>
+
+<section><h2>Fournisseurs</h2><div id="fournisseurs"></div></section>
+<section><h2>Pauses et disponibilité</h2><div id="pauses"></div></section>
+<section><h2>Décisions en attente</h2><div id="decisions"></div></section>
+<section><h2>Dernières délégations</h2><div id="dernieres"></div></section>
+<section><h2>Économies estimées</h2><div id="eco"></div></section>
+<section><h2>Orchestrateur</h2><div id="chef"></div></section>
+
+<script>
+const $ = id => document.getElementById(id);
+const nb = v => v == null ? '—' : Number(v).toLocaleString('fr-FR');
+const heure = s => new Date(s).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'medium' });
+function el(tag, texte, cls) { const e = document.createElement(tag); if (texte != null) e.textContent = texte; if (cls) e.className = cls; return e; }
+function tableau(entetes, lignes, vide) {
+  if (!lignes.length) return el('div', vide, 'doux');
+  const t = el('table'), h = el('tr');
+  for (const [nom, num] of entetes) h.append(el('th', nom, num ? 'n' : ''));
+  t.append(h);
+  for (const l of lignes) {
+    const r = el('tr');
+    l.forEach((c, i) => {
+      const td = el('td', null, entetes[i][1] ? 'n' : '');
+      if (c instanceof Node) td.append(c); else td.textContent = c == null ? '—' : c;
+      r.append(td);
+    });
+    t.append(r);
+  }
+  return t;
+}
+function lien(href, texte) { const a = el('a', texte); if (href) { a.href = href; a.target = '_blank'; } return href ? a : el('span', texte, 'doux'); }
+const remplir = (id, n) => { const c = $(id); c.replaceChildren(n); };
+const classeEtat = e => e === 'ok' ? 'ok' : (e.startsWith('pause') || e.startsWith('limite')) ? 'att' : 'doux';
+
+function afficher(d) {
+  remplir('fournisseurs', tableau(
+    [['Nom'], ['Type'], ['Modèle'], ['Appels jour', 1], ['Ok/échec/quota', 1], ['Jetons jour', 1], ['Durée moy. (s)', 1], ['Appels semaine', 1], ['Reste rpj', 1], ['Reste tpj', 1]],
+    d.fournisseurs.map(f => [f.nom, f.type, f.modele, nb(f.jour.appels), `${f.jour.ok}/${f.jour.echec}/${f.jour.quota}`, nb(f.jour.entree + f.jour.sortie), f.jour.duree_moy, nb(f.semaine.appels), nb(f.restant.rpj), nb(f.restant.tpj)]),
+    'Aucun fournisseur configuré.'));
+  remplir('pauses', tableau([['Nom'], ['État'], ['Pause jusqu\'à'], ['Raison']],
+    d.fournisseurs.map(f => [f.nom, el('span', f.etat, classeEtat(f.etat)), f.pause ? heure(f.pause.jusqua) : null, f.pause && f.pause.raison]), 'Aucun fournisseur.'));
+  remplir('decisions', tableau([['Quand'], ['Travailleur'], ['Dossier'], ['Sortie']],
+    d.decisions.map(x => [heure(x.quand), x.travailleur, x.dans, lien(x.lien, 'voir')]), 'Aucune décision en attente.'));
+  remplir('dernieres', tableau([['Quand'], ['Commande'], ['Travailleur'], ['Résultat'], ['Durée (s)', 1], ['Sortie']],
+    d.dernieres.map(x => [heure(x.quand), x.cmd, x.travailleur, el('span', x.resultat, x.resultat === 'ok' || x.resultat === 'cache' ? 'ok' : x.resultat === 'echec' ? 'mal' : 'att'), x.duree, lien(x.lien, 'journal')]),
+    'Aucune délégation.'));
+  remplir('eco', tableau([['Aujourd\'hui', 1], ['7 jours', 1], ['Total', 1]],
+    [[nb(d.economise.jour), nb(d.economise.semaine), nb(d.economise.total)]], '') );
+  $('eco').append(el('div', 'Jetons estimés que l\'orchestrateur n\'a pas eu à lire.', 'doux'));
+  chef(d.chef);
+  $('maj').textContent = 'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR') + ' (toutes les 30 s)';
+}
+function chef(c) {
+  const cible = $('chef'), frag = document.createDocumentFragment();
+  if (!c.disponible) { cible.replaceChildren(el('div', c.indication, 'doux')); return; }
+  const max = Math.max(1, ...c.par_jour.map(x => x.entree + x.sortie + x.cache_lecture + x.cache_creation));
+  const leg = el('div', null, 'legende doux');
+  [['c1', 'Entrée'], ['c2', 'Sortie'], ['c3', 'Cache écrit'], ['c4', 'Cache lu']].forEach(([k, n]) => { const s = el('span'); s.append(el('i', null, k), n); leg.append(s); });
+  frag.append(leg);
+  for (const x of c.par_jour) {
+    const b = el('div', null, 'barre'), p = el('div', null, 'piste');
+    [['c1', x.entree], ['c2', x.sortie], ['c3', x.cache_creation], ['c4', x.cache_lecture]].forEach(([k, v]) => { const i = el('i', null, k); i.style.width = (v / max * 100) + '%'; p.append(i); });
+    b.append(el('span', x.jour, 'j'), p, el('span', nb(x.entree + x.sortie + x.cache_lecture + x.cache_creation), 'doux'));
+    frag.append(b);
+  }
+  frag.append(el('h2', 'Par projet'), tableau([['Projet'], ['Entrée', 1], ['Sortie', 1], ['Cache lu', 1], ['Cache écrit', 1]],
+    c.par_projet.map(x => [x.nom, nb(x.entree), nb(x.sortie), nb(x.cache_lecture), nb(x.cache_creation)]), 'Aucune donnée.'));
+  frag.append(el('h2', 'Par modèle'), tableau([['Modèle'], ['Entrée', 1], ['Sortie', 1], ['Cache lu', 1], ['Cache écrit', 1]],
+    c.par_modele.map(x => [x.nom, nb(x.entree), nb(x.sortie), nb(x.cache_lecture), nb(x.cache_creation)]), 'Aucune donnée.'));
+  cible.replaceChildren(frag);
+}
+async function charger() {
+  try { afficher(await (await fetch('/api/etat')).json()); }
+  catch (e) { $('maj').textContent = 'Erreur de lecture : ' + e.message; }
+}
+charger(); setInterval(charger, 30000);
+</script>
+</body>
+</html>
