@@ -17,7 +17,7 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 | `node nissya.mjs carte <dossier> [--sortie carte.md]` | carte du projet en 200 lignes au plus |
 | `node nissya.mjs video <url YouTube publique \| fichier> "question"` | Gemini regarde la vidéo |
 | `node nissya.mjs brief nouveau [code\|doc\|essais]` | gabarit de brief dans `brief.md`, sans écraser |
-| `node nissya.mjs file ajouter <commande…>`, `file executer`, `file etat` | file d'attente de commandes nissya, exécutées une à une |
+| `node nissya.mjs file ajouter <commande…>`, `file executer`, `file etat`, `file relancer <id>` | file d'attente de commandes nissya, exécutées une à une |
 | `node nissya.mjs tableau [--port 4321]` | tableau de bord local |
 | `node nissya.mjs journal [n]` | dernières délégations, compte du jour |
 | `node nissya.mjs competence ~/.claude/skills` | installe la compétence `deleguer` pour Claude Code |
@@ -35,6 +35,7 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 - Cache : les réponses de `texte`, `resumer`, `relire`, `carte` et `video` sont gardées `cache_heures` heures (24 par défaut) dans `journal/cache/` ; `--sans-cache` force l'appel.
 - `agir` écrit le brief dans `.nissya-brief.md`, lance l'agent en mode non interactif, lit son rapport `.nissya-rapport.md`, puis range les deux dans le journal. Avec `--critere`, un échec renvoie la fin de sortie au travailleur suivant. Un travailleur qui a besoin d'une décision écrit « Décision requise » : code 3.
 - `meilleur` exige un arbre git propre ; ses worktrees temporaires sont retirés à la fin.
+- `file` : une tâche restée en cours quand son exécuteur s'est arrêté (plantage, redémarrage) est notée `interrompue` et n'est jamais relancée seule ; `file relancer <id>` la remet en attente.
 - `journal/journal.jsonl` garde une ligne par appel (jetons, durée, économie estimée) ; les sorties complètes restent dans `journal/` ; la console n'affiche que l'essentiel.
 - Économie estimée : jetons traités par le travailleur moins ceux affichés au chef (caractères / 4 quand le fournisseur ne renvoie pas `usage`).
 

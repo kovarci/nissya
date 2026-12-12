@@ -66,6 +66,23 @@ try {
   verifie('file : verrou retiré', !fs.existsSync(path.join(dossierFile, '.verrou')));
   r = await lancer(['file', 'etat'], tmp);
   verifie('file etat : une ligne par tâche', r.code === 0 && r.out.trim().split('\n').length === 2 && /fini/.test(r.out), r.out);
+
+  // Tâche restée « encours » (exécuteur mort) : vue et notée interrompue, jamais relancée seule ; file relancer la remet en attente.
+  const lireT = id => JSON.parse(fs.readFileSync(path.join(dossierFile, `${id}.json`), 'utf8'));
+  const orph = 'zzzz-orpheline';
+  fs.writeFileSync(path.join(dossierFile, `${orph}.json`), JSON.stringify({ id: orph, cree: new Date().toISOString(), args: ['statut'], cwd: tmp, statut: 'encours', debut: new Date().toISOString() }));
+  fs.writeFileSync(path.join(dossierFile, '.verrou'), '99999999');
+  r = await lancer(['file', 'etat'], tmp);
+  verifie('file etat : tâche orpheline vue interrompue', new RegExp(`${orph}  interrompue`).test(r.out), r.out);
+  await lancer(['file', 'ajouter', 'statut'], tmp);
+  r = await lancer(['file', 'executer'], tmp);
+  verifie('file executer : orpheline notée interrompue, pas relancée', lireT(orph).statut === 'interrompue' && lireT(orph).code == null
+    && !fs.existsSync(path.join(dossierFile, `${orph}.txt`)) && /1 tâche\(s\) traitée/.test(r.out), r.out);
+  r = await lancer(['file', 'relancer', orph], tmp);
+  const deja = await lancer(['file', 'relancer', orph], tmp), absente = await lancer(['file', 'relancer', 'absente'], tmp);
+  verifie('file relancer : remise en attente, refusée si déjà en attente ou introuvable', r.code === 0 && lireT(orph).statut === 'attente' && deja.code === 1 && absente.code === 1, r.out + deja.out + absente.out);
+  r = await lancer(['file', 'executer'], tmp);
+  verifie('file relancer puis executer : finie en code 0', r.code === 0 && lireT(orph).statut === 'fini' && lireT(orph).code === 0, r.out);
 } finally {
   git('worktree', 'prune');
   fs.rmSync(tmp, { recursive: true, force: true });

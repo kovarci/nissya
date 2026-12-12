@@ -18,5 +18,5 @@ Tu restes le chef : tu découpes, tu écris le brief, tu vérifies, tu décides.
 6. Lire moins : plutôt que lire un long journal, `node <NISSYA>/nissya.mjs resumer build.log` (15 lignes : état final, erreurs avec leurs lignes). Avant ta relecture, `relire --dans <dépôt>` signale les points douteux. Pour découvrir un projet, `carte <dossier> --sortie carte.md`.
 7. Texte : `node <NISSYA>/nissya.mjs texte "question" --fichier a.md --fichier b.txt --sortie reponse.md`
 8. Vidéo : `node <NISSYA>/nissya.mjs video "https://www.youtube.com/watch?v=…" "Résume et liste les outils cités"`
-9. Longue série : `file ajouter <commande nissya…>` pour chaque tâche, puis `file executer` en arrière-plan ; `file etat` pour suivre.
+9. Longue série : `file ajouter <commande nissya…>` pour chaque tâche, puis `file executer` en arrière-plan ; `file etat` pour suivre. Une tâche `interrompue` (exécuteur arrêté en cours de route) n'est jamais relancée seule : vérifie son dossier, puis `file relancer <id>`.
 10. La sortie complète est dans le journal de nissya ; n'en lis que ce qu'il faut. `journal` montre l'usage du jour ; `tableau` sert le tableau de bord local.

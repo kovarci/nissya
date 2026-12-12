@@ -416,7 +416,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
   brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
   meilleur --brief b.md --dans dépôt --critere "cmd" [--via a,b,c] [--n 3]   N agents en parallèle, le premier qui passe gagne
-  file ajouter <commande nissya…> | file executer | file etat   file d'attente
+  file ajouter <commande nissya…> | file executer | file etat | file relancer <id>   file d'attente
   tableau [--port 4321]                      tableau de bord local (127.0.0.1)
   options : --discret (travailleurs qui n'entraînent pas sur tes données), --sans-cache (ignore le cache)
   journal [n]                                dernières délégations
