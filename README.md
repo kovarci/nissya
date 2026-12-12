@@ -1,6 +1,6 @@
 # nissya
 
-Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. Des modèles gratuits ou locaux exécutent les tranches mécaniques, lisent les vidéos et résument les gros documents. Le quota Claude sert à la conception.
+Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. Des modèles gratuits exécutent les tranches mécaniques, lisent les vidéos et résument les gros documents. Le quota Claude sert à la conception.
 
 Un seul fichier, `nissya.mjs`, sans dépendance (Node 18 ou plus ; Windows, macOS, Linux).
 
@@ -10,7 +10,7 @@ Un seul fichier, `nissya.mjs`, sans dépendance (Node 18 ou plus ; Windows, macO
 |---|---|
 | `node nissya.mjs statut` | travailleurs disponibles |
 | `node nissya.mjs agir --brief b.md --dans <dossier> --critere "<cmd>" --essais 2` | un agent gratuit modifie le dossier ; le critère décide du succès |
-| `node nissya.mjs texte "question" --fichier a.md [--prive] [--sortie r.md]` | réponse texte : gros documents, résumés, traductions |
+| `node nissya.mjs texte "question" --fichier a.md [--sortie r.md]` | réponse texte : gros documents, résumés, traductions |
 | `node nissya.mjs video <url YouTube publique \| fichier> "question"` | Gemini regarde la vidéo |
 | `node nissya.mjs journal [n]` | dernières délégations, compte du jour |
 | `node nissya.mjs competence ~/.claude/skills` | installe la compétence `deleguer` pour Claude Code |
@@ -24,7 +24,6 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 - `agir` écrit le brief dans `.nissya-brief.md`, lance l'agent en mode non interactif, lit son rapport `.nissya-rapport.md`, puis range les deux dans le journal. Avec `--critere`, un échec renvoie la fin de sortie au travailleur suivant.
 - Un travailleur qui a besoin d'une décision s'arrête et écrit « Décision requise » : code 3, Claude tranche.
 - Le journal complet est dans `journal/` ; la console n'affiche que la fin, pour économiser le contexte de Claude.
-- `--prive` n'utilise que les travailleurs locaux (`"local": true`, par exemple Ollama).
 
 ## Travailleurs prévus
 
@@ -39,9 +38,8 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 | nim | texte | NVIDIA NIM, modèles ouverts |
 | openrouter | texte | modèles `:free` |
 | mistral | texte | offre « Experiment » |
-| ollama | texte, local | modèle local : rien ne sort de la machine |
 
-Les offres gratuites changent souvent et certaines entraînent leurs modèles sur les données reçues : aucun secret ni code confidentiel (utiliser `--prive`).
+Les offres gratuites changent souvent et certaines entraînent leurs modèles sur les données reçues : aucun secret ni code confidentiel.
 
 ## Installation
 
@@ -54,7 +52,7 @@ Les offres gratuites changent souvent et certaines entraînent leurs modèles su
 ## Limites
 
 - nissya ne fait jamais passer un abonnement Claude par un proxy : les conditions d'Anthropic l'interdisent depuis février 2026. Claude Code garde son abonnement ; seuls les travailleurs sont externes.
-- Pas encore d'agent local (`agir --prive`) ni de vidéo locale de plus de 18 Mo.
+- Pas encore de vidéo locale de plus de 18 Mo.
 
 ## Licence
 

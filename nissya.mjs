@@ -77,7 +77,7 @@ function liste(opts, profil) {
   const noms = opts.via ? opts.via.split(',') : (cfg.profils[profil] || []);
   const ok = [], sautes = [];
   for (const n of noms) {
-    const s = opts.prive && !cfg.workers[n]?.local ? 'pas local (--prive)' : etat(n);
+    const s = etat(n);
     s === 'ok' ? ok.push(n) : sautes.push(`${n} (${s})`);
   }
   if (sautes.length) log('sautés :', sautes.join(', '));
@@ -115,7 +115,6 @@ function finGit(dans) {
   if (r.status === 0) { const l = r.stdout.trim(); log(l ? `git status :\n${tete(l, 30)}` : 'git : aucun changement'); }
 }
 async function agir(opts) {
-  if (opts.prive) throw new Error("pas encore d'agent local : utilise texte --prive, ou garde la tâche dans la session principale");
   if (!opts.brief) throw new Error('--brief <fichier.md> obligatoire');
   const dans = path.resolve(opts.dans || '.');
   const travailleurs = liste(opts, 'agir');
@@ -221,7 +220,7 @@ function texte(opts, question) {
   let contenu = question;
   for (const f of opts.fichier) contenu += `\n\n===== ${f} =====\n` + fs.readFileSync(f, 'utf8');
   if (contenu.length > (cfg.max_caracteres || 400000)) throw new Error(`trop long (${contenu.length} caractères) : découpe`);
-  return repondre(opts, opts.prive ? 'prive' : 'texte', [{ text: contenu }], contenu, 'texte');
+  return repondre(opts, 'texte', [{ text: contenu }], contenu, 'texte');
 }
 function video(opts, src, question) {
   if (!src || !question) throw new Error('usage : video <url YouTube publique | fichier> "question"');
@@ -239,8 +238,7 @@ function video(opts, src, question) {
 async function statut() {
   console.log('Travailleurs (ordre de priorité : voir les profils) :');
   for (const [nom, w] of Object.entries(cfg.workers)) {
-    let s = etat(nom);
-    if (s === 'ok' && w.local) s = await fetchDelai(w.base.replace(/\/$/, '') + '/models', {}, 2).then(r => r.ok, () => false) ? 'ok' : 'injoignable (lancé ?)';
+    const s = etat(nom);
     console.log(`  ${nom.padEnd(11)} ${(w.type === 'cli' ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${w.modele || ''}`);
   }
   for (const [p, l] of Object.entries(cfg.profils)) console.log(`  profil ${p.padEnd(6)}: ${l.join(' > ')}`);
@@ -268,7 +266,7 @@ function competence(dossier) {
 const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   statut                                     qui est disponible
   agir --brief b.md [--dans dossier] [--critere "cmd"] [--essais 2] [--via a,b] [--delai s]
-  texte "question" [--fichier f]... [--prive] [--sortie f] [--via a,b]
+  texte "question" [--fichier f]... [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
   journal [n]                                dernières délégations
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
@@ -279,8 +277,7 @@ async function main() {
   for (let i = 0; i < r.length; i++) {
     if (!r[i].startsWith('--')) { pos.push(r[i]); continue; }
     const k = r[i].slice(2);
-    if (k === 'prive') opts.prive = true;
-    else if (k === 'fichier') opts.fichier.push(r[++i]);
+    if (k === 'fichier') opts.fichier.push(r[++i]);
     else opts[k] = r[++i];
   }
   switch (cmd) {

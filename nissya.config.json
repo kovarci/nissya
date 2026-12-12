@@ -2,8 +2,7 @@
   "_doc": "Ordre des profils = priorité. Un travailleur désactivé, absent, sans clé ou en pause quota est sauté. Voir README.md.",
   "profils": {
     "agir": ["opencode", "codex", "agy", "copilot", "gemini-cli"],
-    "texte": ["gemini", "nim", "openrouter", "mistral", "ollama"],
-    "prive": ["ollama"],
+    "texte": ["gemini", "nim", "openrouter", "mistral"],
     "video": ["gemini"]
   },
   "workers": {
@@ -24,9 +23,7 @@
     "openrouter": { "type": "openai", "base": "https://openrouter.ai/api/v1", "cle": "OPENROUTER_API_KEY", "modele": null,
       "note": "un modèle « :free » ; environ 50 requêtes par jour sans crédit" },
     "mistral": { "type": "openai", "base": "https://api.mistral.ai/v1", "cle": "MISTRAL_API_KEY", "modele": "mistral-small-latest",
-      "note": "offre gratuite « Experiment » de la console Mistral" },
-    "ollama": { "type": "openai", "base": "http://localhost:11434/v1", "local": true, "modele": "qwen3:14b",
-      "note": "local et privé ; un GPU de 12 Go suffit pour un modèle 14B" }
+      "note": "offre gratuite « Experiment » de la console Mistral" }
   },
   "pause_quota_min": 60,
   "max_caracteres": 400000

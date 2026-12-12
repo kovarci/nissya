@@ -10,10 +10,10 @@ const ICI = path.dirname(fileURLToPath(import.meta.url)), NISSYA = path.join(ICI
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-essai-'));
 const faux = path.join(ICI, 'faux.mjs').replace(/\\/g, '/');
 const cli = mode => ({ type: 'cli', cmd: 'node', args: [faux, mode] });
-const cfg = { profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-mort', 'f-http'], prive: ['f-http'] },
+const cfg = { profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-mort', 'f-http'] },
   workers: { 'f-quota': cli('quota'), 'f-ok': cli('ok'), 'f-dec': cli('decision'),
-    'f-mort': { type: 'openai', base: 'http://127.0.0.1:9/v1', modele: 'x', local: true },
-    'f-http': { type: 'openai', base: 'http://127.0.0.1:18765/v1', modele: 'x', local: true } } };
+    'f-mort': { type: 'openai', base: 'http://127.0.0.1:9/v1', modele: 'x' },
+    'f-http': { type: 'openai', base: 'http://127.0.0.1:18765/v1', modele: 'x' } } };
 fs.writeFileSync(path.join(tmp, 'cfg.json'), JSON.stringify(cfg));
 fs.writeFileSync(path.join(tmp, 'brief.md'), 'ECRIRE 42 dans sortie.txt');
 fs.writeFileSync(path.join(tmp, 'verif.mjs'), "import fs from 'node:fs'; process.exit(fs.readFileSync('sortie.txt','utf8')==='42'?0:1);");
@@ -39,8 +39,6 @@ r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--via', 'f-dec'
 verifie('agir : décision requise (code 3)', r.code === 3, r.out);
 r = await lancer(['texte', 'question', '--fichier', 'brief.md']);
 verifie('texte : serveur mort sauté, réponse du suivant', r.code === 0 && /réponse factice 7/.test(r.out), r.out);
-r = await lancer(['texte', 'question', '--prive', '--via', 'f-quota,f-http']);
-verifie('texte --prive : refuse le non-local', r.code === 0 && /pas local/.test(r.out), r.out);
 r = await lancer(['journal']);
 verifie('journal', /aujourd'hui : .*f-ok/.test(r.out), r.out);
 srv.close();
