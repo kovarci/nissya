@@ -1,4 +1,4 @@
-// Faux travailleur pour les essais : node faux.mjs <quota|pile|travail|decision|ok|texte|texte-stdout|texte-quota>
+// Faux travailleur pour les essais : node faux.mjs <quota|pile|travail|decision|ok|texte|texte-env|texte-stdout|texte-quota>
 import fs from 'node:fs';
 const mode = process.argv[2];
 if (mode === 'quota') { console.error('Error: 429 Too Many Requests, rate limit exceeded'); process.exit(1); }
@@ -14,6 +14,7 @@ if (mode === 'texte') {
   if (d.includes('LENT')) await new Promise(r => setTimeout(r, 15000));
   fs.writeFileSync('.nissya-reponse.md', 'réponse cli : ' + d.slice(0, 30) + '\n'); process.exit(0);
 }
+if (mode === 'texte-env') { fs.writeFileSync('.nissya-reponse.md', 'env : ' + process.env.FAUX_ENV); process.exit(0); }
 if (mode === 'texte-stdout') { console.log('\x1b[32mréponse stdout\x1b[0m'); process.exit(0); }
 if (mode === 'texte-quota') { console.error('Error: usage limit reached'); process.exit(1); }
 const brief = fs.readFileSync('.nissya-brief.md', 'utf8');

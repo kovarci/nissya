@@ -16,6 +16,7 @@ const cfg = { max_caracteres: 20000, reprise_ms: 50, profils: { agir: ['f-quota'
   workers: { 'f-quota': cli('quota'), 'f-ok': cli('ok'), 'f-dec': cli('decision'), 'f-pile': cli('pile'), 'f-travail': cli('travail'),
     'f-ctexte': clit('texte', { entraine: false }), 'f-cstdout': clit('texte-stdout'), 'f-cquota': clit('texte-quota', { compte: 'fcq' }), 'f-clent': clit('texte', { delai: 1 }),
     'f-cabsent': { type: 'cli', mode: 'texte', cmd: 'nissya-inexistant-xyz', args: [] },
+    'f-cenv': clit('texte-env', { env: { FAUX_ENV: 'cle={FAUX_CLE}' } }), 'f-cenv2': clit('texte-env', { env: { FAUX_ENV: '{ESSAI_ABSENTE}' } }),
     'f-mort': { type: 'openai', base: 'http://127.0.0.1:9/v1', modele: 'x' },
     'f-http': { type: 'openai', base: API, modele: 'x' },
     'f-priv': { type: 'openai', base: API, modele: 'prive', entraine: false },
@@ -200,7 +201,7 @@ verifie('config : chaque travailleur a entraine, source, modèle, un nom de 16 c
 const inconnus = Object.entries(vraie.profils).flatMap(([p, l]) => l.filter(n => !W[n]).map(n => `${p}:${n}`));
 verifie('config : chaque nom de profil existe, video seulement en type gemini', !inconnus.length && vraie.profils.video.every(n => W[n]?.type === 'gemini'), inconnus.join(', '));
 const envEx = fs.readFileSync(path.join(RACINE, 'env.exemple'), 'utf8'), lisez = fs.readFileSync(path.join(RACINE, 'README.md'), 'utf8');
-const vars = [...new Set(Object.values(W).flatMap(w => [w.cle, ...[...String(w.base || '').matchAll(/\{([A-Z][A-Z0-9_]*)\}/g)].map(m => m[1])]).filter(Boolean))];
+const vars = [...new Set(Object.values(W).flatMap(w => [w.cle, ...[w.base, ...Object.values(w.env || {})].flatMap(s => [...String(s || '').matchAll(/\{([A-Z][A-Z0-9_]*)\}/g)].map(m => m[1]))]).filter(Boolean))];
 const nonDoc = vars.filter(v => !new RegExp(`^${v}=`, 'm').test(envEx) || !lisez.includes(`\`${v}\``));
 verifie('config : chaque variable dans env.exemple et le README', !nonDoc.length, nonDoc.join(', '));
 // Options, aide, entrée standard, journal tolérant, dossier absent.
@@ -260,6 +261,10 @@ r = await lancer(['texte', 'q', '--via', 'f-cstdout', '--sans-cache']);
 verifie('cli texte : à défaut de fichier, sortie standard nettoyée', r.code === 0 && /^réponse stdout/m.test(r.out) && !/\x1b/.test(r.out), r.out);
 r = await lancer(['texte', 'q', '--via', 'f-cabsent', '--sans-cache']);
 verifie('cli texte : absent = non installé', r.code === 4 && /f-cabsent \(nissya-inexistant-xyz non installé\)/.test(r.out), r.out);
+r = await lancer(['texte', 'q', '--via', 'f-cenv', '--sans-cache']);
+verifie('cli : variables env passées, {VAR} lue dans l\'environnement', r.code === 0 && /env : cle=cle-factice/.test(r.out), r.out);
+r = await lancer(['texte', 'q', '--via', 'f-cenv2', '--sans-cache']);
+verifie('cli : variable de env absente = travailleur sauté', r.code === 4 && /f-cenv2 \(variable ESSAI_ABSENTE absente\)/.test(r.out), r.out);
 r = await lancer(['texte', 'q', '--via', 'f-cquota,f-ctexte', '--sans-cache']);
 verifie('cli texte : quota dans les dernières lignes, pause puis suivant', r.code === 0 && pauses()['f-cquota'] && /réponse cli/.test(r.out) && jl().some(x => x.travailleur === 'f-cquota' && x.resultat === 'quota'), r.out);
 r = await lancer(['texte', 'LENT', '--via', 'f-clent', '--sans-cache']);

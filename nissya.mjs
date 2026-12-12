@@ -108,7 +108,7 @@ function etat(nom) {
   if (w.cle && !process.env[w.cle]) return `clé ${w.cle} absente`;
   if (w.type === 'cli' && !trouver(w.cmd)) return `${w.cmd} non installé`;
   if (w.type !== 'cli' && !w.modele) return 'modèle à choisir';
-  const manque = variables(w.base).find(v => !process.env[v]);
+  const manque = [...variables(w.base), ...Object.values(w.env || {}).flatMap(variables)].find(v => !process.env[v]);
   if (manque) return `variable ${manque} absente`;
   const p = lireEtat()[nom];
   if (p && p.jusqua > Date.now()) return `pause quota jusqu'à ${new Date(p.jusqua).toLocaleTimeString('fr-FR')}`;
@@ -164,10 +164,12 @@ function tuer(pid) {
   if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
   else try { process.kill(-pid, 'SIGKILL'); } catch {}
 }
-function executer(ligne, cwd, delaiS, sortie) {
+// Variables propres à un agent (champ env) : {VAR} lue dans l'environnement ; goose attend GOOGLE_API_KEY, par exemple.
+const envDe = w => Object.fromEntries(Object.entries(w.env || {}).map(([k, v]) => [k, String(v).replace(RE_VAR, (_, x) => process.env[x] || '')]));
+function executer(ligne, cwd, delaiS, sortie, plus = {}) {
   return new Promise(res => {
     const fd = fs.openSync(sortie, 'a');
-    const p = spawn(ligne, { cwd, env: { ...process.env, PWD: cwd }, shell: true, stdio: ['ignore', fd, fd], windowsHide: true, detached: process.platform !== 'win32' });
+    const p = spawn(ligne, { cwd, env: { ...process.env, ...plus, PWD: cwd }, shell: true, stdio: ['ignore', fd, fd], windowsHide: true, detached: process.platform !== 'win32' });
     let delai = false, fini = false;
     const t = setTimeout(() => { delai = true; tuer(p.pid); }, delaiS * 1000);
     const fin = code => { if (fini) return; fini = true; clearTimeout(t); fs.closeSync(fd); res(delai ? 124 : (code ?? 1)); };
@@ -192,7 +194,7 @@ async function cliTexte(w, contenu, base) {
   try {
     fs.writeFileSync(path.join(dir, DEMANDE), contenu);
     const ligne = [w.cmd, ...w.args.map(a => a.replace('{modele}', w.modele || '').replace('{consigne}', CONSIGNE_TEXTE))].map(q).join(' ');
-    const sortie = base + '.sortie.txt', code = await executer(ligne, dir, w.delai || 300, sortie);
+    const sortie = base + '.sortie.txt', code = await executer(ligne, dir, w.delai || 300, sortie, envDe(w));
     const brut = lire(sortie), fin = finSortie(brut);
     if (code === 124) throw new Error(`délai dépassé (${w.delai || 300} s)`);
     if (code !== 0 && QUOTA.test(fin)) throw new ErreurQuota(queue(fin, 3), null);
@@ -216,7 +218,7 @@ async function agir(opts) {
     fs.rmSync(path.join(dans, RAPPORT), { force: true });
     const ligne = [w.cmd, ...w.args.map(a => a.replace('{modele}', w.modele || '').replace('{consigne}', CONSIGNE))].map(q).join(' ');
     log(`essai ${tentes + 1}/${essais} : ${nom}${w.modele ? ` (${w.modele})` : ''}…`);
-    const t0 = Date.now(), code = await executer(ligne, dans, delai, base + '.txt');
+    const t0 = Date.now(), code = await executer(ligne, dans, delai, base + '.txt', envDe(w));
     const sortie = lire(base + '.txt'), rapport = lire(path.join(dans, RAPPORT)), duree = Math.round((Date.now() - t0) / 1000);
     ranger(dans, base);
     const fin = finSortie(sortie);
