@@ -60,8 +60,8 @@ if (vraie) {
 // ---------- règles de permission de Claude Code : une commande visée n'est pas réécrite ----------
 const cfgDir = path.join(tmp, 'claude'), projet = path.join(tmp, 'projet');
 fs.mkdirSync(cfgDir, { recursive: true }); fs.mkdirSync(path.join(projet, '.claude'), { recursive: true });
-const envAvant = { CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR, NISSYA_CROCHET: process.env.NISSYA_CROCHET, BASH_DEFAULT_TIMEOUT_MS: process.env.BASH_DEFAULT_TIMEOUT_MS };
-process.env.CLAUDE_CONFIG_DIR = cfgDir; delete process.env.NISSYA_CROCHET; delete process.env.BASH_DEFAULT_TIMEOUT_MS;
+const envAvant = { CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR, CLAUDE_PROJECT_DIR: process.env.CLAUDE_PROJECT_DIR, NISSYA_CROCHET: process.env.NISSYA_CROCHET, BASH_DEFAULT_TIMEOUT_MS: process.env.BASH_DEFAULT_TIMEOUT_MS };
+process.env.CLAUDE_CONFIG_DIR = cfgDir; delete process.env.CLAUDE_PROJECT_DIR; delete process.env.NISSYA_CROCHET; delete process.env.BASH_DEFAULT_TIMEOUT_MS;
 const settings = path.join(cfgDir, 'settings.json');
 fs.writeFileSync(settings, JSON.stringify({ permissions: { allow: ['Bash(npm test:*)'], deny: ['Read(.env)', 'Bash(cargo install:*)'], ask: ['Bash(npm install *)'] } }));
 fs.writeFileSync(path.join(projet, '.claude', 'settings.local.json'), JSON.stringify({ permissions: { deny: ['Bash(pytest:*)'] } }));
@@ -70,7 +70,10 @@ const sec2 = { commandes: ['npm test', 'npm install', 'cargo install', 'cargo te
 const via = (c, cwd = projet) => JSON.parse(reecrire(JSON.stringify({ tool_name: 'Bash', tool_input: { command: c }, cwd }), { cfg: { crochet: sec2 }, ICI: NI }) || 'null');
 verifie('deny « cargo install:* » : cargo install laissé (même avec des espaces en trop), cargo test réécrit', !via('cargo install x') && !via('cargo   install x') && !via('cd sous && cargo install x') && !!via('cargo test'));
 verifie('ask « npm install * » : npm install laissé ; npm test (allow) réécrit', !via('npm install') && !via('npm install lodash') && !!via('npm test'));
-verifie('deny du projet (pytest) : laissé ; hors du projet : réécrit', !via('pytest') && !!via('pytest', path.join(tmp, 'ailleurs')));
+verifie('deny du projet (pytest) : laissé, même depuis un sous-dossier ; hors du projet : réécrit', !via('pytest') && !via('pytest', path.join(projet, 'sous', 'profond')) && !!via('pytest', path.join(tmp, 'ailleurs')));
+process.env.CLAUDE_PROJECT_DIR = projet;
+verifie('dossier du projet annoncé à l\'agent : ses règles comptent aussi depuis un autre dossier', !via('pytest', path.join(tmp, 'ailleurs')));
+delete process.env.CLAUDE_PROJECT_DIR;
 fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: ['Bash'] } }));
 verifie('règle « Bash » seule : rien n\'est réécrit', !via('npm test'));
 fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ['Bash(*)'] } }));
@@ -181,7 +184,7 @@ const projetCli = path.join(tmp, 'projet-cli'); fs.mkdirSync(projetCli, { recurs
 fs.writeFileSync(path.join(projetCli, 'bruit.mjs'), "const n = Number(process.argv[2] || 100);\nfor (let i = 1; i <= n; i++) console.log(i === 7 ? 'ERREUR: boum' : 'ligne ' + i);\nprocess.exit(Number(process.argv[3] || 0));");
 // HISTORIQUE_AGENT : un chemin qui n'existe pas, pour que le tableau ne lise pas les transcriptions de la machine.
 const envCli = { ...process.env, NISSYA_CONFIG: cfgCli, NISSYA_JOURNAL: journalCli, CLAUDE_CONFIG_DIR: claudeCli, HISTORIQUE_AGENT: path.join(tmp, 'pas-d-historique') };
-delete envCli.NISSYA_CROCHET; delete envCli.BASH_DEFAULT_TIMEOUT_MS;
+delete envCli.NISSYA_CROCHET; delete envCli.BASH_DEFAULT_TIMEOUT_MS; delete envCli.CLAUDE_PROJECT_DIR;
 const lireOu = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const lireJournalCli = () => lireOu(path.join(journalCli, 'journal.jsonl')).split('\n').filter(Boolean).map(l => JSON.parse(l));
 const nissya = (args, stdin = '', cwd = projetCli) => new Promise(res => {
