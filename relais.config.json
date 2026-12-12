@@ -1,0 +1,33 @@
+{
+  "_doc": "Ordre des profils = priorité. Un travailleur désactivé, absent, sans clé ou en pause quota est sauté. Voir README.md.",
+  "profils": {
+    "agir": ["opencode", "codex", "agy", "copilot", "gemini-cli"],
+    "texte": ["gemini", "nim", "openrouter", "mistral", "ollama"],
+    "prive": ["ollama"],
+    "video": ["gemini"]
+  },
+  "workers": {
+    "opencode": { "type": "cli", "cmd": "opencode", "args": ["run", "-m", "{modele}", "{consigne}"], "modele": "opencode/big-pickle",
+      "note": "modèles gratuits d'OpenCode Zen (la liste tourne : opencode models)" },
+    "codex": { "type": "cli", "cmd": "codex", "args": ["exec", "--full-auto", "--skip-git-repo-check", "{consigne}"],
+      "note": "compte ChatGPT gratuit ou Go : codex login" },
+    "agy": { "type": "cli", "cmd": "agy", "args": ["-p", "{consigne}"], "actif": false,
+      "note": "Antigravity CLI (remplace Gemini CLI depuis le 18/06/2026) : vérifier les options du mode script avant d'activer" },
+    "copilot": { "type": "cli", "cmd": "copilot", "args": ["-p", "{consigne}", "--allow-all-tools"], "actif": false,
+      "note": "Copilot Free : petite allocation ; activer après copilot login" },
+    "gemini-cli": { "type": "cli", "cmd": "gemini", "args": ["-p", "{consigne}", "--yolo"], "cle": "GEMINI_API_KEY", "actif": false,
+      "note": "seulement avec une clé API (connexion Google grand public arrêtée)" },
+    "gemini": { "type": "gemini", "cle": "GEMINI_API_KEY", "modele": "gemini-flash-latest",
+      "note": "clé gratuite sur aistudio.google.com ; lit les vidéos YouTube publiques" },
+    "nim": { "type": "openai", "base": "https://integrate.api.nvidia.com/v1", "cle": "NVIDIA_API_KEY", "modele": null,
+      "note": "build.nvidia.com : choisir un modèle ouvert (DeepSeek, Kimi, Qwen…)" },
+    "openrouter": { "type": "openai", "base": "https://openrouter.ai/api/v1", "cle": "OPENROUTER_API_KEY", "modele": null,
+      "note": "un modèle « :free » ; environ 50 requêtes par jour sans crédit" },
+    "mistral": { "type": "openai", "base": "https://api.mistral.ai/v1", "cle": "MISTRAL_API_KEY", "modele": "mistral-small-latest",
+      "note": "offre gratuite « Experiment » de la console Mistral" },
+    "ollama": { "type": "openai", "base": "http://localhost:11434/v1", "local": true, "modele": "qwen3:14b",
+      "note": "local et privé ; un GPU de 12 Go suffit pour un modèle 14B" }
+  },
+  "pause_quota_min": 60,
+  "max_caracteres": 400000
+}

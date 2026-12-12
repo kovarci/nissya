@@ -1,0 +1,14 @@
+# données locales
+.env
+journal/
+node_modules/
+
+# fichiers de pilotage : jamais publiés
+CLAUDE.md
+AGENTS.md
+PASSATION*
+DECISIONS-AUTONOMES*
+PROJETS-*
+PROMPT-REPRISE*
+briefs-*
+notes/
