@@ -1,6 +1,6 @@
 ---
 name: deleguer
-description: Déléguer à des modèles gratuits (OpenCode, Codex, Gemini, Groq…) par nissya : tranches mécaniques à critère vérifiable, essais en boucle (tests, compilation, preuve qui doit passer), résumés de gros documents, lecture de vidéos YouTube. À préférer à un sous-agent pour ces tâches ; ton propre quota reste pour la conception et les décisions.
+description: Déléguer à des modèles gratuits (OpenCode, Codex, Gemini, Groq…) par nissya : tranches mécaniques à critère vérifiable, essais en boucle (tests, compilation, preuve qui doit passer), résumé de longs journaux, relecture de diff, carte d'un projet, gros documents, vidéos YouTube. À préférer à un sous-agent pour ces tâches ; ton propre quota reste pour la conception et les décisions.
 ---
 
 # Déléguer avec nissya
@@ -8,12 +8,15 @@ description: Déléguer à des modèles gratuits (OpenCode, Codex, Gemini, Groq�
 Tu restes le chef : tu découpes, tu écris le brief, tu vérifies, tu décides. nissya fait travailler des modèles gratuits.
 
 1. `node <NISSYA>/nissya.mjs statut` : qui est disponible. Aucun agent `ok` : sous-agent `mecanique` comme avant.
-2. À déléguer : tranche à périmètre fermé dont le succès se vérifie par une commande ; lecture ou résumé de gros documents ; vidéo ; essais répétés. À garder : conception, décisions, relecture critique, tout ce qui touche à des secrets.
-3. Confidentialité : les offres gratuites peuvent entraîner sur les données. Projet marqué confidentiel dans ses consignes : garde la tâche pour toi. Jamais de `.env`, clé ni identifiant dans un brief.
-4. Code : brief court (but, fichiers autorisés, critère, interdits), dans un worktree ou un arbre git propre :
+2. À déléguer : tranche à périmètre fermé dont le succès se vérifie par une commande ; lecture, résumé ou relecture de gros textes ; vidéo ; essais répétés. À garder : conception, décisions, relecture critique finale, tout ce qui touche à des secrets.
+3. Confidentialité : la plupart des offres gratuites entraînent sur les données ou n'en disent rien. Projet marqué confidentiel : ajoute `--discret` (seulement les travailleurs qui n'entraînent pas), sinon garde la tâche. Jamais de `.env`, clé ni identifiant dans un brief.
+4. Code : `node <NISSYA>/nissya.mjs brief nouveau code` écrit un gabarit (but, fichiers autorisés, critère, interdits, contexte). Puis, dans un worktree ou un arbre git propre :
    `node <NISSYA>/nissya.mjs agir --brief brief.md --dans <dossier> --critere "<commande>" --essais 2`
    Code 0 : critère passé. 2 : échec. 3 : décision requise (lis le rapport, tranche, relance). 4 : aucun travailleur.
+   Tranche difficile : `meilleur` (mêmes options, `--n 3`) lance plusieurs agents en parallèle et applique le diff du premier qui passe le critère.
 5. Vérifie toujours : `git diff --stat`, relance le critère toi-même, lis le diff des fichiers sensibles. Un modèle gratuit se trompe plus souvent que toi.
-6. Texte : `node <NISSYA>/nissya.mjs texte "question" --fichier a.md --fichier b.txt --sortie reponse.md`
-7. Vidéo : `node <NISSYA>/nissya.mjs video "https://www.youtube.com/watch?v=…" "Résume et liste les outils cités"`
-8. La sortie complète est dans le journal de nissya ; n'en lis que ce qu'il faut. `journal` montre l'usage du jour.
+6. Lire moins : plutôt que lire un long journal, `node <NISSYA>/nissya.mjs resumer build.log` (15 lignes : état final, erreurs avec leurs lignes). Avant ta relecture, `relire --dans <dépôt>` signale les points douteux. Pour découvrir un projet, `carte <dossier> --sortie carte.md`.
+7. Texte : `node <NISSYA>/nissya.mjs texte "question" --fichier a.md --fichier b.txt --sortie reponse.md`
+8. Vidéo : `node <NISSYA>/nissya.mjs video "https://www.youtube.com/watch?v=…" "Résume et liste les outils cités"`
+9. Longue série : `file ajouter <commande nissya…>` pour chaque tâche, puis `file executer` en arrière-plan ; `file etat` pour suivre.
+10. La sortie complète est dans le journal de nissya ; n'en lis que ce qu'il faut. `journal` montre l'usage du jour ; `tableau` sert le tableau de bord local.
