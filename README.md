@@ -8,7 +8,8 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 
 | Commande | Rôle |
 |---|---|
-| `node nissya.mjs statut` | travailleurs disponibles, reste estimé du jour |
+| `node nissya.mjs statut` | travailleurs disponibles, reste estimé du jour, réussites mesurées, ordre effectif des profils |
+| `node nissya.mjs banc [--via a,b] [--taches t1,t2] [--agents]` | tâches courtes vérifiées localement, sans cache : `calcul`, `json`, `code` (exécuté dans `node:vm`, une seconde au plus), `erreur` (première erreur d'un journal), `relecture` (ligne d'un bogue dans un diff) ; `--agents` : chaque agent fait un `agir` dans un dossier temporaire (créer `somme.mjs`, critère `node -e`) ; travailleurs en parallèle ; une ligne par travailleur (réussites, durée moyenne, tâches ratées) ; dernier résultat par travailleur et tâche dans `journal/banc.json` |
 | `node nissya.mjs sonder [--via a,b]` | une question neutre à chaque travailleur texte configuré, sans cache : une ligne chacun, ok ou erreur et durée (valide les clés d'un coup) |
 | `node nissya.mjs agir --brief b.md --dans <dossier> --critere "<cmd>" --essais 2` | un agent gratuit modifie le dossier ; le critère décide du succès |
 | `node nissya.mjs meilleur --brief b.md --dans <dépôt> --critere "<cmd>" [--n 3]` | N agents en parallèle, chacun dans un worktree ; le diff du premier qui passe le critère est appliqué |
@@ -33,6 +34,7 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 ## Fonctionnement
 
 - Les profils de `nissya.config.json` (`agir`, `texte`, `resumer`, `relire`, `carte`, `video`) donnent l'ordre de priorité. Un travailleur désactivé, absent, sans clé, en pause ou à sa limite est sauté.
+- Routage : sans `--via`, l'ordre d'un profil est corrigé par les réussites des `routage_jours` derniers jours (30) : score = (s + 4·p) / (n + 4), où s et n sont les réussites et les essais du travailleur et p, l'a priori, va de 0,9 (premier du profil) à 0,6 (dernier). Deux familles : `agir` (agir, banc des agents) et texte (texte, resumer, relire, carte, video, lancer, banc) ; quotas, cache et décisions ne comptent pas. Un travailleur sans historique garde à peu près sa place ; un échec répété le fait descendre. `"routage": "ordre"` garde l'ordre de la config.
 - Limites : `rpm`, `rpj`, `tpm` et `tpj` sont comptées dans le journal sur des fenêtres glissantes de 60 s et de 24 h ; une limite atteinte est sautée avant l'appel. C'est une estimation : le fournisseur peut compter autrement. Quota réel atteint (HTTP 429…) : pause de `pause_quota_min` minutes, ou du délai de l'en-tête `Retry-After` s'il est plus court (sauf message « par jour »), puis le suivant prend la main. Un HTTP 5xx ou une coupure réseau passagère est repris une fois après `reprise_ms` (2 000 par défaut) ; un serveur éteint ne l'est pas. Pour un agent, seules les dernières lignes de sa sortie comptent : son travail peut citer « quota » sans en être un.
 - `compte` : les entrées d'un même compte (OpenCode, OpenRouter, Cloudflare, Vercel, NVIDIA) partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause, un autre quota seulement l'entrée. Sans `compte` (Gemini, Groq), chaque modèle a son propre quota.
 - `contexte` : une demande trop grosse pour le travailleur (caractères / 3,5) passe au suivant. `max_caracteres` borne toute demande ; `resumer` garde alors le début (20 %) et la fin (80 %).

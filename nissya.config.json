@@ -1,5 +1,5 @@
 {
-  "_doc": "Ordre des profils = priorité. Un travailleur désactivé, absent, sans clé, en pause quota ou à sa limite estimée est sauté. entraine : true, false ou null (inconnu) ; --discret ne garde que false. limites (rpm, rpj, tpm, tpj) et contexte (jetons) : absents = inconnus. compte : les entrées d'un même compte partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause. {VARIABLE} dans base : lue dans l'environnement. Voir README.md.",
+  "_doc": "Ordre des profils = priorité. Un travailleur désactivé, absent, sans clé, en pause quota ou à sa limite estimée est sauté. entraine : true, false ou null (inconnu) ; --discret ne garde que false. limites (rpm, rpj, tpm, tpj) et contexte (jetons) : absents = inconnus. compte : les entrées d'un même compte partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause. {VARIABLE} dans base : lue dans l'environnement. Sans --via, l'ordre des profils est corrigé par les réussites des routage_jours derniers jours ; \"routage\": \"ordre\" le coupe. Voir README.md.",
   "profils": {
     "agir": ["opencode", "kilo-cli", "codex", "agy", "vibe", "qwen-code", "aider", "goose", "crush", "cline", "qoder",
       "codebuddy", "copilot", "gemini-cli"],
@@ -341,5 +341,6 @@
   "pause_quota_min": 60,
   "max_caracteres": 400000,
   "cache_heures": 24,
-  "journal_jours": 30
+  "journal_jours": 30,
+  "routage_jours": 30
 }

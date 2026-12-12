@@ -79,7 +79,8 @@ function entrees() {
   JT = t;
   return JL = lire(f).split('\n').filter(Boolean).flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
 }
-function noter(e) {
+function noter(e) { return noterJ(e); }
+function noterJ(e) {
   fs.mkdirSync(JOURNAL, { recursive: true });
   fs.appendFileSync(path.join(JOURNAL, 'journal.jsonl'), JSON.stringify({ quand: new Date().toISOString(), ...e }) + '\n');
 }
@@ -138,10 +139,32 @@ function reste(nom) {
   const L = cfg.workers[nom]?.limites;
   return L?.rpj != null ? Math.max(0, L.rpj - usage(nom).rpj) : null;
 }
+// Routage : sans --via, l'ordre du profil est corrigé par les réussites des routage_jours (30) derniers jours.
+// score = (s + k·p) / (n + k), k = 4 ; a priori p = 0,9 − 0,3 × rang / (N − 1), d'après l'ordre de la config.
+// Familles : agir (agir, banc agent) et texte (texte, resumer, relire, carte, video, lancer, banc) ; seuls ok et echec comptent.
+// La ligne de résumé de meilleur ne compte pas : ses agir sont déjà notés.
+const famille = e => e.cmd === 'agir' || (e.cmd === 'banc' && e.tache === 'agent') ? 'agir'
+  : ['texte', 'resumer', 'relire', 'carte', 'video', 'lancer', 'banc'].includes(e.cmd) ? 'texte' : null;
+function reussites(fam) {
+  const depuis = Date.now() - (cfg.routage_jours ?? 30) * 864e5, r = {};
+  for (const e of entrees()) {
+    if ((e.resultat !== 'ok' && e.resultat !== 'echec') || famille(e) !== fam || !(Date.parse(e.quand) >= depuis)) continue;
+    const x = r[e.travailleur] ||= { s: 0, n: 0 };
+    x.n++; if (e.resultat === 'ok') x.s++;
+  }
+  return r;
+}
+const familleDe = profil => profil === 'agir' ? 'agir' : 'texte';
+function router(noms, profil) {
+  if (cfg.routage === 'ordre' || noms.length < 2) return noms;
+  const r = reussites(familleDe(profil)), k = 4, N = noms.length;
+  const score = (n, i) => { const x = r[n] || { s: 0, n: 0 }; return (x.s + k * (0.9 - 0.3 * i / (N - 1))) / (x.n + k); };
+  return noms.map((n, i) => [n, i, score(n, i)]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
+}
 // États durables (non configuré) : seulement comptés, sauf avec --via, pour ne pas allonger chaque sortie.
 const DURABLE = /^(inconnu|désactivé|clé |variable |modèle à choisir)|non installé$/;
 function liste(opts, profil) {
-  const noms = opts.via ? opts.via.split(',') : (cfg.profils[profil] || []);
+  const noms = opts.via ? opts.via.split(',') : router(cfg.profils[profil] || [], profil);
   const ok = [], sautes = [];
   let discrets = 0, absents = 0;
   for (const n of noms) {
@@ -211,6 +234,7 @@ async function agir(opts) {
   const travailleurs = liste(opts, 'agir').filter(n => cfg.workers[n].mode !== 'texte');
   if (!travailleurs.length) { log("aucun travailleur disponible : utilise l'agent mecanique"); return 4; }
   const essais = Number(opts.essais || 2), delai = Number(opts.delai || 1200);
+  const noter = e => noterJ({ ...e, cmd: opts.cmd || 'agir', ...(opts.tache ? { tache: opts.tache } : {}) }); // banc : cmd banc, tâche agent
   let brief = fs.readFileSync(opts.brief, 'utf8') + REGLES, i = 0, tentes = 0;
   while (tentes < essais && travailleurs.length) {
     const nom = travailleurs[i % travailleurs.length], w = cfg.workers[nom], base = fichierJournal(nom);
@@ -462,15 +486,18 @@ function video(opts, src, question) {
 const larg = () => Math.max(11, ...Object.keys(cfg.workers).map(n => n.length));
 async function statut() {
   console.log('Travailleurs (ordre de priorité : voir les profils) :');
-  const L = larg();
+  const L = larg(), fam = { agir: reussites('agir'), texte: reussites('texte') };
   for (const [nom, w] of Object.entries(cfg.workers)) {
-    const s = etat(nom);
-    const r = reste(nom);
-    console.log(`  ${nom.padEnd(L)} ${(w.type === 'cli' && w.mode !== 'texte' ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${(w.modele || '').padEnd(24)}${r != null ? ` reste ~${r}/jour (rpj${w.compte ? `, compte ${w.compte}` : ''})` : ''}`);
+    const s = etat(nom), r = reste(nom), ag = w.type === 'cli' && w.mode !== 'texte', m = fam[ag ? 'agir' : 'texte'][nom];
+    console.log(`  ${nom.padEnd(L)} ${(ag ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${(w.modele || '').padEnd(24)}${m ? ` réussite ${m.s}/${m.n}` : ''}${r != null ? ` reste ~${r}/jour (rpj${w.compte ? `, compte ${w.compte}` : ''})` : ''}`);
   }
-  for (const [p, l] of Object.entries(cfg.profils)) console.log(`  profil ${p.padEnd(7)}: ${l.join(' > ')}`);
+  const routage = cfg.routage === 'ordre' ? 'ordre de la config' : `config corrigée par les réussites des ${cfg.routage_jours ?? 30} derniers jours`;
+  for (const [p, l] of Object.entries(cfg.profils)) console.log(`  profil ${p.padEnd(7)}: ${router(l, p).join(' > ')}`);
+  console.log(`  ordre des profils : ${routage}`);
   return 0;
 }
+// Un appel à un travailleur texte, quel que soit son type (sonder, banc).
+const appeler = (nom, w, texte) => w.type === 'gemini' ? gemini(w, [{ text: texte }]) : w.type === 'cli' ? cliTexte(w, texte, fichierJournal(nom)) : openai(w, texte);
 // Une question neutre à chaque travailleur texte configuré, en parallèle et sans cache : valide les clés d'un coup.
 const SONDE = 'Réponds seulement : ok';
 const secondes = s => `${s.toFixed(1).replace('.', ',')} s`;
@@ -486,7 +513,7 @@ async function sonder(opts) {
     if (s !== 'ok') return [nom, 'sauté', s];
     const t0 = Date.now();
     try {
-      const { jetons } = w.type === 'gemini' ? await gemini({ ...w, delai }, [{ text: SONDE }]) : w.type === 'cli' ? await cliTexte({ ...w, delai }, SONDE, fichierJournal(nom)) : await openai({ ...w, delai }, SONDE);
+      const { jetons } = await appeler(nom, { ...w, delai }, SONDE);
       const d = (Date.now() - t0) / 1000;
       noter({ cmd: 'sonder', travailleur: nom, modele: w.modele, resultat: 'ok', duree: Math.round(d), jetons });
       return [nom, 'ok', `${secondes(d)}  ${w.modele}`];
@@ -567,6 +594,7 @@ function competence(dossier) {
 const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   statut                                     qui est disponible
   sonder [--via a,b] [--delai 60]            une question neutre à chaque travailleur texte : valide les clés
+  banc [--via a,b] [--taches t1,t2] [--agents]   tâches vérifiées localement (calcul, json, code, erreur, relecture ; agents : agir)
   agir --brief b.md [--dans dossier] [--critere "cmd"] [--essais 2] [--via a,b] [--delai s]
   texte "question" [--fichier f|-]... [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
@@ -584,8 +612,8 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur.`;
 // Options sans valeur.
-const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer']);
-const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes']);
+const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer', 'agents']);
+const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches']);
 async function main() {
   let [cmd, ...r] = process.argv.slice(2), commande = [];
   if (cmd === 'lancer') { const i = r.indexOf('--'); if (i >= 0) { commande = r.slice(i + 1); r = r.slice(0, i); } }
@@ -601,9 +629,9 @@ async function main() {
     else opts[k] = r[++i];
   }
   // Modules de lib/ : chacun exporte par défaut async (cmd, pos, opts, ctx) => code de sortie.
-  const module = { tableau: 'tableau', file: 'file', meilleur: 'file' }[cmd];
+  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc' }[cmd];
   if (module) {
-    const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat };
+    const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat, pauser, appeler, agir, ErreurQuota };
     return (await import(`./lib/${module}.mjs`)).default(cmd, pos, opts, ctx);
   }
   switch (cmd) {
