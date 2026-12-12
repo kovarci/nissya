@@ -44,9 +44,15 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 
 ## Tableau
 
-`node nissya.mjs tableau` sert une page en lecture seule sur `http://127.0.0.1:4321/` (hôte local seulement) : fournisseurs (appels, jetons, reste du jour), pauses, décisions en attente, dernières délégations avec leur sortie, économies estimées.
+`node nissya.mjs tableau` sert une page en lecture seule sur `http://127.0.0.1:4321/` (hôte local seulement), en un seul fichier sans ressource externe : thème clair ou sombre (suit le système, bouton pour changer), adaptée au téléphone.
 
-Avec `HISTORIQUE_AGENT` (dans `.env`), il lit aussi les transcriptions JSONL de l'orchestrateur et montre sa consommation par jour, par projet et par modèle. Pour Claude Code : `HISTORIQUE_AGENT=~/.claude/projects`.
+- Bandeau d'alerte si une décision attend, indicateurs du jour (appels, jetons, économie, fournisseurs disponibles).
+- Activité des 14 derniers jours par résultat (réussi, cache, quota, échec), économies estimées.
+- Fournisseurs en cartes : état, pause et sa raison, jauges de requêtes et de jetons du jour, répartition des résultats, durée moyenne ; filtres (utilisables, disponibles, en pause, à configurer) et recherche.
+- Dernières délégations ; « Sortie » ouvre la sortie complète dans un tiroir (Échap pour fermer, bouton Copier).
+- Avec `HISTORIQUE_AGENT` (dans `.env`), consommation de l'orchestrateur par jour, par projet et par modèle (le cache lu n'est pas tracé, il écraserait l'échelle). Pour Claude Code : `HISTORIQUE_AGENT=~/.claude/projects`.
+
+Actualisation toutes les 30 s ; le bouton du haut force un rafraîchissement.
 
 ## Travailleurs (décembre 2026)
 

@@ -63,13 +63,15 @@ try {
   verifie('dernières : sortie purgée sans lien, sortie présente avec lien', e.dernieres[0].lien === null && e.dernieres[1].lien?.startsWith('/journal?f='), e.dernieres.map(x => x.lien));
   verifie('hôte étranger refusé (rebond DNS)', (await getHote(base + 'api/etat', 'exemple.invalid')) === 403 && (await getHote(base + 'api/etat', 'localhost')) === 200);
   verifie('économies 132', e.economise.total === 132 && e.economise.jour + 0 <= 132 && e.economise.semaine === 132, e.economise);
+  const auj = e.activite.at(-1);
+  verifie('activité : 14 jours, aujourd\'hui sans la ligne meilleur', e.activite.length === 14 && auj.ok === 2 && auj.cache === 1 && auj.echec === 1 && auj.decision === 1 && auj.economise === 132, e.activite.at(-1));
   const s = k => e.chef.par_jour.reduce((a, x) => a + x[k], 0);
   verifie('orchestrateur disponible', e.chef.disponible === true, e.chef);
   verifie('doublons d\'id comptés une fois', s('entree') === 30 && s('sortie') === 30 && s('cache_lecture') === 300 && s('cache_creation') === 3, e.chef.par_jour);
   verifie('par projet', e.chef.par_projet.length === 2 && e.chef.par_projet.find(x => x.nom === 'projet-a').sortie === 27, e.chef.par_projet);
   verifie('par modèle', e.chef.par_modele.length === 2 && e.chef.par_modele.find(x => x.nom === 'm2').sortie === 7, e.chef.par_modele);
   const page = await get(base);
-  verifie('page servie en 200', page.code === 200 && /<html/.test(page.texte) && /Orchestrateur/.test(page.texte));
+  verifie('page servie en 200', page.code === 200 && /<html/.test(page.texte) && /Orchestrateur/.test(page.texte) && /Fournisseurs/.test(page.texte) && !/<script src|<link[^>]+href="http/.test(page.texte));
   verifie('journal hors dossier refusé (403)', (await get(base + 'journal?f=' + encodeURIComponent(dehors))).code === 403);
   verifie('journal valide servi', await get(base + 'journal?f=' + encodeURIComponent(sortie1)).then(r => r.code === 200 && r.texte === 'sortie factice'));
   verifie('traversée de chemin refusée', (await get(base + 'journal?f=' + encodeURIComponent(path.join(journal, '..', 'dehors.txt')))).code === 403);
