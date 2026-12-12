@@ -91,6 +91,11 @@ r = await lancer(['texte', 'q cache', '--via', 'f-http']);
 verifie('5 cache : pas d\'appel, journal « cache »', r.code === 0 && appels === n && dernierJ().resultat === 'cache' && /réponse factice 7/.test(r.out), r.out);
 r = await lancer(['texte', 'q cache', '--via', 'f-http', '--sans-cache']);
 verifie('5 --sans-cache : appel réel', appels === n + 1 && dernierJ().resultat === 'ok', r.out);
+const dc = path.join(tmp, 'journal', 'cache'), vieux = path.join(dc, 'vieux.json'), recent = path.join(dc, 'recent.json');
+fs.writeFileSync(vieux, '{}'); fs.writeFileSync(recent, '{}');
+const il_y_a = new Date(Date.now() - 25 * 3600e3); fs.utimesSync(vieux, il_y_a, il_y_a);
+r = await lancer(['texte', 'q purge', '--via', 'f-http']);
+verifie('5 cache périmé purgé à l\'écriture, récent gardé', r.code === 0 && !fs.existsSync(vieux) && fs.existsSync(recent), r.out);
 // 6. resumer
 const gros = Array.from({ length: 5000 }, (_, i) => `ligne ${i} ${'x'.repeat(20)}`).join('\n');
 fs.writeFileSync(path.join(tmp, 'gros.log'), gros);

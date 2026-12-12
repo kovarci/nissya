@@ -247,6 +247,15 @@ function lireCache(opts, cle) {
     return Date.now() - Date.parse(c.quand) < (cfg.cache_heures ?? 24) * 3600e3 ? c : null;
   } catch { return null; }
 }
+// Entrées plus vieilles que cache_heures (date du fichier) : supprimées à chaque nouvelle écriture.
+function purgerCache() {
+  const dir = path.join(JOURNAL, 'cache'), max = (cfg.cache_heures ?? 24) * 3600e3;
+  let noms; try { noms = fs.readdirSync(dir); } catch { return; }
+  for (const n of noms.filter(n => n.endsWith('.json'))) {
+    const f = path.join(dir, n);
+    try { if (Date.now() - fs.statSync(f).mtimeMs >= max) fs.rmSync(f, { force: true }); } catch {}
+  }
+}
 const car4 = n => Math.ceil(n / 4);
 // Affiche la réponse ; renvoie le nombre de caractères affichés.
 function montrer(opts, nom, rep, base, complet) {
@@ -275,6 +284,7 @@ async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
     try {
       const { t: rep, jetons } = w.type === 'gemini' ? await gemini(w, parts) : await openai(w, brut);
       fs.writeFileSync(base + '.txt', rep);
+      purgerCache();
       fs.mkdirSync(path.join(JOURNAL, 'cache'), { recursive: true });
       fs.writeFileSync(fCache(cleC), JSON.stringify({ quand: new Date().toISOString(), travailleur: nom, modele: w.modele, reponse: rep, jetons }));
       const a = montrer(opts, nom, rep, base, complet);
