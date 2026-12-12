@@ -1,5 +1,5 @@
 // Essais de nissya sans aucun vrai modèle : node test/essai.mjs
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -10,14 +10,25 @@ const ICI = path.dirname(fileURLToPath(import.meta.url)), NISSYA = path.join(ICI
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-essai-'));
 const faux = path.join(ICI, 'faux.mjs').replace(/\\/g, '/');
 const cli = mode => ({ type: 'cli', cmd: 'node', args: [faux, mode] });
-const cfg = { profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-mort', 'f-http'] },
+const API = 'http://127.0.0.1:18765/v1';
+const cfg = { max_caracteres: 20000, profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-sanscle', 'f-mort', 'f-http'], resumer: ['f-resume'] },
   workers: { 'f-quota': cli('quota'), 'f-ok': cli('ok'), 'f-dec': cli('decision'),
     'f-mort': { type: 'openai', base: 'http://127.0.0.1:9/v1', modele: 'x' },
-    'f-http': { type: 'openai', base: 'http://127.0.0.1:18765/v1', modele: 'x' } } };
+    'f-http': { type: 'openai', base: API, modele: 'x' },
+    'f-priv': { type: 'openai', base: API, modele: 'prive', entraine: false },
+    'f-petit': { type: 'openai', base: API, modele: 'petit', contexte: 10 },
+    'f-lim': { type: 'openai', base: API, modele: 'lim', limites: { rpj: 1, rpm: null } },
+    'f-resume': { type: 'openai', base: API, modele: 'resume' },
+    'f-sanscle': { type: 'openai', base: API, cle: 'ESSAI_SANS_CLE', modele: 'x' },
+    'f-var': { type: 'openai', base: 'http://127.0.0.1:18765/{FAUX_CHEMIN}', modele: 'var' },
+    'f-sansvar': { type: 'openai', base: 'http://127.0.0.1:18765/{ESSAI_ABSENTE}/v1', modele: 'x' },
+    'f-meil': { type: 'openai', base: API, modele: 'meil', limites: { rpj: 1 } },
+    'f-gem': { type: 'gemini', base: 'http://127.0.0.1:18765/v1beta', cle: 'FAUX_CLE', modele: 'g' } } };
 fs.writeFileSync(path.join(tmp, 'cfg.json'), JSON.stringify(cfg));
 fs.writeFileSync(path.join(tmp, 'brief.md'), 'ECRIRE 42 dans sortie.txt');
 fs.writeFileSync(path.join(tmp, 'verif.mjs'), "import fs from 'node:fs'; process.exit(fs.readFileSync('sortie.txt','utf8')==='42'?0:1);");
-const env = { ...process.env, NISSYA_CONFIG: path.join(tmp, 'cfg.json'), NISSYA_JOURNAL: path.join(tmp, 'journal') };
+const env = { ...process.env, NISSYA_CONFIG: path.join(tmp, 'cfg.json'), NISSYA_JOURNAL: path.join(tmp, 'journal'), FAUX_CLE: 'cle-factice', FAUX_CHEMIN: 'v1' };
+delete env.ESSAI_ABSENTE; delete env.ESSAI_SANS_CLE;
 const lancer = args => new Promise(res => {
   const p = spawn(process.execPath, [NISSYA, ...args], { env, cwd: tmp });
   let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
@@ -26,7 +37,17 @@ const lancer = args => new Promise(res => {
 let echecs = 0;
 const verifie = (nom, cond, out) => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}`); if (!cond) { echecs++; console.log(out); } };
 
-const srv = http.createServer((q, r) => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify({ choices: [{ message: { content: 'réponse factice 7' } }] })); });
+// Faux serveur : renvoie usage (OpenAI) ou usageMetadata (Gemini), compte les appels et garde le dernier corps.
+let appels = 0, dernier = '';
+const srv = http.createServer((q, r) => {
+  let b = ''; q.on('data', d => b += d);
+  q.on('end', () => {
+    appels++; dernier = b; r.setHeader('content-type', 'application/json');
+    r.end(JSON.stringify(/generateContent/.test(q.url)
+      ? { candidates: [{ content: { parts: [{ text: 'réponse gemini' }] } }], usageMetadata: { promptTokenCount: 200, candidatesTokenCount: 100 } }
+      : { choices: [{ message: { content: 'réponse factice 7' } }], usage: { prompt_tokens: 1000, completion_tokens: 500 } }));
+  });
+});
 await new Promise(r => srv.listen(18765, '127.0.0.1', r));
 
 let r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--critere', 'node verif.mjs']);
@@ -39,9 +60,90 @@ r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--via', 'f-dec'
 verifie('agir : décision requise (code 3)', r.code === 3, r.out);
 r = await lancer(['texte', 'question', '--fichier', 'brief.md']);
 verifie('texte : serveur mort sauté, réponse du suivant', r.code === 0 && /réponse factice 7/.test(r.out), r.out);
+verifie('liste : non configuré compté sans détail', /1 non configuré/.test(r.out) && !/ESSAI_SANS_CLE/.test(r.out), r.out);
 r = await lancer(['journal']);
 verifie('journal', /aujourd'hui : .*f-ok/.test(r.out), r.out);
+const jl = () => fs.readFileSync(path.join(tmp, 'journal', 'journal.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+const dernierJ = () => jl().at(-1);
+// 1. usage -> jetons, modèle, économie
+r = await lancer(['texte', 'q usage', '--via', 'f-http']);
+let e = dernierJ();
+verifie('1 usage OpenAI : jetons, modèle, économie', e.jetons?.entree === 1000 && e.jetons?.sortie === 500 && e.modele === 'x' && e.economise > 1400, JSON.stringify(e));
+r = await lancer(['texte', 'q gemini', '--via', 'f-gem']);
+e = dernierJ();
+verifie('1 usageMetadata Gemini : jetons', r.code === 0 && e.jetons?.entree === 200 && e.jetons?.sortie === 100 && e.modele === 'g', r.out + JSON.stringify(e));
+// 2. limites
+r = await lancer(['texte', 'limite un', '--via', 'f-lim']);
+r = await lancer(['texte', 'limite deux', '--via', 'f-lim']);
+verifie('2 limite rpj atteinte (estimée)', r.code === 4 && /limite rpj atteinte \(estimée\)/.test(r.out), r.out);
+r = await lancer(['statut']);
+verifie('10 statut : reste rpj', /f-lim .*reste ~0\/jour/.test(r.out), r.out);
+// 3. --discret
+r = await lancer(['texte', 'q discret', '--via', 'f-http,f-priv', '--discret']);
+verifie('3 --discret : seul f-priv répond', r.code === 0 && dernierJ().travailleur === 'f-priv', r.out);
+// 4. contexte
+r = await lancer(['texte', 'une question assez longue pour dépasser dix tokens', '--via', 'f-petit,f-http']);
+verifie('4 contexte trop petit : sauté', r.code === 0 && /contexte trop petit/.test(r.out) && dernierJ().travailleur === 'f-http', r.out);
+// 5. cache
+r = await lancer(['texte', 'q cache', '--via', 'f-http']);
+let n = appels;
+r = await lancer(['texte', 'q cache', '--via', 'f-http']);
+verifie('5 cache : pas d\'appel, journal « cache »', r.code === 0 && appels === n && dernierJ().resultat === 'cache' && /réponse factice 7/.test(r.out), r.out);
+r = await lancer(['texte', 'q cache', '--via', 'f-http', '--sans-cache']);
+verifie('5 --sans-cache : appel réel', appels === n + 1 && dernierJ().resultat === 'ok', r.out);
+// 6. resumer
+const gros = Array.from({ length: 5000 }, (_, i) => `ligne ${i} ${'x'.repeat(20)}`).join('\n');
+fs.writeFileSync(path.join(tmp, 'gros.log'), gros);
+r = await lancer(['resumer', 'gros.log', '--consigne', 'insiste sur les erreurs']);
+const corps = JSON.parse(dernier), msg = corps.messages[0].content;
+verifie('6 resumer : profil resumer, coupe 20/80, consigne', r.code === 0 && corps.model === 'resume' && /\[… \d+ lignes coupées …\]/.test(msg) && msg.length < 20000
+  && msg.includes('ligne 4999') && msg.includes('ligne 0 ') && !msg.includes('ligne 2500 ') && msg.includes('insiste sur les erreurs'), r.out);
+// 7. relire
+const dep = path.join(tmp, 'depot'); fs.mkdirSync(dep);
+const g = (...a) => spawnSync('git', ['-c', 'user.name=essai', '-c', 'user.email=essai@example.invalid', ...a], { cwd: dep, encoding: 'utf8' });
+g('init', '-q'); fs.writeFileSync(path.join(dep, 'a.txt'), 'avant\n'); g('add', '-A'); g('commit', '-q', '-m', 'init');
+fs.writeFileSync(path.join(dep, 'a.txt'), 'apres modif\n'); fs.writeFileSync(path.join(dep, 'neuf.txt'), 'contenu neuf\n');
+r = await lancer(['relire', '--dans', dep]);
+const m7 = JSON.parse(dernier).messages[0].content;
+verifie('7 relire : diff et fichier non suivi', r.code === 0 && m7.includes('+apres modif') && m7.includes('neuf.txt') && m7.includes('contenu neuf') && m7.includes('RAS'), r.out + m7);
+// 8. carte
+const pr = path.join(tmp, 'projet'); fs.mkdirSync(path.join(pr, 'node_modules'), { recursive: true });
+fs.writeFileSync(path.join(pr, 'lisez.txt'), 'fichier lisible'); fs.writeFileSync(path.join(pr, 'node_modules', 'x.js'), 'EXCLU');
+fs.writeFileSync(path.join(pr, 'bin.dat'), Buffer.from([65, 0, 66, 66, 66])); fs.writeFileSync(path.join(pr, 'enorme.txt'), 'G'.repeat(150000));
+r = await lancer(['carte', 'projet', '--sortie', 'carte.md']);
+const m8 = JSON.parse(dernier).messages[0].content;
+verifie('8 carte : exclusions, binaire, gros cité, affichage entier, --sortie', r.code === 0 && m8.includes('lisez.txt') && !m8.includes('EXCLU') && !m8.includes('bin.dat') && !m8.includes('GGGG')
+  && m8.includes('enorme.txt') && /réponse factice 7/.test(r.out) && fs.existsSync(path.join(tmp, 'carte.md')), r.out + m8.slice(0, 600));
+// 9. brief nouveau
+fs.rmSync(path.join(tmp, 'brief.md'));
+r = await lancer(['brief', 'nouveau', 'essais']);
+const b1 = fs.readFileSync(path.join(tmp, 'brief.md'), 'utf8');
+fs.writeFileSync(path.join(tmp, 'brief.md'), 'ORIGINAL');
+const r2 = await lancer(['brief', 'nouveau']);
+verifie('9 brief nouveau : gabarit, sans écraser', r.code === 0 && /## But/.test(b1) && /## Fichiers autorisés/.test(b1) && /## Critère de réussite/.test(b1) && /## Interdits/.test(b1) && /## Contexte/.test(b1)
+  && r2.code === 1 && fs.readFileSync(path.join(tmp, 'brief.md'), 'utf8') === 'ORIGINAL', r.out + r2.out);
+// Variables d'environnement dans la base d'API (id de compte Cloudflare par exemple).
+r = await lancer(['texte', 'q variable', '--via', 'f-var']);
+verifie('base : {VARIABLE} remplacée', r.code === 0 && dernierJ().modele === 'var', r.out);
+r = await lancer(['statut']);
+verifie('base : variable absente signalée', /f-sansvar .*variable ESSAI_ABSENTE absente/.test(r.out), r.out);
+// Une ligne « meilleur » résume des agir déjà notés : elle ne compte pas dans les limites.
+fs.appendFileSync(path.join(tmp, 'journal', 'journal.jsonl'), JSON.stringify({ quand: new Date().toISOString(), cmd: 'meilleur', travailleur: 'f-meil', resultat: 'ok' }) + '\n');
+r = await lancer(['texte', 'q meilleur', '--via', 'f-meil']);
+verifie('limites : ligne meilleur non comptée', r.code === 0 && dernierJ().travailleur === 'f-meil', r.out);
+// Ligne géante (JSON minifié) : coupée au caractère, la fin reste.
+fs.writeFileSync(path.join(tmp, 'long.json'), 'DEBUT' + 'y'.repeat(60000) + 'FIN');
+r = await lancer(['resumer', 'long.json']);
+const m10 = JSON.parse(dernier).messages[0].content;
+verifie('resumer : ligne géante coupée, début et fin gardés', r.code === 0 && m10.includes('DEBUT') && m10.endsWith('FIN') && /lignes coupées/.test(m10) && m10.length < 20000, r.out + m10.length);
 srv.close();
 fs.rmSync(tmp, { recursive: true, force: true });
+
+// Essais des modules : test/essai-*.mjs, chacun code 0 si tout est vert.
+for (const f of fs.readdirSync(ICI).filter(f => /^essai-.+\.mjs$/.test(f)).sort()) {
+  const s = spawnSync(process.execPath, [path.join(ICI, f)], { encoding: 'utf8' });
+  process.stdout.write(s.stdout + s.stderr);
+  if (s.status !== 0) { echecs++; console.log(`ÉCHEC ${f} (code ${s.status})`); }
+}
 console.log(echecs ? `${echecs} échec(s)` : 'tout est vert');
 process.exitCode = echecs ? 1 : 0;

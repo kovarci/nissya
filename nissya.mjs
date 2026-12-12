@@ -2,6 +2,7 @@
 // nissya.mjs : l'orchestrateur reste le chef ; des modèles gratuits font les tranches.
 // Aucune dépendance (Node >= 18). Mode d'emploi : README.md.
 import { spawn, spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -48,6 +49,15 @@ function fichierJournal(nom) {
   fs.mkdirSync(dir, { recursive: true });
   return path.join(dir, `${d.toLocaleTimeString('sv-SE').replace(/:/g, '')}-${nom}`);
 }
+// Journal lu une fois, relu seulement si sa taille change (processus longs comme le tableau, écrits d'autres processus).
+let JL = null, JT = -1;
+function entrees() {
+  const f = path.join(JOURNAL, 'journal.jsonl');
+  let t = -1; try { t = fs.statSync(f).size; } catch {}
+  if (JL && t === JT) return JL;
+  JT = t;
+  return JL = lire(f).split('\n').filter(Boolean).flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
+}
 function noter(e) {
   fs.mkdirSync(JOURNAL, { recursive: true });
   fs.appendFileSync(path.join(JOURNAL, 'journal.jsonl'), JSON.stringify({ quand: new Date().toISOString(), ...e }) + '\n');
@@ -69,17 +79,48 @@ function etat(nom) {
   if (w.cle && !process.env[w.cle]) return `clé ${w.cle} absente`;
   if (w.type === 'cli' && !trouver(w.cmd)) return `${w.cmd} non installé`;
   if (w.type !== 'cli' && !w.modele) return 'modèle à choisir';
+  const manque = variables(w.base).find(v => !process.env[v]);
+  if (manque) return `variable ${manque} absente`;
   const p = lireEtat()[nom];
   if (p && p.jusqua > Date.now()) return `pause quota jusqu'à ${new Date(p.jusqua).toLocaleTimeString('fr-FR')}`;
-  return 'ok';
+  return limite(nom) || 'ok';
 }
+// Base d'API avec variables d'environnement : {CLOUDFLARE_ACCOUNT_ID} par exemple.
+const RE_VAR = /\{([A-Z][A-Z0-9_]*)\}/g;
+const variables = s => [...String(s || '').matchAll(RE_VAR)].map(m => m[1]);
+const baseDe = (w, defaut = '') => (w.base || defaut).replace(RE_VAR, (_, v) => process.env[v] || '').replace(/\/$/, '');
+// Limites estimées d'après le journal : fenêtres glissantes de 60 s (rpm, tpm) et 24 h (rpj, tpj).
+// Une ligne « meilleur » résume les appels de ses agir, déjà notés : elle ne compte pas.
+function usage(nom) {
+  const now = Date.now(), mine = entrees().filter(e => e.travailleur === nom && e.cmd !== 'meilleur' && ['ok', 'echec', 'quota', 'decision'].includes(e.resultat));
+  const f = ms => { const r = mine.filter(e => now - Date.parse(e.quand) < ms); return { r: r.length, t: r.reduce((s, e) => s + (e.jetons ? (e.jetons.entree || 0) + (e.jetons.sortie || 0) : 0), 0) }; };
+  const m = f(60e3), j = f(864e5);
+  return { rpm: m.r, tpm: m.t, rpj: j.r, tpj: j.t };
+}
+function limite(nom) {
+  const L = cfg.workers[nom]?.limites;
+  if (!L) return null;
+  const u = usage(nom);
+  for (const k of ['rpm', 'rpj', 'tpm', 'tpj']) if (L[k] != null && u[k] >= L[k]) return `limite ${k} atteinte (estimée)`;
+  return null;
+}
+function reste(nom) {
+  const L = cfg.workers[nom]?.limites;
+  return L?.rpj != null ? Math.max(0, L.rpj - usage(nom).rpj) : null;
+}
+// États durables (non configuré) : seulement comptés, sauf avec --via, pour ne pas allonger chaque sortie.
+const DURABLE = /^(inconnu|désactivé|clé |variable |modèle à choisir)|non installé$/;
 function liste(opts, profil) {
   const noms = opts.via ? opts.via.split(',') : (cfg.profils[profil] || []);
   const ok = [], sautes = [];
+  let discrets = 0, absents = 0;
   for (const n of noms) {
+    if (opts.discret && cfg.workers[n]?.entraine !== false) { discrets++; continue; }
     const s = etat(n);
-    s === 'ok' ? ok.push(n) : sautes.push(`${n} (${s})`);
+    if (s === 'ok') ok.push(n); else if (!opts.via && DURABLE.test(s)) absents++; else sautes.push(`${n} (${s})`);
   }
+  if (discrets) sautes.push(`${discrets} exclu(s) par --discret`);
+  if (absents) sautes.push(`${absents} non configuré(s), voir statut`);
   if (sautes.length) log('sautés :', sautes.join(', '));
   return ok;
 }
@@ -176,35 +217,68 @@ function verifier(r, j) {
   throw new Error(m);
 }
 async function gemini(w, parts) {
-  const r = await fetchDelai(`https://generativelanguage.googleapis.com/v1beta/models/${w.modele}:generateContent`, {
+  const r = await fetchDelai(`${baseDe(w, 'https://generativelanguage.googleapis.com/v1beta')}/models/${w.modele}:generateContent`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env[w.cle] },
     body: JSON.stringify({ contents: [{ role: 'user', parts }] }) }, w.delai);
   const j = await r.json().catch(() => null); verifier(r, j);
   const t = j?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
   if (!t) throw new Error(`réponse vide (${j?.candidates?.[0]?.finishReason || j?.promptFeedback?.blockReason || '?'})`);
-  return t;
+  const u = j.usageMetadata;
+  return { t, jetons: u ? { entree: u.promptTokenCount || 0, sortie: u.candidatesTokenCount || 0 } : null };
 }
 async function openai(w, contenu) {
   const h = { 'content-type': 'application/json' };
   if (w.cle) h.authorization = `Bearer ${process.env[w.cle]}`;
-  const r = await fetchDelai(w.base.replace(/\/$/, '') + '/chat/completions', { method: 'POST', headers: h,
+  const r = await fetchDelai(baseDe(w) + '/chat/completions', { method: 'POST', headers: h,
     body: JSON.stringify({ model: w.modele, messages: [{ role: 'user', content: contenu }] }) }, w.delai);
   const j = await r.json().catch(() => null); verifier(r, j);
   const t = j?.choices?.[0]?.message?.content;
   if (!t) throw new Error('réponse vide');
-  return t;
+  const u = j.usage;
+  return { t, jetons: u ? { entree: u.prompt_tokens || 0, sortie: u.completion_tokens || 0 } : null };
 }
-async function repondre(opts, profil, parts, brut, cmd) {
+// ---------- cache des réponses ----------
+const sha = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const fCache = cle => path.join(JOURNAL, 'cache', `${cle}.json`);
+function lireCache(opts, cle) {
+  if (opts['sans-cache']) return null;
+  try {
+    const c = JSON.parse(fs.readFileSync(fCache(cle), 'utf8'));
+    return Date.now() - Date.parse(c.quand) < (cfg.cache_heures ?? 24) * 3600e3 ? c : null;
+  } catch { return null; }
+}
+const car4 = n => Math.ceil(n / 4);
+// Affiche la réponse ; renvoie le nombre de caractères affichés.
+function montrer(opts, nom, rep, base, complet) {
+  if (opts.sortie) { fs.writeFileSync(opts.sortie, rep); log(`${nom} : réponse écrite dans ${opts.sortie}`); const a = complet ? rep : tete(rep, 20); console.log(a); return a.length; }
+  const a = complet ? rep : tete(rep, 150); console.log(a);
+  if (base) log(`${nom} · réponse complète : ${base}.txt`);
+  return a.length;
+}
+// Tokens que le chef n'a pas lus : ce que le travailleur a traité moins ce qui est affiché.
+const economie = (jetons, entree, rep, affiches) => Math.max(0, (jetons ? jetons.entree + jetons.sortie : car4(entree) + car4(rep.length)) - car4(affiches));
+// cle : éléments distinctifs de la demande (le contenu des fichiers ou l'URL).
+async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
+  const cleC = sha([cmd, opts.via || profil, ...cle]), taille = brut ? brut.length : parts.reduce((n, p) => n + (p.text || '').length, 0);
+  const c = lireCache(opts, cleC);
+  if (c) {
+    const a = montrer(opts, c.travailleur, c.reponse, null, complet);
+    log(`${c.travailleur} · réponse en cache (${c.quand})`);
+    noter({ cmd, travailleur: c.travailleur, modele: c.modele, resultat: 'cache', jetons: c.jetons, economise: economie(c.jetons, taille, c.reponse, a) });
+    return 0;
+  }
   const travailleurs = liste(opts, profil);
   for (const nom of travailleurs) {
     const w = cfg.workers[nom], t0 = Date.now(), base = fichierJournal(nom);
     if (!brut && w.type !== 'gemini') { log(`${nom} sauté : ne lit pas les vidéos`); continue; }
+    if (brut && w.contexte && taille / 3.5 > w.contexte) { log(`${nom} sauté : contexte trop petit (${w.contexte} tokens)`); continue; }
     try {
-      const rep = w.type === 'gemini' ? await gemini(w, parts) : await openai(w, brut);
+      const { t: rep, jetons } = w.type === 'gemini' ? await gemini(w, parts) : await openai(w, brut);
       fs.writeFileSync(base + '.txt', rep);
-      noter({ cmd, travailleur: nom, resultat: 'ok', duree: Math.round((Date.now() - t0) / 1000), journal: base + '.txt' });
-      if (opts.sortie) { fs.writeFileSync(opts.sortie, rep); log(`${nom} : réponse écrite dans ${opts.sortie}`); console.log(tete(rep, 20)); }
-      else { console.log(tete(rep, 150)); log(`${nom} · réponse complète : ${base}.txt`); }
+      fs.mkdirSync(path.join(JOURNAL, 'cache'), { recursive: true });
+      fs.writeFileSync(fCache(cleC), JSON.stringify({ quand: new Date().toISOString(), travailleur: nom, modele: w.modele, reponse: rep, jetons }));
+      const a = montrer(opts, nom, rep, base, complet);
+      noter({ cmd, travailleur: nom, modele: w.modele, resultat: 'ok', duree: Math.round((Date.now() - t0) / 1000), journal: base + '.txt', jetons, economise: economie(jetons, taille, rep, a) });
       return 0;
     } catch (e) {
       const quota = e instanceof ErreurQuota, msg = e.cause?.code || e.message;
@@ -215,23 +289,91 @@ async function repondre(opts, profil, parts, brut, cmd) {
   log("aucun travailleur n'a répondu");
   return 4;
 }
+// Texte trop long : 20 % du budget au début, 80 % à la fin, coupés en fin de ligne si possible
+// (une ligne géante, journal JSON minifié par exemple, est coupée au caractère).
+function couper(t, budget) {
+  if (t.length <= budget) return t;
+  const d = Math.floor(budget * 0.2), f = t.length - Math.floor(budget * 0.8);
+  const nd = t.lastIndexOf('\n', d), nf = t.indexOf('\n', f);
+  const a = nd > 0 ? nd : d, b = nf >= 0 && nf < t.length - 1 ? nf + 1 : f;
+  const n = Math.max(1, t.slice(a, b).split('\n').length - 2);
+  return `${t.slice(0, a)}\n[… ${n} lignes coupées …]\n${t.slice(b)}`;
+}
+const budget = () => cfg.max_caracteres || 400000;
 function texte(opts, question) {
   if (!question) throw new Error('question manquante');
   let contenu = question;
   for (const f of opts.fichier) contenu += `\n\n===== ${f} =====\n` + fs.readFileSync(f, 'utf8');
-  if (contenu.length > (cfg.max_caracteres || 400000)) throw new Error(`trop long (${contenu.length} caractères) : découpe`);
-  return repondre(opts, 'texte', [{ text: contenu }], contenu, 'texte');
+  if (contenu.length > budget()) throw new Error(`trop long (${contenu.length} caractères) : découpe`);
+  return repondre(opts, 'texte', [{ text: contenu }], contenu, 'texte', [question, contenu]);
+}
+const profilOu = (opts, p) => (opts.via || cfg.profils[p]) ? p : 'texte';
+function resumer(opts, f) {
+  if (!f) throw new Error('usage : resumer <fichier> [--consigne "…"] [--sortie f]');
+  const consigne = `Résume ce journal ou cette sortie pour un chef qui ne lira pas l'original : état final, erreurs avec leurs lignes exactes, essais en échec, avertissements utiles. 15 lignes au plus.${opts.consigne ? `\nConsigne en plus : ${opts.consigne}` : ''}`;
+  const contenu = `${consigne}\n\n===== ${f} =====\n` + couper(fs.readFileSync(f, 'utf8'), budget() - consigne.length - 100);
+  return repondre(opts, profilOu(opts, 'resumer'), [{ text: contenu }], contenu, 'resumer', [consigne, contenu]);
+}
+const git = (dans, ...a) => spawnSync('git', ['-C', dans, ...a], { encoding: 'utf8', maxBuffer: 256e6 });
+// Fichier texte lisible de taille raisonnable ? (null : binaire ou trop gros)
+function texteDe(f, max = 100e3) {
+  try {
+    const b = fs.readFileSync(f);
+    return b.length > max || b.subarray(0, 8192).includes(0) ? null : b.toString('utf8');
+  } catch { return null; }
+}
+function relire(opts) {
+  const dans = path.resolve(opts.dans || '.'), d = git(dans, 'diff', opts.base || 'HEAD');
+  if (d.status !== 0) throw new Error(`git diff a échoué : ${(d.stderr || '').trim().slice(0, 200)}`);
+  let diff = d.stdout;
+  for (const f of git(dans, 'ls-files', '--others', '--exclude-standard').stdout.split(/\r?\n/).filter(Boolean)) {
+    const t = texteDe(path.join(dans, f));
+    diff += t == null ? `\n===== fichier non suivi (binaire ou gros) : ${f} =====\n` : `\n===== fichier non suivi : ${f} =====\n${t}\n`;
+  }
+  if (!diff.trim()) { log('rien à relire'); console.log('RAS'); return 0; }
+  const consigne = 'Relis ce diff. Ne signale que les points douteux (bug probable, cas limite, sécurité, incohérence), un par ligne, au format « fichier:ligne — problème », 15 au plus. S\'il n\'y a rien, réponds seulement « RAS ».';
+  const contenu = `${consigne}\n\n${couper(diff, budget() - consigne.length - 100)}`;
+  return repondre(opts, profilOu(opts, 'relire'), [{ text: contenu }], contenu, 'relire', [consigne, diff]);
+}
+const EXCLUS = new Set(['.git', 'node_modules', 'target', 'dist', 'build', 'journal']);
+function parcourir(dir, rel = '') {
+  return fs.readdirSync(path.join(dir, rel), { withFileTypes: true }).flatMap(e => EXCLUS.has(e.name) ? [] :
+    e.isDirectory() ? parcourir(dir, path.posix.join(rel, e.name)) : e.isFile() ? [path.posix.join(rel, e.name)] : []);
+}
+function carte(opts, dossier) {
+  if (!dossier) throw new Error('usage : carte <dossier> [--sortie f]');
+  const dir = path.resolve(dossier);
+  const g = git(dir, 'ls-files'), suivis = g.status === 0 ? g.stdout.split(/\r?\n/).filter(Boolean) : [], fichiers = suivis.length ? suivis : parcourir(dir);
+  const lus = [], noms = [];
+  for (const f of fichiers) { const t = texteDe(path.join(dir, f)); if (t == null) { if (fs.existsSync(path.join(dir, f)) && fs.statSync(path.join(dir, f)).size > 100e3) noms.push(f); } else lus.push([f, t]); }
+  const consigne = 'Dresse la carte de ce projet en 200 lignes au plus : son but, comment le compiler et le tester, le rôle de chaque fichier en une ligne, les fonctions clés.';
+  const fmt = n => lus.map(([f, t]) => `===== ${f} =====\n${tete(t, n)}`).join('\n\n') + (noms.length ? `\n\nFichiers trop gros, non lus : ${noms.join(', ')}` : '');
+  let contenu = '';
+  for (const n of [Infinity, 120, 60, 30, 10]) { contenu = `${consigne}\n\n${fmt(n)}`; if (contenu.length <= budget()) break; }
+  contenu = couper(contenu, budget());
+  return repondre(opts, profilOu(opts, 'carte'), [{ text: contenu }], contenu, 'carte', [consigne, contenu], true);
+}
+function brief(opts, pos) {
+  if (pos[0] !== 'nouveau') throw new Error('usage : brief nouveau [code|doc|essais] [--sortie f]');
+  const type = pos[1] || 'code', but = { code: 'Écrire ou corriger le code décrit ci-dessous.', doc: 'Écrire ou mettre à jour la documentation décrite ci-dessous.', essais: 'Écrire les essais décrits ci-dessous.' }[type];
+  if (!but) throw new Error('type inconnu : code, doc ou essais');
+  const f = opts.sortie || 'brief.md';
+  if (fs.existsSync(f)) throw new Error(`${f} existe déjà : rien écrasé`);
+  fs.writeFileSync(f, `# Brief (${type})\n\n## But\n${but}\n\n## Fichiers autorisés\n- \n\n## Critère de réussite\n- Commande : \n- Résultat attendu : \n\n## Interdits\n- Toucher à d'autres fichiers ; commit ; push ; installer quoi que ce soit.\n\n## Contexte\n- \n- \n- \n`);
+  log(`brief écrit : ${f}`);
+  return 0;
 }
 function video(opts, src, question) {
   if (!src || !question) throw new Error('usage : video <url YouTube publique | fichier> "question"');
-  let part;
+  let part, id = src;
   if (/^https?:\/\//.test(src)) part = { file_data: { file_uri: src } };
   else {
     const b = fs.readFileSync(src);
     if (b.length > 18e6) throw new Error('fichier > 18 Mo : pas encore géré (découpe ou compresse la vidéo)');
     part = { inline_data: { mime_type: MIME[path.extname(src).toLowerCase()] || 'application/octet-stream', data: b.toString('base64') } };
+    id = crypto.createHash('sha256').update(b).digest('hex');
   }
-  return repondre(opts, 'video', [part, { text: question }], null, 'video');
+  return repondre(opts, 'video', [part, { text: question }], null, 'video', [question, id]);
 }
 
 // ---------- statut, journal ----------
@@ -239,9 +381,10 @@ async function statut() {
   console.log('Travailleurs (ordre de priorité : voir les profils) :');
   for (const [nom, w] of Object.entries(cfg.workers)) {
     const s = etat(nom);
-    console.log(`  ${nom.padEnd(11)} ${(w.type === 'cli' ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${w.modele || ''}`);
+    const r = reste(nom);
+    console.log(`  ${nom.padEnd(11)} ${(w.type === 'cli' ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${(w.modele || '').padEnd(24)}${r != null ? ` reste ~${r}/jour (rpj)` : ''}`);
   }
-  for (const [p, l] of Object.entries(cfg.profils)) console.log(`  profil ${p.padEnd(6)}: ${l.join(' > ')}`);
+  for (const [p, l] of Object.entries(cfg.profils)) console.log(`  profil ${p.padEnd(7)}: ${l.join(' > ')}`);
   return 0;
 }
 function journal(n) {
@@ -268,22 +411,43 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   agir --brief b.md [--dans dossier] [--critere "cmd"] [--essais 2] [--via a,b] [--delai s]
   texte "question" [--fichier f]... [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
+  resumer <fichier> [--consigne "…"] [--sortie f]   résumé d'un journal ou d'une sortie longue
+  relire [--dans dossier] [--base ref]       relecture du diff (RAS si rien)
+  carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
+  brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
+  meilleur --brief b.md --dans dépôt --critere "cmd" [--via a,b,c] [--n 3]   N agents en parallèle, le premier qui passe gagne
+  file ajouter <commande nissya…> | file executer | file etat   file d'attente
+  tableau [--port 4321]                      tableau de bord local (127.0.0.1)
+  options : --discret (travailleurs qui n'entraînent pas sur tes données), --sans-cache (ignore le cache)
   journal [n]                                dernières délégations
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur.`;
+// Options sans valeur.
+const DRAPEAUX = new Set(['discret', 'sans-cache']);
 async function main() {
   const [cmd, ...r] = process.argv.slice(2);
   const opts = { fichier: [] }, pos = [];
   for (let i = 0; i < r.length; i++) {
     if (!r[i].startsWith('--')) { pos.push(r[i]); continue; }
     const k = r[i].slice(2);
-    if (k === 'fichier') opts.fichier.push(r[++i]);
+    if (DRAPEAUX.has(k)) opts[k] = true;
+    else if (k === 'fichier') opts.fichier.push(r[++i]);
     else opts[k] = r[++i];
+  }
+  // Modules de lib/ : chacun exporte par défaut async (cmd, pos, opts, ctx) => code de sortie.
+  const module = { tableau: 'tableau', file: 'file', meilleur: 'file' }[cmd];
+  if (module) {
+    const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat };
+    return (await import(`./lib/${module}.mjs`)).default(cmd, pos, opts, ctx);
   }
   switch (cmd) {
     case 'statut': return statut();
     case 'agir': return agir(opts);
     case 'texte': return texte(opts, pos.join(' '));
+    case 'resumer': return resumer(opts, pos[0]);
+    case 'relire': return relire(opts);
+    case 'carte': return carte(opts, pos[0]);
+    case 'brief': return brief(opts, pos);
     case 'video': return video(opts, pos[0], pos.slice(1).join(' '));
     case 'journal': return journal(Number(pos[0]) || 10);
     case 'competence': return competence(pos[0]);
