@@ -103,6 +103,17 @@ h2 { font-size: .98rem; margin: 0; letter-spacing: -.005em; }
 .eco-lignes { margin-top: 1rem; display: grid; gap: .55rem; }
 .eco-lignes div { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: .55rem; }
 
+.eco-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .9rem; border-top: 1px solid var(--line); padding-top: .7rem; }
+.eco-chiffres .v { font-weight: 650; font-size: 1.05rem; } .eco-chiffres .l { color: var(--muted); font-size: .76rem; }
+.eco-ratio { margin-top: .8rem; background: var(--ok-soft); color: var(--ok); border-radius: 8px; padding: .45rem .65rem; font-size: .88rem; }
+.eco-h { font-size: .78rem; margin: 1rem 0 .5rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.eco-barres { display: grid; gap: .5rem; }
+.eco-barre { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .75rem; align-items: center; }
+.eco-barre .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eco-barre .piste { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+.eco-barre .piste i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+.eco-note { margin: 1rem 0 0; color: var(--faint); font-size: .78rem; }
+
 /* fournisseurs */
 .outils { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .9rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -194,7 +205,7 @@ h2 { font-size: .98rem; margin: 0; letter-spacing: -.005em; }
   <div class="kpis" id="kpis"></div>
   <div class="duo">
     <section class="carte" aria-labelledby="t-act"><div class="carte-tete"><h2 id="t-act">Activité des 14 derniers jours</h2><span class="sous">appels aux travailleurs, par résultat</span></div><div id="activite"></div></section>
-    <section class="carte" aria-labelledby="t-eco"><div class="carte-tete"><h2 id="t-eco">Économies estimées</h2></div><div id="eco"></div></section>
+    <section class="carte" aria-labelledby="t-eco"><div class="carte-tete"><h2 id="t-eco">Économies</h2></div><div id="eco"></div></section>
   </div>
 
   <section class="carte" aria-labelledby="t-four">
@@ -332,10 +343,20 @@ function afficherActivite(d) {
     colonnes({ jours: j, segments: seg, valeur: (x, k) => x[k] + (k === 'quota' ? x.decision : 0), etiquette: (x, i) => i % 2 === (j.length - 1) % 2 ? jourCourt(x.jour) : '',
       tipFn: x => `${new Date(x.jour + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}\n${seg.map(([k]) => `${noms[k]} : ${nb(x[k] + (k === 'quota' ? x.decision : 0))}`).join('\n')}` }));
 }
+function barres(liste) {
+  const max = Math.max(1, ...liste.map(x => x.jetons));
+  return h('div', { class: 'eco-barres' }, liste.map(x => h('div', { class: 'eco-barre', 'data-tip': `${x.nom}\n${nb(x.jetons)} jetons` },
+    h('span', { class: 'n', title: x.nom }, x.nom), h('span', { class: 'num muted' }, compact(x.jetons)), h('div', { class: 'piste' }, h('i', { style: `width:${x.jetons / max * 100}%` })))));
+}
 function afficherEco(d) {
-  const e = d.economise;
-  $('eco').replaceChildren(h('div', { class: 'eco-grand num' }, compact(e.jour)), h('div', { class: 'muted' }, 'jetons que le chef n\'a pas eu à lire aujourd\'hui'),
-    h('div', { class: 'eco-lignes' }, h('div', null, h('span', { class: 'muted' }, '7 jours'), h('b', { class: 'num' }, nb(e.semaine))), h('div', null, h('span', { class: 'muted' }, 'Depuis le début'), h('b', { class: 'num' }, nb(e.total)))));
+  const e = d.economies, cmds = Object.entries(e.par_commande).map(([nom, jetons]) => ({ nom, jetons })).sort((a, b) => b.jetons - a.jetons);
+  const chiffre = (l, v) => h('div', null, h('div', { class: 'v num', title: nb(v) }, compact(v)), h('div', { class: 'l' }, l));
+  $('eco').replaceChildren(h('div', { class: 'eco-grand num', title: nb(e.total) }, compact(e.total)), h('div', { class: 'muted' }, 'jetons économisés depuis le début'),
+    h('div', { class: 'eco-chiffres' }, chiffre('aujourd\'hui', e.jour), chiffre('7 jours', e.sept_jours), chiffre('30 jours', e.trente_jours)),
+    e.ratio_chef_7j != null ? h('div', { class: 'eco-ratio num' }, `${(e.ratio_chef_7j * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % de la consommation de l'orchestrateur sur 7 jours`) : null,
+    cmds.length ? [h('h3', { class: 'eco-h' }, 'Par commande'), barres(cmds)] : null,
+    e.par_travailleur.length ? [h('h3', { class: 'eco-h' }, 'Travailleurs qui économisent le plus'), barres(e.par_travailleur)] : null,
+    h('p', { class: 'eco-note' }, 'Estimation : jetons traités par le travailleur moins ceux affichés à l\'orchestrateur.'));
 }
 
 /* ---------- fournisseurs ---------- */

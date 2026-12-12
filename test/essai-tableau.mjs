@@ -15,7 +15,12 @@ fs.mkdirSync(path.join(hist, 'projet-b'), { recursive: true });
 const sortie1 = path.join(journal, 'j1', 'a.txt'), dehors = path.join(tmp, 'dehors.txt');
 fs.writeFileSync(sortie1, 'sortie factice'); fs.writeFileSync(dehors, 'hors journal');
 const t = min => new Date(Date.now() - min * 60000).toISOString();
+const jr = n => new Date(Date.now() - n * 86400000).toISOString();
 const L = [
+  { quand: jr(10), cmd: 'texte', travailleur: 'w1', resultat: 'ok', economise: 40 },
+  { quand: jr(10), cmd: 'meilleur', travailleur: 'w1', resultat: 'ok', economise: 500 }, // résumé : exclu des économies
+  { quand: jr(10), cmd: 'texte', travailleur: 'w1', resultat: 'ok', economise: -9 }, // jamais négatif
+  { quand: jr(40), cmd: 'resumer', travailleur: 'w2', resultat: 'ok', economise: 3 },
   { quand: t(30), cmd: 'texte', travailleur: 'w1', resultat: 'ok', duree: 2, jetons: { entree: 100, sortie: 50 }, economise: 120 },
   { quand: t(25), cmd: 'meilleur', travailleur: 'w1', resultat: 'ok', jetons: { entree: 999, sortie: 0 } }, // résumé : non compté
   { quand: t(20), cmd: 'texte', travailleur: 'w1', resultat: 'ok', duree: 4, jetons: { entree: 10, sortie: 5 }, economise: 5 },
@@ -59,10 +64,15 @@ try {
   verifie('restant nul sans limite', w2.restant.rpj === null && w2.restant.tpj === null);
   verifie('pause de w2 visible', w2.pause && w2.pause.raison === 'quota' && /pause/.test(w2.etat), w2);
   verifie('décision en attente avec lien', e.decisions.length === 1 && e.decisions[0].dans === '/x/depot' && e.decisions[0].lien.startsWith('/journal?f='), e.decisions);
-  verifie('dernières : plus récente d\'abord', e.dernieres.length === 6 && e.dernieres[0].resultat === 'echec', e.dernieres.map(x => x.resultat));
+  verifie('dernières : plus récente d\'abord', e.dernieres.length === 10 && e.dernieres[0].resultat === 'echec', e.dernieres.map(x => x.resultat));
   verifie('dernières : sortie purgée sans lien, sortie présente avec lien', e.dernieres[0].lien === null && e.dernieres[1].lien?.startsWith('/journal?f='), e.dernieres.map(x => x.lien));
   verifie('hôte étranger refusé (rebond DNS)', (await getHote(base + 'api/etat', 'exemple.invalid')) === 403 && (await getHote(base + 'api/etat', 'localhost')) === 200);
-  verifie('économies 132', e.economise.total === 132 && e.economise.jour + 0 <= 132 && e.economise.semaine === 132, e.economise);
+  verifie('économies 132', e.economise.total === 675 && e.economise.jour <= 132 && e.economise.semaine === 132, e.economise);
+  const ec = e.economies;
+  verifie('économies : jour, 7 j, 30 j, total (sans meilleur, sans négatif)', ec.sept_jours === 132 && ec.trente_jours === 172 && ec.total === 175 && ec.jour <= 132 && ec.jour >= 0, ec);
+  verifie('économies par commande', ec.par_commande.texte === 172 && ec.par_commande.resumer === 3 && !('meilleur' in ec.par_commande), ec.par_commande);
+  verifie('économies par travailleur (triés)', JSON.stringify(ec.par_travailleur) === JSON.stringify([{ nom: 'w1', jetons: 172 }, { nom: 'w2', jetons: 3 }]), ec.par_travailleur);
+  verifie('ratio orchestrateur 7 j (132 / 63)', ec.ratio_chef_7j === 2.095, ec.ratio_chef_7j);
   const auj = e.activite.at(-1);
   verifie('activité : 14 jours, aujourd\'hui sans la ligne meilleur', e.activite.length === 14 && auj.ok === 2 && auj.cache === 1 && auj.echec === 1 && auj.decision === 1 && auj.economise === 132, e.activite.at(-1));
   const s = k => e.chef.par_jour.reduce((a, x) => a + x[k], 0);
@@ -80,7 +90,7 @@ p.kill();
 // Variable absente : indisponible.
 const sans = { ...env }; delete sans.HISTORIQUE_AGENT;
 const r2 = await demarrer(sans);
-try { const e = JSON.parse((await get(r2.base + 'api/etat')).texte); verifie('sans HISTORIQUE_AGENT : indisponible', e.chef.disponible === false && !!e.chef.indication); }
+try { const e = JSON.parse((await get(r2.base + 'api/etat')).texte); verifie('sans HISTORIQUE_AGENT : indisponible', e.chef.disponible === false && !!e.chef.indication && e.economies.ratio_chef_7j === null); }
 catch (err) { echecs++; console.log('ÉCHEC exception', err); }
 r2.p.kill();
 fs.rmSync(tmp, { recursive: true, force: true });
