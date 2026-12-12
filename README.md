@@ -34,7 +34,7 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 - Les profils de `nissya.config.json` (`agir`, `texte`, `resumer`, `relire`, `carte`, `video`) donnent l'ordre de priorité. Un travailleur désactivé, absent, sans clé, en pause ou à sa limite est sauté.
 - Limites : `rpm`, `rpj`, `tpm` et `tpj` sont comptées dans le journal sur des fenêtres glissantes de 60 s et de 24 h ; une limite atteinte est sautée avant l'appel. C'est une estimation : le fournisseur peut compter autrement. Quota réel atteint (HTTP 429…) : pause de `pause_quota_min` minutes, ou du délai de l'en-tête `Retry-After` s'il est plus court (sauf message « par jour »), puis le suivant prend la main. Un HTTP 5xx ou une coupure réseau passagère est repris une fois après `reprise_ms` (2 000 par défaut) ; un serveur éteint ne l'est pas. Pour un agent, seules les dernières lignes de sa sortie comptent : son travail peut citer « quota » sans en être un.
 - `contexte` : une demande trop grosse pour le travailleur (caractères / 3,5) passe au suivant. `max_caracteres` borne toute demande ; `resumer` garde alors le début (20 %) et la fin (80 %).
-- `--discret` ne garde que les travailleurs marqués `"entraine": false`. Par défaut : `opencode` (modèle sans rétention) et `ovhcloud` ; les autres entraînent (`true`) ou ne le disent pas (`null`).
+- `--discret` ne garde que les travailleurs marqués `"entraine": false`. Par défaut : `opencode` (modèle sans rétention), et `ovhcloud` s'il est réactivé ; les autres entraînent (`true`) ou ne le disent pas (`null`).
 - Cache : la clé contient la commande, les modèles des travailleurs visés et la demande : changer un modèle dans la config sert une réponse neuve. Les réponses de `texte`, `resumer`, `relire`, `carte` et `video` sont gardées `cache_heures` heures (24 par défaut) dans `journal/cache/`, puis supprimées à la prochaine écriture ; `--sans-cache` force l'appel.
 - `agir` écrit le brief dans `.nissya-brief.md`, lance l'agent en mode non interactif, lit son rapport `.nissya-rapport.md`, puis range les deux dans le journal. Avec `--critere`, un échec renvoie la fin de sortie au travailleur suivant. Un travailleur qui a besoin d'une décision écrit « Décision requise » : code 3.
 - `meilleur` exige un arbre git propre ; ses worktrees temporaires sont retirés à la fin.
@@ -67,14 +67,14 @@ Les offres gratuites changent souvent et la plupart entraînent leurs modèles s
 | cloudflare | texte | 10 000 neurones par jour | ? |
 | vercel | texte | crédit mensuel, modèles à prix nul | ? |
 | sambanova | texte | 20 requêtes par jour | ? |
-| ovhcloud | texte | sans clé ni compte, 2 requêtes par minute | non (données non stockées) |
+| ovhcloud | texte | sans clé ni compte, 2 requêtes par minute annoncées ; désactivé (429 dès le premier appel) | non (données non stockées) |
 | alibaba, cohere, cerebras | texte | crédits d'essai ; désactivés | ? |
 
 Non retenus faute d'offre gratuite vérifiée : API Mistral (payante), GitHub Models (fermé le 30/07/2026), Hugging Face, Together, Ollama Cloud, NVIDIA NIM, Codestral, Scaleway, SiliconFlow, Chutes, LLM7, Pollinations.
 
 ## Installation
 
-1. Copier `env.exemple` en `.env` et remplir les clés utiles (`.env` est ignoré par git). `ovhcloud` marche sans clé.
+1. Copier `env.exemple` en `.env` et remplir les clés utiles (`.env` est ignoré par git).
 2. Installer les agents voulus (voir le site de chacun), par exemple `npm i -g @openai/codex` puis `codex` une fois pour se connecter.
 3. `node nissya.mjs statut`, puis `node nissya.mjs sonder` : une ligne par travailleur texte, ok ou l'erreur reçue (clé refusée, modèle inconnu, quota)
 4. `node nissya.mjs competence ~/.claude/skills` (dossier des compétences de Claude Code)

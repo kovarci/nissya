@@ -51,10 +51,10 @@
       "contexte": 131072, "limites": { "rpm": 20, "rpj": 20, "tpj": 200000 },
       "source": "https://docs.sambanova.ai/docs/en/models/rate-limits",
       "note": "gratuit tant qu'aucun moyen de paiement n'est lié ; 20 requêtes par jour ; URL de base à confirmer (la doc n'affiche que des exemples)" },
-    "ovhcloud": { "type": "openai", "base": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "modele": "gpt-oss-120b", "entraine": false,
+    "ovhcloud": { "type": "openai", "base": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "modele": "gpt-oss-120b", "actif": false, "entraine": false,
       "contexte": 131072, "limites": { "rpm": 2 },
       "source": "https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-getting-started",
-      "note": "accès anonyme sans clé : 2 requêtes par minute par IP et par modèle ; données ni stockées ni partagées (hébergement UE) ; autres : Meta-Llama-3_3-70B-Instruct, Qwen3.8-27B" },
+      "note": "désactivé : l'accès anonyme répond 429 dès le premier appel (deux essais à une heure d'écart, décembre 2026) ; la clé d'API est payante ; accès anonyme annoncé : 2 requêtes par minute par IP et par modèle ; données ni stockées ni partagées (hébergement UE) ; autres : Meta-Llama-3_3-70B-Instruct, Qwen3.8-27B" },
 
     "alibaba": { "type": "openai", "base": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "cle": "DASHSCOPE_API_KEY", "modele": "qwen-plus", "actif": false, "entraine": null,
       "limites": { "rpm": 600, "tpm": 1000000 },
