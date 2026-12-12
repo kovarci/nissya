@@ -115,7 +115,7 @@ function finGit(dans) {
   if (r.status === 0) { const l = r.stdout.trim(); log(l ? `git status :\n${tete(l, 30)}` : 'git : aucun changement'); }
 }
 async function agir(opts) {
-  if (opts.prive) throw new Error("pas encore d'agent local : utilise texte --prive, ou garde la tâche dans Claude");
+  if (opts.prive) throw new Error("pas encore d'agent local : utilise texte --prive, ou garde la tâche dans la session principale");
   if (!opts.brief) throw new Error('--brief <fichier.md> obligatoire');
   const dans = path.resolve(opts.dans || '.');
   const travailleurs = liste(opts, 'agir');
