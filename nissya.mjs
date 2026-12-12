@@ -568,7 +568,8 @@ async function lancer(opts, commande) {
     dire(`${Math.min(15, l.length)} dernières lignes :\n` + l.slice(-15).join('\n'));
   }
   // Avec un résumé, la ligne « lancer » est celle de l'appel au travailleur (limites, jetons) ; sinon une ligne locale.
-  if (!resume) noter({ cmd: 'lancer', travailleur: 'local', resultat: 'ok', code, duree: Math.round(d), journal: f, economise: Math.max(0, car4(sortie.length) - car4(affiche.length)) });
+  // --crochet : lancé par le crochet de l'agent (lib/crochet.mjs) ; ses économies se comptent à part.
+  if (!resume) noter({ cmd: opts.crochet ? 'crochet' : 'lancer', travailleur: 'local', resultat: 'ok', code, duree: Math.round(d), journal: f, economise: Math.max(0, car4(sortie.length) - car4(affiche.length)) });
   return code;
 }
 function journal(n) {
@@ -600,6 +601,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   video <url YouTube publique | fichier> "question"
   resumer <fichier|-> [--consigne "…"] [--sortie f]   résumé d'un journal ou d'une sortie longue
   lancer [--delai s] [--lignes n] [--resumer] -- <commande…>   exécute, garde la sortie, montre erreurs et fin
+  crochet installer | retirer | etat ["commande"]   crochet PreToolUse : tests, builds, linters et installations passent par lancer
   relire [--dans dossier] [--base ref]       relecture du diff (RAS si rien)
   carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
   brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
@@ -612,7 +614,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur.`;
 // Options sans valeur.
-const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer', 'agents']);
+const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer', 'agents', 'crochet']);
 const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches']);
 async function main() {
   let [cmd, ...r] = process.argv.slice(2), commande = [];
@@ -629,7 +631,7 @@ async function main() {
     else opts[k] = r[++i];
   }
   // Modules de lib/ : chacun exporte par défaut async (cmd, pos, opts, ctx) => code de sortie.
-  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc' }[cmd];
+  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet' }[cmd];
   if (module) {
     const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat, pauser, appeler, agir, ErreurQuota };
     return (await import(`./lib/${module}.mjs`)).default(cmd, pos, opts, ctx);

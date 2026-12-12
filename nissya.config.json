@@ -1,5 +1,5 @@
 {
-  "_doc": "Ordre des profils = priorité. Un travailleur désactivé, absent, sans clé, en pause quota ou à sa limite estimée est sauté. entraine : true, false ou null (inconnu) ; --discret ne garde que false. limites (rpm, rpj, tpm, tpj) et contexte (jetons) : absents = inconnus. compte : les entrées d'un même compte partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause. {VARIABLE} dans base : lue dans l'environnement. Sans --via, l'ordre des profils est corrigé par les réussites des routage_jours derniers jours ; \"routage\": \"ordre\" le coupe. Voir README.md.",
+  "_doc": "Ordre des profils = priorité. Un travailleur désactivé, absent, sans clé, en pause quota ou à sa limite estimée est sauté. entraine : true, false ou null (inconnu) ; --discret ne garde que false. limites (rpm, rpj, tpm, tpj) et contexte (jetons) : absents = inconnus. compte : les entrées d'un même compte partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause. {VARIABLE} dans base : lue dans l'environnement. Sans --via, l'ordre des profils est corrigé par les réussites des routage_jours derniers jours ; \"routage\": \"ordre\" le coupe. crochet : commandes que le crochet de l'agent réécrit en « lancer » (node nissya.mjs crochet installer) ; commandes = débuts de commande, un mot qui finit par * est un début de mot ; exclure = options exclues en plus ; actif false le coupe. Voir README.md.",
   "profils": {
     "agir": ["opencode", "kilo-cli", "codex", "agy", "vibe", "qwen-code", "aider", "goose", "crush", "cline", "qoder",
       "codebuddy", "copilot", "gemini-cli"],
@@ -342,5 +342,22 @@
   "max_caracteres": 400000,
   "cache_heures": 24,
   "journal_jours": 30,
-  "routage_jours": 30
+  "routage_jours": 30,
+  "crochet": {
+    "actif": true,
+    "commandes": [
+      "npm test", "npm t", "npm run test*", "npm run build*", "npm run lint*", "npm run check*", "npm run typecheck*", "npm install", "npm i", "npm ci", "npm audit",
+      "pnpm test", "pnpm run test*", "pnpm run build*", "pnpm run lint*", "pnpm run check*", "pnpm run typecheck*", "pnpm build*", "pnpm lint*", "pnpm install", "pnpm add",
+      "yarn test", "yarn build*", "yarn lint*", "yarn check*", "yarn typecheck*", "yarn install", "yarn add",
+      "bun test", "bun run build*", "bun run lint*", "bun run check*", "bun install", "bun add",
+      "tsc", "npx tsc", "eslint", "npx eslint", "prettier --check", "npx prettier --check", "jest", "npx jest", "vitest run", "npx vitest run", "playwright test", "npx playwright test", "node --test",
+      "pytest", "python -m pytest", "python3 -m pytest", "py -m pytest", "pip install", "pip3 install", "python -m pip install", "ruff check", "mypy", "flake8", "pylint", "black --check", "tox", "uv sync", "uv pip install", "poetry install",
+      "cargo build", "cargo test", "cargo check", "cargo clippy", "cargo fmt", "cargo doc", "cargo bench", "cargo fetch", "cargo update", "cargo install", "cargo nextest",
+      "go build", "go test", "go vet", "go install", "go mod download", "go mod tidy", "golangci-lint run",
+      "dotnet build", "dotnet test", "dotnet restore", "dotnet pack", "dotnet format",
+      "mvn test", "mvn verify", "mvn package", "mvn compile", "mvn install", "mvn clean", "gradle build", "gradle test", "gradle check", "gradle assemble", "gradle clean",
+      "make", "cmake --build", "ctest", "ninja", "lake build", "dune build", "dune test", "docker build", "docker compose build"
+    ],
+    "exclure": []
+  }
 }
