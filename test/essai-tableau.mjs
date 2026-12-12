@@ -21,7 +21,7 @@ const L = [
   { quand: t(20), cmd: 'texte', travailleur: 'w1', resultat: 'ok', duree: 4, jetons: { entree: 10, sortie: 5 }, economise: 5 },
   { quand: t(15), cmd: 'texte', travailleur: 'w1', resultat: 'cache', economise: 7 },
   { quand: t(10), cmd: 'agir', travailleur: 'w2', resultat: 'decision', dans: '/x/depot', journal: sortie1 },
-  { quand: t(5), cmd: 'agir', travailleur: 'w2', resultat: 'echec', dans: '/y/autre' },
+  { quand: t(5), cmd: 'agir', travailleur: 'w2', resultat: 'echec', dans: '/y/autre', journal: path.join(journal, '2020-01-01', 'purgee.txt') },
 ];
 fs.writeFileSync(path.join(journal, 'journal.jsonl'), L.map(x => JSON.stringify(x)).join('\n') + '\n');
 fs.writeFileSync(path.join(journal, 'etat.json'), JSON.stringify({ w2: { jusqua: Date.now() + 600000, raison: 'quota' } }));
@@ -60,6 +60,7 @@ try {
   verifie('pause de w2 visible', w2.pause && w2.pause.raison === 'quota' && /pause/.test(w2.etat), w2);
   verifie('décision en attente avec lien', e.decisions.length === 1 && e.decisions[0].dans === '/x/depot' && e.decisions[0].lien.startsWith('/journal?f='), e.decisions);
   verifie('dernières : plus récente d\'abord', e.dernieres.length === 6 && e.dernieres[0].resultat === 'echec', e.dernieres.map(x => x.resultat));
+  verifie('dernières : sortie purgée sans lien, sortie présente avec lien', e.dernieres[0].lien === null && e.dernieres[1].lien?.startsWith('/journal?f='), e.dernieres.map(x => x.lien));
   verifie('hôte étranger refusé (rebond DNS)', (await getHote(base + 'api/etat', 'exemple.invalid')) === 403 && (await getHote(base + 'api/etat', 'localhost')) === 200);
   verifie('économies 132', e.economise.total === 132 && e.economise.jour + 0 <= 132 && e.economise.semaine === 132, e.economise);
   const s = k => e.chef.par_jour.reduce((a, x) => a + x[k], 0);

@@ -105,6 +105,13 @@ fs.writeFileSync(vieux, '{}'); fs.writeFileSync(recent, '{}');
 const il_y_a = new Date(Date.now() - 25 * 3600e3); fs.utimesSync(vieux, il_y_a, il_y_a);
 r = await lancer(['texte', 'q purge', '--via', 'f-http']);
 verifie('5 cache périmé purgé à l\'écriture, récent gardé', r.code === 0 && !fs.existsSync(vieux) && fs.existsSync(recent), r.out);
+// Rétention des sorties : dossiers datés de plus de journal_jours (30 par défaut) supprimés à la sortie suivante.
+const dj = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE');
+const jVieux = path.join(tmp, 'journal', dj(31)), jRecent = path.join(tmp, 'journal', dj(29));
+for (const d of [jVieux, jRecent]) { fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'x.txt'), 'x'); }
+r = await lancer(['texte', 'q retention', '--via', 'f-http']);
+verifie('journal : sorties de plus de 30 jours purgées, récentes, cache et journal.jsonl gardés', r.code === 0 && !fs.existsSync(jVieux) && fs.existsSync(jRecent)
+  && fs.existsSync(recent) && fs.existsSync(path.join(tmp, 'journal', 'journal.jsonl')), r.out);
 // 6. resumer
 const gros = Array.from({ length: 5000 }, (_, i) => `ligne ${i} ${'x'.repeat(20)}`).join('\n');
 fs.writeFileSync(path.join(tmp, 'gros.log'), gros);

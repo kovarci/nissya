@@ -37,7 +37,7 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 - `agir` écrit le brief dans `.nissya-brief.md`, lance l'agent en mode non interactif, lit son rapport `.nissya-rapport.md`, puis range les deux dans le journal. Avec `--critere`, un échec renvoie la fin de sortie au travailleur suivant. Un travailleur qui a besoin d'une décision écrit « Décision requise » : code 3.
 - `meilleur` exige un arbre git propre ; ses worktrees temporaires sont retirés à la fin.
 - `file` : une tâche restée en cours quand son exécuteur s'est arrêté (plantage, redémarrage) est notée `interrompue` et n'est jamais relancée seule ; `file relancer <id>` la remet en attente.
-- `journal/journal.jsonl` garde une ligne par appel (jetons, durée, économie estimée) ; les sorties complètes restent dans `journal/` ; la console n'affiche que l'essentiel.
+- `journal/journal.jsonl` garde une ligne par appel (jetons, durée, économie estimée) ; la console n'affiche que l'essentiel. Les sorties complètes vont dans `journal/AAAA-MM-JJ/` : un dossier de plus de `journal_jours` jours (30 par défaut, `0` : jamais) est supprimé à la sortie suivante ; `journal.jsonl` est gardé.
 - Économie estimée : jetons traités par le travailleur moins ceux affichés au chef (caractères / 4 quand le fournisseur ne renvoie pas `usage`).
 
 ## Tableau

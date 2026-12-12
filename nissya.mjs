@@ -49,8 +49,18 @@ const queue = (t, n) => t.split(/\r?\n/).slice(-n).join('\n');
 const tete = (t, n) => { const l = t.split(/\r?\n/); return l.slice(0, n).join('\n') + (l.length > n ? `\n… (${l.length - n} lignes de plus)` : ''); };
 function fichierJournal(nom) {
   const d = new Date(), dir = path.join(JOURNAL, jour(d));
+  purgerJournal();
   fs.mkdirSync(dir, { recursive: true });
   return path.join(dir, `${d.toLocaleTimeString('sv-SE').replace(/:/g, '')}-${nom}`);
+}
+// Sorties complètes : les dossiers journal/AAAA-MM-JJ de plus de journal_jours jours (30 par défaut, 0 : jamais)
+// sont supprimés à chaque nouvelle sortie. journal.jsonl, cache/ et file/ ne sont pas touchés.
+function purgerJournal() {
+  const n = cfg.journal_jours ?? 30;
+  if (!(n > 0)) return;
+  const limite = jour(new Date(Date.now() - n * 864e5));
+  let noms; try { noms = fs.readdirSync(JOURNAL); } catch { return; }
+  for (const x of noms) if (/^\d{4}-\d{2}-\d{2}$/.test(x) && x < limite) try { fs.rmSync(path.join(JOURNAL, x), { recursive: true, force: true }); } catch {}
 }
 // Journal lu une fois, relu seulement si sa taille change (processus longs comme le tableau, écrits d'autres processus).
 let JL = null, JT = -1;

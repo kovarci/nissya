@@ -71,5 +71,6 @@
   },
   "pause_quota_min": 60,
   "max_caracteres": 400000,
-  "cache_heures": 24
+  "cache_heures": 24,
+  "journal_jours": 30
 }
