@@ -82,14 +82,20 @@ function noter(e) {
 }
 const ETAT = () => path.join(JOURNAL, 'etat.json');
 function lireEtat() { try { return JSON.parse(fs.readFileSync(ETAT(), 'utf8')); } catch { return {}; } }
+// Compte : les entrées qui partagent un champ compte (plusieurs modèles d'un même fournisseur) partagent leurs limites.
+// Sans compte, chaque entrée est son propre compte. Un ancien nom absent de la configuration reste seul.
+const cpt = n => cfg.workers[n]?.compte || n;
+const RE_COMPTE = /\b(day|daily|jour|month|mois)|credit|crédit|balance|neuron/i;
 // Pause : pause_quota_min minutes, ou moins quand le fournisseur dit quand réessayer (Retry-After, en secondes).
+// Un refus qui parle du jour, du mois ou du crédit vaut pour tout le compte ; les autres (un modèle saturé) pour l'entrée seule.
 function pauser(nom, raison, attenteS) {
   const e = lireEtat(), max = (cfg.pause_quota_min ?? 60) * 60000;
   const ms = attenteS > 0 ? Math.min(max, Math.max(5000, attenteS * 1000 + 1000)) : max;
-  e[nom] = { jusqua: Date.now() + ms, raison: String(raison).slice(0, 200) };
+  const noms = [nom, ...(RE_COMPTE.test(raison) ? Object.keys(cfg.workers).filter(n => n !== nom && cpt(n) === cpt(nom)) : [])];
+  for (const n of noms) e[n] = { jusqua: Date.now() + ms, raison: String(raison).slice(0, 200) };
   fs.mkdirSync(JOURNAL, { recursive: true });
   fs.writeFileSync(ETAT(), JSON.stringify(e, null, 1));
-  log(`${nom} : quota atteint, en pause ${ms < 120000 ? Math.round(ms / 1000) + ' s' : Math.round(ms / 60000) + ' min'}`);
+  log(`${noms.join(', ')} : quota atteint, en pause ${ms < 120000 ? Math.round(ms / 1000) + ' s' : Math.round(ms / 60000) + ' min'}`);
 }
 const trouver = c => spawnSync(process.platform === 'win32' ? 'where' : 'which', [c], { stdio: 'ignore' }).status === 0;
 function etat(nom) {
@@ -111,8 +117,9 @@ const variables = s => [...String(s || '').matchAll(RE_VAR)].map(m => m[1]);
 const baseDe = (w, defaut = '') => (w.base || defaut).replace(RE_VAR, (_, v) => process.env[v] || '').replace(/\/$/, '');
 // Limites estimées d'après le journal : fenêtres glissantes de 60 s (rpm, tpm) et 24 h (rpj, tpj).
 // Une ligne « meilleur » résume les appels de ses agir, déjà notés : elle ne compte pas.
+// Les appels de toutes les entrées du même compte s'additionnent.
 function usage(nom) {
-  const now = Date.now(), mine = entrees().filter(e => e.travailleur === nom && e.cmd !== 'meilleur' && ['ok', 'echec', 'quota', 'decision'].includes(e.resultat));
+  const c = cpt(nom), now = Date.now(), mine = entrees().filter(e => cpt(e.travailleur) === c && e.cmd !== 'meilleur' && ['ok', 'echec', 'quota', 'decision'].includes(e.resultat));
   const f = ms => { const r = mine.filter(e => now - Date.parse(e.quand) < ms); return { r: r.length, t: r.reduce((s, e) => s + (e.jetons ? (e.jetons.entree || 0) + (e.jetons.sortie || 0) : 0), 0) }; };
   const m = f(60e3), j = f(864e5);
   return { rpm: m.r, tpm: m.t, rpj: j.r, tpj: j.t };
@@ -428,12 +435,15 @@ function video(opts, src, question) {
 }
 
 // ---------- statut, journal ----------
+// Largeur de la colonne des noms : le plus long nom de la configuration.
+const larg = () => Math.max(11, ...Object.keys(cfg.workers).map(n => n.length));
 async function statut() {
   console.log('Travailleurs (ordre de priorité : voir les profils) :');
+  const L = larg();
   for (const [nom, w] of Object.entries(cfg.workers)) {
     const s = etat(nom);
     const r = reste(nom);
-    console.log(`  ${nom.padEnd(11)} ${(w.type === 'cli' ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${(w.modele || '').padEnd(24)}${r != null ? ` reste ~${r}/jour (rpj)` : ''}`);
+    console.log(`  ${nom.padEnd(L)} ${(w.type === 'cli' ? 'agent' : 'texte').padEnd(6)} ${s.padEnd(30)} ${(w.modele || '').padEnd(24)}${r != null ? ` reste ~${r}/jour (rpj${w.compte ? `, compte ${w.compte}` : ''})` : ''}`);
   }
   for (const [p, l] of Object.entries(cfg.profils)) console.log(`  profil ${p.padEnd(7)}: ${l.join(' > ')}`);
   return 0;
@@ -465,14 +475,14 @@ async function sonder(opts) {
       return [nom, quota ? 'quota' : 'erreur', `${secondes(d)}  ${msg.slice(0, 120)}`];
     }
   }));
-  for (const [nom, r, x] of lignes) console.log(`  ${nom.padEnd(11)} ${r.padEnd(7)} ${x}`);
+  for (const [nom, r, x] of lignes) console.log(`  ${nom.padEnd(larg())} ${r.padEnd(7)} ${x}`);
   const ok = lignes.filter(l => l[1] === 'ok').length, sondes = lignes.filter(l => l[1] !== 'sauté').length;
   log(`${ok}/${sondes} ok${sondes < lignes.length ? `, ${lignes.length - sondes} non sondé(s)` : ''}`);
   return !sondes ? 4 : ok === sondes ? 0 : 1;
 }
 function journal(n) {
   const l = entrees().filter(e => e.quand);
-  for (const e of l.slice(-n)) console.log(`${new Date(e.quand).toLocaleString('sv-SE').slice(0, 16)}  ${String(e.cmd).padEnd(6)} ${String(e.travailleur).padEnd(11)} ${e.resultat}${e.duree != null ? ` ${e.duree} s` : ''}`);
+  for (const e of l.slice(-n)) console.log(`${new Date(e.quand).toLocaleString('sv-SE').slice(0, 16)}  ${String(e.cmd).padEnd(6)} ${String(e.travailleur).padEnd(larg())} ${e.resultat}${e.duree != null ? ` ${e.duree} s` : ''}`);
   const auj = jour(new Date()), compte = {};
   for (const e of l) if (jour(new Date(e.quand)) === auj) compte[e.travailleur] = (compte[e.travailleur] || 0) + 1;
   const eco = l.filter(e => jour(new Date(e.quand)) === auj).reduce((t, e) => t + (e.economise > 0 ? e.economise : 0), 0);

@@ -28,7 +28,13 @@ const cfg = { max_caracteres: 20000, reprise_ms: 50, profils: { agir: ['f-quota'
     'f-flaky': { type: 'openai', base: API, modele: 'flaky' },
     'f-down': { type: 'openai', base: API, modele: 'down' },
     'f-ra': { type: 'openai', base: API, modele: 'ra' },
-    'f-off': { type: 'openai', base: API, modele: 'off', actif: false } } };
+    'f-off': { type: 'openai', base: API, modele: 'off', actif: false },
+    'f-cpt1': { type: 'openai', base: API, modele: 'c1', compte: 'fc', limites: { rpj: 1 } },
+    'f-cpt2': { type: 'openai', base: API, modele: 'c2', compte: 'fc', limites: { rpj: 1 } },
+    'f-jour': { type: 'openai', base: API, modele: 'qjour', compte: 'fj' },
+    'f-jour2': { type: 'openai', base: API, modele: 'x', compte: 'fj' },
+    'f-min': { type: 'openai', base: API, modele: 'q429', compte: 'fm' },
+    'f-min2': { type: 'openai', base: API, modele: 'x', compte: 'fm' } } };
 fs.writeFileSync(path.join(tmp, 'cfg.json'), JSON.stringify(cfg));
 fs.writeFileSync(path.join(tmp, 'brief.md'), 'ECRIRE 42 dans sortie.txt');
 fs.writeFileSync(path.join(tmp, 'verif.mjs'), "import fs from 'node:fs'; process.exit(fs.readFileSync('sortie.txt','utf8')==='42'?0:1);");
@@ -52,6 +58,7 @@ const srv = http.createServer((q, r) => {
     if (b.includes('"model":"flaky"') && flaky++ === 0) { r.statusCode = 503; return r.end(JSON.stringify({ error: { message: 'Service indisponible' } })); }
     if (b.includes('"model":"down"')) { r.statusCode = 503; return r.end(JSON.stringify({ error: { message: 'Service indisponible' } })); }
     if (b.includes('"model":"ra"')) { r.statusCode = 429; r.setHeader('retry-after', '2'); return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
+    if (b.includes('"model":"qjour"')) { r.statusCode = 429; return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded: free-models-per-day' } })); }
     if (b.includes('"model":"q429"')) { r.statusCode = 429; return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
     r.end(JSON.stringify(/generateContent/.test(q.url)
       ? { candidates: [{ content: { parts: [{ text: 'réponse gemini' }] } }], usageMetadata: { promptTokenCount: 200, candidatesTokenCount: 100 } }
@@ -174,6 +181,14 @@ verifie('reprise : 503 durable, une seule reprise, aucune pause', r.code === 4 &
 r = await lancer(['texte', 'q ra', '--via', 'f-ra']);
 const dureePause = pauses()['f-ra'] ? pauses()['f-ra'].jusqua - Date.now() : -1;
 verifie('quota : Retry-After de 2 s, pause courte (pas une heure)', r.code === 4 && dureePause > 0 && dureePause < 10000 && /en pause \d+ s/.test(r.out), r.out + dureePause);
+// Compte : plusieurs modèles d'un fournisseur partagent leurs limites ; un refus du jour met tout le compte en pause.
+r = await lancer(['texte', 'compte un', '--via', 'f-cpt1']);
+r = await lancer(['texte', 'compte deux', '--via', 'f-cpt2']);
+verifie('compte : limite rpj partagée entre les modèles du compte', r.code === 4 && /f-cpt2 \(limite rpj atteinte \(estimée\)\)/.test(r.out), r.out);
+r = await lancer(['texte', 'q jour', '--via', 'f-jour']);
+verifie('compte : un 429 « per day » met tout le compte en pause', r.code === 4 && pauses()['f-jour'] && pauses()['f-jour2'] && !pauses()['f-cpt1'], r.out);
+r = await lancer(['texte', 'q minute', '--via', 'f-min']);
+verifie('compte : un 429 sans « day » ne pause que le modèle', r.code === 4 && pauses()['f-min'] && !pauses()['f-min2'], r.out);
 // Options, aide, entrée standard, journal tolérant, dossier absent.
 r = await lancer(['texte', 'q', '--vai', 'x']);
 verifie('option inconnue refusée', r.code === 1 && /option inconnue --vai/.test(r.out), r.out);
