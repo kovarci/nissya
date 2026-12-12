@@ -12,8 +12,8 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 | `node nissya.mjs sonder [--via a,b]` | une question neutre à chaque travailleur texte configuré, sans cache : une ligne chacun, ok ou erreur et durée (valide les clés d'un coup) |
 | `node nissya.mjs agir --brief b.md --dans <dossier> --critere "<cmd>" --essais 2` | un agent gratuit modifie le dossier ; le critère décide du succès |
 | `node nissya.mjs meilleur --brief b.md --dans <dépôt> --critere "<cmd>" [--n 3]` | N agents en parallèle, chacun dans un worktree ; le diff du premier qui passe le critère est appliqué |
-| `node nissya.mjs texte "question" --fichier a.md [--sortie r.md]` | réponse texte : gros documents, traductions |
-| `node nissya.mjs resumer <fichier> [--consigne "…"]` | journal ou sortie longue en 15 lignes : état final, erreurs avec leurs lignes, essais en échec |
+| `node nissya.mjs texte "question" --fichier a.md [--sortie r.md]` | réponse texte : gros documents, traductions ; `--fichier -` lit l'entrée standard |
+| `node nissya.mjs resumer <fichier \| -> [--consigne "…"]` | journal ou sortie longue en 15 lignes : état final, erreurs avec leurs lignes, essais en échec |
 | `node nissya.mjs relire [--dans <dépôt>] [--base <ref>]` | diff et fichiers non suivis : points douteux en `fichier:ligne — problème`, sinon « RAS » |
 | `node nissya.mjs carte <dossier> [--sortie carte.md]` | carte du projet en 200 lignes au plus |
 | `node nissya.mjs video <url YouTube publique \| fichier> "question"` | Gemini regarde la vidéo |
@@ -23,6 +23,8 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 | `node nissya.mjs journal [n]` | dernières délégations, compte du jour |
 | `node nissya.mjs competence ~/.claude/skills` | installe la compétence `deleguer` pour Claude Code |
 
+`node nissya.mjs aide` affiche toutes les commandes ; une option inconnue ou sans valeur est refusée (code 1).
+
 Options : `--via a,b` (travailleurs imposés), `--discret` (seulement ceux qui n'entraînent pas sur les données), `--sans-cache`, `--sortie f`.
 
 Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise, 4 aucun travailleur.
@@ -30,14 +32,14 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 ## Fonctionnement
 
 - Les profils de `nissya.config.json` (`agir`, `texte`, `resumer`, `relire`, `carte`, `video`) donnent l'ordre de priorité. Un travailleur désactivé, absent, sans clé, en pause ou à sa limite est sauté.
-- Limites : `rpm`, `rpj`, `tpm` et `tpj` sont comptées dans le journal sur des fenêtres glissantes de 60 s et de 24 h ; une limite atteinte est sautée avant l'appel. C'est une estimation : le fournisseur peut compter autrement. Quota réel atteint (HTTP 429…) : pause de `pause_quota_min` minutes, le suivant prend la main. Pour un agent, seules les dernières lignes de sa sortie comptent : son travail peut citer « quota » sans en être un.
+- Limites : `rpm`, `rpj`, `tpm` et `tpj` sont comptées dans le journal sur des fenêtres glissantes de 60 s et de 24 h ; une limite atteinte est sautée avant l'appel. C'est une estimation : le fournisseur peut compter autrement. Quota réel atteint (HTTP 429…) : pause de `pause_quota_min` minutes, ou du délai de l'en-tête `Retry-After` s'il est plus court (sauf message « par jour »), puis le suivant prend la main. Un HTTP 5xx ou une coupure réseau passagère est repris une fois après `reprise_ms` (2 000 par défaut) ; un serveur éteint ne l'est pas. Pour un agent, seules les dernières lignes de sa sortie comptent : son travail peut citer « quota » sans en être un.
 - `contexte` : une demande trop grosse pour le travailleur (caractères / 3,5) passe au suivant. `max_caracteres` borne toute demande ; `resumer` garde alors le début (20 %) et la fin (80 %).
 - `--discret` ne garde que les travailleurs marqués `"entraine": false`. Par défaut : `opencode` (modèle sans rétention) et `ovhcloud` ; les autres entraînent (`true`) ou ne le disent pas (`null`).
-- Cache : les réponses de `texte`, `resumer`, `relire`, `carte` et `video` sont gardées `cache_heures` heures (24 par défaut) dans `journal/cache/`, puis supprimées à la prochaine écriture ; `--sans-cache` force l'appel.
+- Cache : la clé contient la commande, les modèles des travailleurs visés et la demande : changer un modèle dans la config sert une réponse neuve. Les réponses de `texte`, `resumer`, `relire`, `carte` et `video` sont gardées `cache_heures` heures (24 par défaut) dans `journal/cache/`, puis supprimées à la prochaine écriture ; `--sans-cache` force l'appel.
 - `agir` écrit le brief dans `.nissya-brief.md`, lance l'agent en mode non interactif, lit son rapport `.nissya-rapport.md`, puis range les deux dans le journal. Avec `--critere`, un échec renvoie la fin de sortie au travailleur suivant. Un travailleur qui a besoin d'une décision écrit « Décision requise » : code 3.
 - `meilleur` exige un arbre git propre ; ses worktrees temporaires sont retirés à la fin.
 - `file` : une tâche restée en cours quand son exécuteur s'est arrêté (plantage, redémarrage) est notée `interrompue` et n'est jamais relancée seule ; `file relancer <id>` la remet en attente.
-- `journal/journal.jsonl` garde une ligne par appel (jetons, durée, économie estimée) ; la console n'affiche que l'essentiel. Les sorties complètes vont dans `journal/AAAA-MM-JJ/` : un dossier de plus de `journal_jours` jours (30 par défaut, `0` : jamais) est supprimé à la sortie suivante ; `journal.jsonl` est gardé.
+- `journal/journal.jsonl` garde une ligne par appel (jetons, durée, économie estimée ; `journal` en donne le total du jour, et ignore une ligne corrompue) ; la console n'affiche que l'essentiel. Les sorties complètes vont dans `journal/AAAA-MM-JJ/` : un dossier de plus de `journal_jours` jours (30 par défaut, `0` : jamais) est supprimé à la sortie suivante ; `journal.jsonl` est gardé.
 - Économie estimée : jetons traités par le travailleur moins ceux affichés au chef (caractères / 4 quand le fournisseur ne renvoie pas `usage`).
 
 ## Tableau

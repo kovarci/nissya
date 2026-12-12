@@ -33,7 +33,9 @@ Règles de nissya (en plus du brief) :
 const MIME = { '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mkv': 'video/x-matroska',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const log = (...a) => console.log('[nissya]', ...a);
-class ErreurQuota extends Error {}
+class ErreurQuota extends Error { constructor(m, attente) { super(m); this.attente = attente; } } // attente : secondes (Retry-After) ou null
+class ErreurTransitoire extends Error {} // HTTP 5xx : une reprise, puis on passe au suivant
+const RESEAU = new Set(['ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'UND_ERR_SOCKET']);
 
 // ---------- utilitaires ----------
 function chargerEnv(f) {
@@ -43,6 +45,9 @@ function chargerEnv(f) {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^(["'])(.*)\1$/, '$2');
   }
 }
+// '-' : entrée standard.
+const lireEntree = f => { try { return fs.readFileSync(f === '-' ? 0 : f, 'utf8'); } catch (e) { if (f === '-') return ''; throw e; } };
+const nomEntree = f => f === '-' ? '(entrée standard)' : f;
 const lire = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const jour = d => d.toLocaleDateString('sv-SE');
 const queue = (t, n) => t.split(/\r?\n/).slice(-n).join('\n');
@@ -77,12 +82,14 @@ function noter(e) {
 }
 const ETAT = () => path.join(JOURNAL, 'etat.json');
 function lireEtat() { try { return JSON.parse(fs.readFileSync(ETAT(), 'utf8')); } catch { return {}; } }
-function pauser(nom, raison) {
-  const e = lireEtat(), min = cfg.pause_quota_min ?? 60;
-  e[nom] = { jusqua: Date.now() + min * 60000, raison: String(raison).slice(0, 200) };
+// Pause : pause_quota_min minutes, ou moins quand le fournisseur dit quand réessayer (Retry-After, en secondes).
+function pauser(nom, raison, attenteS) {
+  const e = lireEtat(), max = (cfg.pause_quota_min ?? 60) * 60000;
+  const ms = attenteS > 0 ? Math.min(max, Math.max(5000, attenteS * 1000 + 1000)) : max;
+  e[nom] = { jusqua: Date.now() + ms, raison: String(raison).slice(0, 200) };
   fs.mkdirSync(JOURNAL, { recursive: true });
   fs.writeFileSync(ETAT(), JSON.stringify(e, null, 1));
-  log(`${nom} : quota atteint, en pause ${min} min`);
+  log(`${nom} : quota atteint, en pause ${ms < 120000 ? Math.round(ms / 1000) + ' s' : Math.round(ms / 60000) + ' min'}`);
 }
 const trouver = c => spawnSync(process.platform === 'win32' ? 'where' : 'which', [c], { stdio: 'ignore' }).status === 0;
 function etat(nom) {
@@ -171,6 +178,7 @@ function finGit(dans) {
 async function agir(opts) {
   if (!opts.brief) throw new Error('--brief <fichier.md> obligatoire');
   const dans = path.resolve(opts.dans || '.');
+  if (!fs.existsSync(dans) || !fs.statSync(dans).isDirectory()) throw new Error(`dossier introuvable : ${dans}`);
   const travailleurs = liste(opts, 'agir');
   if (!travailleurs.length) { log("aucun travailleur disponible : utilise l'agent mecanique"); return 4; }
   const essais = Number(opts.essais || 2), delai = Number(opts.delai || 1200);
@@ -227,10 +235,28 @@ async function fetchDelai(url, init, s = 300) {
 function verifier(r, j) {
   if (r.ok) return;
   const m = `HTTP ${r.status} : ${(j && (j.error?.message || j.message || JSON.stringify(j))) || ''}`.slice(0, 300);
-  if (r.status === 429 || QUOTA.test(m)) throw new ErreurQuota(m);
+  if (r.status === 429 || QUOTA.test(m)) throw new ErreurQuota(m, /\b(day|daily|jour)/i.test(m) ? null : attenteDe(r));
+  if (r.status >= 500 && r.status !== 501) throw new ErreurTransitoire(m);
   throw new Error(m);
 }
-async function gemini(w, parts) {
+function attenteDe(r) {
+  const h = r.headers?.get('retry-after');
+  if (!h) return null;
+  if (Number.isFinite(Number(h))) return Number(h);
+  const d = Date.parse(h);
+  return isNaN(d) ? null : Math.max(0, (d - Date.now()) / 1000);
+}
+// Une seule reprise (cfg.reprise_ms, 2 s) sur un HTTP 5xx ou une coupure réseau passagère ; un serveur éteint n'est pas repris.
+async function avecReprise(f) {
+  try { return await f(); } catch (e) {
+    if (!(e instanceof ErreurTransitoire || RESEAU.has(e.cause?.code))) throw e;
+    await new Promise(r => setTimeout(r, cfg.reprise_ms ?? 2000));
+    return f();
+  }
+}
+const gemini = (w, parts) => avecReprise(() => geminiUne(w, parts));
+const openai = (w, contenu) => avecReprise(() => openaiUne(w, contenu));
+async function geminiUne(w, parts) {
   const r = await fetchDelai(`${baseDe(w, 'https://generativelanguage.googleapis.com/v1beta')}/models/${w.modele}:generateContent`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env[w.cle] },
     body: JSON.stringify({ contents: [{ role: 'user', parts }] }) }, w.delai);
@@ -240,7 +266,7 @@ async function gemini(w, parts) {
   const u = j.usageMetadata;
   return { t, jetons: u ? { entree: u.promptTokenCount || 0, sortie: u.candidatesTokenCount || 0 } : null };
 }
-async function openai(w, contenu) {
+async function openaiUne(w, contenu) {
   const h = { 'content-type': 'application/json' };
   if (w.cle) h.authorization = `Bearer ${process.env[w.cle]}`;
   const r = await fetchDelai(baseDe(w) + '/chat/completions', { method: 'POST', headers: h,
@@ -282,7 +308,8 @@ function montrer(opts, nom, rep, base, complet) {
 const economie = (jetons, entree, rep, affiches) => Math.max(0, (jetons ? jetons.entree + jetons.sortie : car4(entree) + car4(rep.length)) - car4(affiches));
 // cle : éléments distinctifs de la demande (le contenu des fichiers ou l'URL).
 async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
-  const cleC = sha([cmd, opts.via || profil, ...cle]), taille = brut ? brut.length : parts.reduce((n, p) => n + (p.text || '').length, 0);
+  const noms0 = opts.via ? opts.via.split(',') : (cfg.profils[profil] || []);
+  const cleC = sha([cmd, noms0.map(n => `${n}:${cfg.workers[n]?.modele || ''}`), ...cle]), taille = brut ? brut.length : parts.reduce((n, p) => n + (p.text || '').length, 0);
   const c = lireCache(opts, cleC);
   if (c) {
     const a = montrer(opts, c.travailleur, c.reponse, null, complet);
@@ -306,7 +333,7 @@ async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
       return 0;
     } catch (e) {
       const quota = e instanceof ErreurQuota, msg = e.cause?.code || e.message;
-      if (quota) pauser(nom, msg); else log(`${nom} : ${msg}`);
+      if (quota) pauser(nom, msg, e.attente); else log(`${nom} : ${msg}`);
       noter({ cmd, travailleur: nom, resultat: quota ? 'quota' : 'echec', erreur: String(msg).slice(0, 200) });
     }
   }
@@ -327,15 +354,15 @@ const budget = () => cfg.max_caracteres || 400000;
 function texte(opts, question) {
   if (!question) throw new Error('question manquante');
   let contenu = question;
-  for (const f of opts.fichier) contenu += `\n\n===== ${f} =====\n` + fs.readFileSync(f, 'utf8');
+  for (const f of opts.fichier) contenu += `\n\n===== ${nomEntree(f)} =====\n` + lireEntree(f);
   if (contenu.length > budget()) throw new Error(`trop long (${contenu.length} caractères) : découpe`);
   return repondre(opts, 'texte', [{ text: contenu }], contenu, 'texte', [question, contenu]);
 }
 const profilOu = (opts, p) => (opts.via || cfg.profils[p]) ? p : 'texte';
 function resumer(opts, f) {
-  if (!f) throw new Error('usage : resumer <fichier> [--consigne "…"] [--sortie f]');
+  if (!f) throw new Error('usage : resumer <fichier | -> [--consigne "…"] [--sortie f]');
   const consigne = `Résume ce journal ou cette sortie pour un chef qui ne lira pas l'original : état final, erreurs avec leurs lignes exactes, essais en échec, avertissements utiles. 15 lignes au plus.${opts.consigne ? `\nConsigne en plus : ${opts.consigne}` : ''}`;
-  const contenu = `${consigne}\n\n===== ${f} =====\n` + couper(fs.readFileSync(f, 'utf8'), budget() - consigne.length - 100);
+  const contenu = `${consigne}\n\n===== ${nomEntree(f)} =====\n` + couper(lireEntree(f), budget() - consigne.length - 100);
   return repondre(opts, profilOu(opts, 'resumer'), [{ text: contenu }], contenu, 'resumer', [consigne, contenu]);
 }
 const git = (dans, ...a) => spawnSync('git', ['-C', dans, ...a], { encoding: 'utf8', maxBuffer: 256e6 });
@@ -433,7 +460,7 @@ async function sonder(opts) {
     } catch (e) {
       const d = (Date.now() - t0) / 1000, quota = e instanceof ErreurQuota;
       const msg = String(e.name === 'AbortError' ? `délai de ${delai} s dépassé` : e.cause?.code || e.message);
-      if (quota) pauser(nom, msg);
+      if (quota) pauser(nom, msg, e.attente);
       noter({ cmd: 'sonder', travailleur: nom, modele: w.modele, resultat: quota ? 'quota' : 'echec', duree: Math.round(d), erreur: msg.slice(0, 200) });
       return [nom, quota ? 'quota' : 'erreur', `${secondes(d)}  ${msg.slice(0, 120)}`];
     }
@@ -444,11 +471,12 @@ async function sonder(opts) {
   return !sondes ? 4 : ok === sondes ? 0 : 1;
 }
 function journal(n) {
-  const l = lire(path.join(JOURNAL, 'journal.jsonl')).split('\n').filter(Boolean).map(x => JSON.parse(x));
-  for (const e of l.slice(-n)) console.log(`${new Date(e.quand).toLocaleString('sv-SE').slice(0, 16)}  ${e.cmd.padEnd(6)} ${String(e.travailleur).padEnd(11)} ${e.resultat}${e.duree != null ? ` ${e.duree} s` : ''}`);
+  const l = entrees().filter(e => e.quand);
+  for (const e of l.slice(-n)) console.log(`${new Date(e.quand).toLocaleString('sv-SE').slice(0, 16)}  ${String(e.cmd).padEnd(6)} ${String(e.travailleur).padEnd(11)} ${e.resultat}${e.duree != null ? ` ${e.duree} s` : ''}`);
   const auj = jour(new Date()), compte = {};
   for (const e of l) if (jour(new Date(e.quand)) === auj) compte[e.travailleur] = (compte[e.travailleur] || 0) + 1;
-  console.log("aujourd'hui :", Object.entries(compte).map(([k, v]) => `${k} ${v}`).join(', ') || 'rien');
+  const eco = l.filter(e => jour(new Date(e.quand)) === auj).reduce((t, e) => t + (e.economise > 0 ? e.economise : 0), 0);
+  console.log("aujourd'hui :", Object.entries(compte).map(([k, v]) => `${k} ${v}`).join(', ') || 'rien', eco ? `· ~${eco} jetons épargnés au chef` : '');
   return 0;
 }
 
@@ -466,9 +494,9 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   statut                                     qui est disponible
   sonder [--via a,b] [--delai 60]            une question neutre à chaque travailleur texte : valide les clés
   agir --brief b.md [--dans dossier] [--critere "cmd"] [--essais 2] [--via a,b] [--delai s]
-  texte "question" [--fichier f]... [--sortie f] [--via a,b]
+  texte "question" [--fichier f|-]... [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
-  resumer <fichier> [--consigne "…"] [--sortie f]   résumé d'un journal ou d'une sortie longue
+  resumer <fichier|-> [--consigne "…"] [--sortie f]   résumé d'un journal ou d'une sortie longue
   relire [--dans dossier] [--base ref]       relecture du diff (RAS si rien)
   carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
   brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
@@ -476,18 +504,23 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   file ajouter <commande nissya…> | file executer | file etat | file relancer <id>   file d'attente
   tableau [--port 4321]                      tableau de bord local (127.0.0.1)
   options : --discret (travailleurs qui n'entraînent pas sur tes données), --sans-cache (ignore le cache)
+  aide                                       cette aide
   journal [n]                                dernières délégations
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur.`;
 // Options sans valeur.
 const DRAPEAUX = new Set(['discret', 'sans-cache']);
+const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port']);
 async function main() {
   const [cmd, ...r] = process.argv.slice(2);
+  if (['aide', 'help', '--help', '-h'].includes(cmd)) { console.log(AIDE); return 0; }
   const opts = { fichier: [] }, pos = [];
   for (let i = 0; i < r.length; i++) {
     if (!r[i].startsWith('--')) { pos.push(r[i]); continue; }
     const k = r[i].slice(2);
     if (DRAPEAUX.has(k)) opts[k] = true;
+    else if (!OPTIONS.has(k)) throw new Error(`option inconnue --${k} (node nissya.mjs aide)`);
+    else if (r[i + 1] === undefined) throw new Error(`--${k} attend une valeur`);
     else if (k === 'fichier') opts.fichier.push(r[++i]);
     else opts[k] = r[++i];
   }

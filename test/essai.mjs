@@ -11,7 +11,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-essai-'));
 const faux = path.join(ICI, 'faux.mjs').replace(/\\/g, '/');
 const cli = mode => ({ type: 'cli', cmd: 'node', args: [faux, mode] });
 const API = 'http://127.0.0.1:18765/v1';
-const cfg = { max_caracteres: 20000, profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-sanscle', 'f-mort', 'f-http'], resumer: ['f-resume'] },
+const cfg = { max_caracteres: 20000, reprise_ms: 50, profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-sanscle', 'f-mort', 'f-http'], resumer: ['f-resume'] },
   workers: { 'f-quota': cli('quota'), 'f-ok': cli('ok'), 'f-dec': cli('decision'), 'f-pile': cli('pile'), 'f-travail': cli('travail'),
     'f-mort': { type: 'openai', base: 'http://127.0.0.1:9/v1', modele: 'x' },
     'f-http': { type: 'openai', base: API, modele: 'x' },
@@ -25,14 +25,18 @@ const cfg = { max_caracteres: 20000, profils: { agir: ['f-quota', 'f-ok'], dec: 
     'f-meil': { type: 'openai', base: API, modele: 'meil', limites: { rpj: 1 } },
     'f-gem': { type: 'gemini', base: 'http://127.0.0.1:18765/v1beta', cle: 'FAUX_CLE', modele: 'g' },
     'f-q429': { type: 'openai', base: API, modele: 'q429' },
+    'f-flaky': { type: 'openai', base: API, modele: 'flaky' },
+    'f-down': { type: 'openai', base: API, modele: 'down' },
+    'f-ra': { type: 'openai', base: API, modele: 'ra' },
     'f-off': { type: 'openai', base: API, modele: 'off', actif: false } } };
 fs.writeFileSync(path.join(tmp, 'cfg.json'), JSON.stringify(cfg));
 fs.writeFileSync(path.join(tmp, 'brief.md'), 'ECRIRE 42 dans sortie.txt');
 fs.writeFileSync(path.join(tmp, 'verif.mjs'), "import fs from 'node:fs'; process.exit(fs.readFileSync('sortie.txt','utf8')==='42'?0:1);");
 const env = { ...process.env, NISSYA_CONFIG: path.join(tmp, 'cfg.json'), NISSYA_JOURNAL: path.join(tmp, 'journal'), FAUX_CLE: 'cle-factice', FAUX_CHEMIN: 'v1' };
 delete env.ESSAI_ABSENTE; delete env.ESSAI_SANS_CLE;
-const lancer = args => new Promise(res => {
+const lancer = (args, entree = '') => new Promise(res => {
   const p = spawn(process.execPath, [NISSYA, ...args], { env, cwd: tmp });
+  p.stdin.end(entree);
   let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
   p.on('close', code => res({ code, out }));
 });
@@ -40,11 +44,14 @@ let echecs = 0;
 const verifie = (nom, cond, out) => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}`); if (!cond) { echecs++; console.log(out); } };
 
 // Faux serveur : renvoie usage (OpenAI) ou usageMetadata (Gemini), 429 pour le modèle q429 ; compte les appels et garde le dernier corps.
-let appels = 0, dernier = '';
+let appels = 0, dernier = '', flaky = 0;
 const srv = http.createServer((q, r) => {
   let b = ''; q.on('data', d => b += d);
   q.on('end', () => {
     appels++; dernier = b; r.setHeader('content-type', 'application/json');
+    if (b.includes('"model":"flaky"') && flaky++ === 0) { r.statusCode = 503; return r.end(JSON.stringify({ error: { message: 'Service indisponible' } })); }
+    if (b.includes('"model":"down"')) { r.statusCode = 503; return r.end(JSON.stringify({ error: { message: 'Service indisponible' } })); }
+    if (b.includes('"model":"ra"')) { r.statusCode = 429; r.setHeader('retry-after', '2'); return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
     if (b.includes('"model":"q429"')) { r.statusCode = 429; return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
     r.end(JSON.stringify(/generateContent/.test(q.url)
       ? { candidates: [{ content: { parts: [{ text: 'réponse gemini' }] } }], usageMetadata: { promptTokenCount: 200, candidatesTokenCount: 100 } }
@@ -157,6 +164,45 @@ fs.writeFileSync(path.join(tmp, 'long.json'), 'DEBUT' + 'y'.repeat(60000) + 'FIN
 r = await lancer(['resumer', 'long.json']);
 const m10 = JSON.parse(dernier).messages[0].content;
 verifie('resumer : ligne géante coupée, début et fin gardés', r.code === 0 && m10.includes('DEBUT') && m10.endsWith('FIN') && /lignes coupées/.test(m10) && m10.length < 20000, r.out + m10.length);
+// Reprise : un 503 passager est repris une fois ; un 503 durable ne met pas en pause ; Retry-After raccourcit la pause.
+n = appels;
+r = await lancer(['texte', 'q flaky', '--via', 'f-flaky']);
+verifie('reprise : un 503 passager est repris', r.code === 0 && appels === n + 2 && dernierJ().resultat === 'ok', r.out);
+n = appels;
+r = await lancer(['texte', 'q down', '--via', 'f-down']);
+verifie('reprise : 503 durable, une seule reprise, aucune pause', r.code === 4 && appels === n + 2 && !pauses()['f-down'], r.out);
+r = await lancer(['texte', 'q ra', '--via', 'f-ra']);
+const dureePause = pauses()['f-ra'] ? pauses()['f-ra'].jusqua - Date.now() : -1;
+verifie('quota : Retry-After de 2 s, pause courte (pas une heure)', r.code === 4 && dureePause > 0 && dureePause < 10000 && /en pause \d+ s/.test(r.out), r.out + dureePause);
+// Options, aide, entrée standard, journal tolérant, dossier absent.
+r = await lancer(['texte', 'q', '--vai', 'x']);
+verifie('option inconnue refusée', r.code === 1 && /option inconnue --vai/.test(r.out), r.out);
+r = await lancer(['texte', 'q', '--via']);
+verifie('option sans valeur refusée', r.code === 1 && /--via attend une valeur/.test(r.out), r.out);
+r = await lancer(['--help']);
+verifie('aide : code 0', r.code === 0 && /codes de sortie/i.test(r.out), r.out);
+r = await lancer(['texte', 'q stdin', '--fichier', '-', '--via', 'f-http'], 'CONTENU-STDIN');
+verifie('texte --fichier - : lit l\'entrée standard', r.code === 0 && JSON.parse(dernier).messages[0].content.includes('CONTENU-STDIN'), r.out);
+r = await lancer(['resumer', '-', '--via', 'f-resume'], 'LIGNE-STDIN');
+verifie('resumer - : lit l\'entrée standard', r.code === 0 && JSON.parse(dernier).messages[0].content.includes('LIGNE-STDIN'), r.out);
+r = await lancer(['agir', '--brief', 'brief.md', '--dans', 'absent', '--via', 'f-ok']);
+verifie('agir : dossier absent signalé', r.code === 1 && /dossier introuvable/.test(r.out), r.out);
+const jf = path.join(tmp, 'journal', 'journal.jsonl'), sauve = fs.readFileSync(jf, 'utf8');
+fs.appendFileSync(jf, 'pas du json\n{"quand":"2026-01-01T00:00:00Z"}\n');
+r = await lancer(['journal', '5']);
+fs.writeFileSync(jf, sauve);
+verifie('journal : ligne corrompue ou sans cmd tolérée, économie du jour', r.code === 0 && /aujourd'hui/.test(r.out) && /jetons épargnés/.test(r.out), r.out);
+// Cache : changer le modèle d'un travailleur invalide les réponses gardées.
+n = appels;
+await lancer(['texte', 'q modele', '--via', 'f-http']);
+await lancer(['texte', 'q modele', '--via', 'f-http']);
+const cache1 = appels - n;
+const cfg2 = JSON.parse(fs.readFileSync(path.join(tmp, 'cfg.json'), 'utf8')); cfg2.workers['f-http'].modele = 'y';
+fs.writeFileSync(path.join(tmp, 'cfg2.json'), JSON.stringify(cfg2));
+env.NISSYA_CONFIG = path.join(tmp, 'cfg2.json');
+await lancer(['texte', 'q modele', '--via', 'f-http']);
+env.NISSYA_CONFIG = path.join(tmp, 'cfg.json');
+verifie('cache : un autre modèle ne sert pas la réponse gardée', cache1 === 1 && appels === n + 2, `${cache1} ${appels - n}`);
 // sonder : une question neutre à chaque travailleur texte, en parallèle, sans cache, une ligne chacun.
 n = appels;
 r = await lancer(['sonder', '--via', 'f-http,f-gem,f-mort,f-sanscle,f-q429,f-ok']);
