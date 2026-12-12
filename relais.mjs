@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// relais.mjs : Claude reste le chef ; des modèles gratuits font les tranches.
+// relais.mjs : l'orchestrateur reste le chef ; des modèles gratuits font les tranches.
 // Aucune dépendance (Node >= 18). Mode d'emploi : README.md.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -255,8 +255,9 @@ function journal(n) {
   return 0;
 }
 
-function competence() {
-  const dest = path.join(os.homedir(), '.claude', 'skills', 'deleguer');
+function competence(dossier) {
+  if (!dossier) throw new Error("usage : competence <dossier des compétences de l'agent> (voir README.md)");
+  const dest = path.join(dossier.replace(/^~(?=$|[\\/])/, os.homedir()), 'deleguer');
   fs.mkdirSync(dest, { recursive: true });
   const texte = lire(path.join(ICI, 'skill', 'deleguer', 'SKILL.md')).replaceAll('<RELAIS>', ICI.replace(/\\/g, '/'));
   fs.writeFileSync(path.join(dest, 'SKILL.md'), texte);
@@ -264,13 +265,13 @@ function competence() {
   return 0;
 }
 
-const AIDE = `relais : Claude délègue à des modèles gratuits (voir README.md)
+const AIDE = `relais : délégation à des modèles gratuits (voir README.md)
   statut                                     qui est disponible
   agir --brief b.md [--dans dossier] [--critere "cmd"] [--essais 2] [--via a,b] [--delai s]
   texte "question" [--fichier f]... [--prive] [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
   journal [n]                                dernières délégations
-  competence                                 installe la compétence Claude Code « deleguer »
+  competence <dossier>                       installe la compétence « deleguer » dans ce dossier
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur.`;
 async function main() {
   const [cmd, ...r] = process.argv.slice(2);
@@ -288,7 +289,7 @@ async function main() {
     case 'texte': return texte(opts, pos.join(' '));
     case 'video': return video(opts, pos[0], pos.slice(1).join(' '));
     case 'journal': return journal(Number(pos[0]) || 10);
-    case 'competence': return competence();
+    case 'competence': return competence(pos[0]);
     default: console.log(AIDE); return cmd ? 1 : 0;
   }
 }

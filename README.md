@@ -13,7 +13,7 @@ Un seul fichier, `relais.mjs`, sans dépendance (Node 18 ou plus ; Windows, macO
 | `node relais.mjs texte "question" --fichier a.md [--prive] [--sortie r.md]` | réponse texte : gros documents, résumés, traductions |
 | `node relais.mjs video <url YouTube publique \| fichier> "question"` | Gemini regarde la vidéo |
 | `node relais.mjs journal [n]` | dernières délégations, compte du jour |
-| `node relais.mjs competence` | installe la compétence Claude Code `deleguer` |
+| `node relais.mjs competence ~/.claude/skills` | installe la compétence `deleguer` pour Claude Code |
 
 Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise, 4 aucun travailleur.
 
@@ -48,7 +48,7 @@ Les offres gratuites changent souvent et certaines entraînent leurs modèles su
 1. Copier `env.exemple` en `.env` et remplir les clés utiles (`.env` est ignoré par git).
 2. Installer les agents voulus, par exemple `npm i -g opencode-ai @openai/codex`, puis `codex login`.
 3. `node relais.mjs statut`
-4. `node relais.mjs competence`
+4. `node relais.mjs competence ~/.claude/skills` (dossier des compétences de Claude Code)
 5. Essais sans aucun modèle : `node test/essai.mjs`
 
 ## Limites
