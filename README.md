@@ -33,8 +33,9 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 
 - Les profils de `nissya.config.json` (`agir`, `texte`, `resumer`, `relire`, `carte`, `video`) donnent l'ordre de priorité. Un travailleur désactivé, absent, sans clé, en pause ou à sa limite est sauté.
 - Limites : `rpm`, `rpj`, `tpm` et `tpj` sont comptées dans le journal sur des fenêtres glissantes de 60 s et de 24 h ; une limite atteinte est sautée avant l'appel. C'est une estimation : le fournisseur peut compter autrement. Quota réel atteint (HTTP 429…) : pause de `pause_quota_min` minutes, ou du délai de l'en-tête `Retry-After` s'il est plus court (sauf message « par jour »), puis le suivant prend la main. Un HTTP 5xx ou une coupure réseau passagère est repris une fois après `reprise_ms` (2 000 par défaut) ; un serveur éteint ne l'est pas. Pour un agent, seules les dernières lignes de sa sortie comptent : son travail peut citer « quota » sans en être un.
+- `compte` : les entrées d'un même compte (OpenRouter, Cloudflare, Vercel, NVIDIA) partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause, un autre quota seulement l'entrée. Sans `compte` (Gemini, Groq), chaque modèle a son propre quota.
 - `contexte` : une demande trop grosse pour le travailleur (caractères / 3,5) passe au suivant. `max_caracteres` borne toute demande ; `resumer` garde alors le début (20 %) et la fin (80 %).
-- `--discret` ne garde que les travailleurs marqués `"entraine": false`. Par défaut : `opencode` (modèle sans rétention), et `ovhcloud` s'il est réactivé ; les autres entraînent (`true`) ou ne le disent pas (`null`).
+- `--discret` ne garde que les travailleurs marqués `"entraine": false` : `opencode` (modèle sans rétention), `zai` et `zai-45` (Z.ai exclut l'entraînement sur le contenu de l'API), et `ovhcloud` s'il est réactivé ; les autres entraînent (`true`) ou ne le disent pas (`null`).
 - Cache : la clé contient la commande, les modèles des travailleurs visés et la demande : changer un modèle dans la config sert une réponse neuve. Les réponses de `texte`, `resumer`, `relire`, `carte` et `video` sont gardées `cache_heures` heures (24 par défaut) dans `journal/cache/`, puis supprimées à la prochaine écriture ; `--sans-cache` force l'appel.
 - `agir` écrit le brief dans `.nissya-brief.md`, lance l'agent en mode non interactif, lit son rapport `.nissya-rapport.md`, puis range les deux dans le journal. Avec `--critere`, un échec renvoie la fin de sortie au travailleur suivant. Un travailleur qui a besoin d'une décision écrit « Décision requise » : code 3.
 - `meilleur` exige un arbre git propre ; ses worktrees temporaires sont retirés à la fin.
@@ -58,33 +59,73 @@ Actualisation toutes les 30 s ; le bouton du haut force un rafraîchissement.
 
 Les offres gratuites changent souvent et la plupart entraînent leurs modèles sur les données reçues ou n'en disent rien : aucun secret ni code confidentiel. Limites, modèles de rechange et sources : champs `note` et `source` de chaque travailleur dans `nissya.config.json`.
 
-| Nom | Type | Accès gratuit | Entraîne |
+| Travailleurs | Modèles | Accès gratuit | Entraîne |
 |---|---|---|---|
-| opencode | agent | modèles gratuits d'OpenCode Zen (liste tournante), sans connexion | non pour le modèle choisi (sans rétention) |
-| codex | agent | Codex CLI avec un compte ChatGPT Free ou Go | ? |
-| agy | agent | Antigravity CLI, successeur de Gemini CLI, compte Google personnel | ? |
-| vibe | agent | Mistral Vibe, plan gratuit | oui |
-| copilot | agent | Copilot CLI, une cinquantaine de requêtes par mois ; désactivé | ? |
-| gemini-cli | agent | seulement avec une clé API ; désactivé | oui |
-| gemini | texte, vidéo | clé Google AI Studio | oui |
-| groq | texte | 1 000 requêtes par jour, 8 000 jetons par minute | ? |
-| zai | texte | modèles GLM Flash | ? |
-| openrouter | texte | modèles `:free`, 50 requêtes par jour | selon le modèle |
-| cloudflare | texte | 10 000 neurones par jour | ? |
-| vercel | texte | crédit mensuel, modèles à prix nul | ? |
-| sambanova | texte | 20 requêtes par jour | ? |
-| ovhcloud | texte | sans clé ni compte, 2 requêtes par minute annoncées ; désactivé (429 dès le premier appel) | non (données non stockées) |
-| alibaba, cohere, cerebras | texte | crédits d'essai ; désactivés | ? |
+| `opencode` (agent) | gratuits d'OpenCode Zen, liste tournante | sans connexion | non pour le modèle choisi (sans rétention) |
+| `codex` (agent) | choisi par Codex CLI | compte ChatGPT Free ou Go | ? |
+| `agy` (agent) | choisi par Antigravity CLI, successeur de Gemini CLI | compte Google personnel | ? |
+| `vibe` (agent) | Mistral Vibe | plan gratuit | oui |
+| `copilot` (agent) | choisi par Copilot CLI | une cinquantaine de requêtes par mois ; désactivé | ? |
+| `gemini-cli` (agent) | Gemini | seulement avec une clé API ; désactivé | oui |
+| `gemini`, `gemini-36`, `gemini-4h`, `gemini-lite`, `gemini-31lite`, `gemini-25lite`, `gemma` | Gemini 3.8 Flash, 3.6 Flash, 4 Hydrogen, 3.5, 3.1 et 2.5 Flash-Lite ; Gemma 4 31B | clé Google AI Studio, quota propre à chaque modèle ; vidéo sauf `gemma` | oui |
+| `groq`, `groq-20b`, `groq-llama`, `groq-qwen` | gpt-oss 120B et 20B, Llama 3.3 70B, Qwen 3.8 27B | environ 1 000 requêtes par jour et 8 000 jetons par minute par modèle | ? |
+| `zai`, `zai-45` | GLM-4.7-Flash, GLM-4.5-Flash | modèles Flash gratuits | non |
+| `openrouter`, `or-nemotron-ult`, `or-flint`, `or-nemotron-lt`, `or-nemotron-vl`, `or-gemma-31b`, `or-gemma-26b`, `or-toolcall`, `or-lfm` | Muse Ember 1.1, Nemotron 3 Ultra, Flint 1.1, Nemotron 3.5 Lightning et Super VL, Gemma 4 31B et 26B, ToolCall, LFM 3 1.7B | modèles `:free`, 50 requêtes par jour pour tout le compte | selon le modèle |
+| `cloudflare`, `cf-gemma`, `cf-glm`, `cf-qwen-coder`, `cf-llama` | gpt-oss-120b, Gemma 4 26B, GLM-4.7-Flash, Qwen 2.5 Coder 32B, Llama 3.3 70B | 10 000 neurones par jour pour tout le compte | ? |
+| `vercel`, `vercel-muse`, `vercel-subq`, `vercel-flint`, `vercel-toolcall` | Nemotron 3.5 Lightning, Muse Ember 1.1, SubQ Savant 1.4 (4 M de contexte), Flint 1.1, ToolCall | crédit mensuel, modèles à prix nul | ? |
+| `nvidia`, `nvidia-qwen` | gpt-oss-120b, Qwen 2.5 Coder 32B | clé de développeur, 40 requêtes par minute (à confirmer) | ? |
+| `modelscope`, `modelscope-qwen` | DeepSeek V4.1 Flash, Qwen 3.8 27B | environ 2 000 appels par jour (à confirmer) ; site chinois | ? |
+| `siliconflow`, `siliconflow-xing` | GLM-Z1 9B, Xing 4.1 | modèles gratuits ; site chinois | ? |
+| `sambanova`, `samba-gemma` | gpt-oss-120b, Gemma 4 31B | 20 requêtes par jour par modèle | ? |
+| `spark` | Spark Lite | entrée de 8 000 jetons ; site chinois | ? |
+| `llm7`, `pollinations` | sélecteur par défaut, GPT-5.4 nano | gratuité non confirmée ; désactivés | ? |
+| `ovhcloud` | gpt-oss-120b | sans clé ni compte, 2 requêtes par minute annoncées ; désactivé (429 dès le premier appel) | non (données non stockées) |
+| `alibaba`, `cohere`, `cerebras` | Qwen Plus, Command A, Qwen 3.8 27B | crédits d'essai ; désactivés | ? |
 
-Non retenus faute d'offre gratuite vérifiée : API Mistral (payante), GitHub Models (fermé le 30/07/2026), Hugging Face, Together, Ollama Cloud, NVIDIA NIM, Codestral, Scaleway, SiliconFlow, Chutes, LLM7, Pollinations.
+Les rechanges d'un fournisseur suivent son modèle principal dans les profils ; `or-toolcall`, `or-lfm` et `vercel-toolcall` n'y figurent pas (à demander avec `--via`). Sur les sites chinois, l'inscription peut exiger un numéro de téléphone local.
 
-## Installation
+Non retenus faute d'offre gratuite durable vérifiée :
 
-1. Copier `env.exemple` en `.env` et remplir les clés utiles (`.env` est ignoré par git).
+- API Mistral : payante (HTTP 402 sans prépaiement) ; Codestral : point d'accès gratuit non confirmé, modèle retiré le 31/12/2026.
+- GitHub Models : fermé le 30/07/2026.
+- Hugging Face Inference Providers : aucun crédit mensuel pour un compte gratuit.
+- Together : le seul modèle gratuit listé n'a pas d'id d'API confirmé.
+- Ollama Cloud, Chutes : paiement à l'usage ou prépaiement seulement.
+- Moonshot (Kimi) : recharge de 1 $ exigée.
+- Scaleway, Novita : crédit d'essai unique.
+- xAI, OpenAI : solde payé exigé, même pour les jetons offerts contre le partage des données.
+- Baidu ERNIE : aucun modèle gratuit durable confirmé ; Tencent Hunyuan : forfait gratuit unique d'un an.
+- Kilo Gateway : offre gratuite non documentée.
+- OpenCode Zen en API : réservé au client OpenCode, déjà couvert par `opencode`.
+
+## Démarrage
+
+1. Copier `env.exemple` en `.env` (ignoré par git) et ne remplir que les clés voulues, d'après le tableau ci-dessous.
 2. Installer les agents voulus (voir le site de chacun), par exemple `npm i -g @openai/codex` puis `codex` une fois pour se connecter.
-3. `node nissya.mjs statut`, puis `node nissya.mjs sonder` : une ligne par travailleur texte, ok ou l'erreur reçue (clé refusée, modèle inconnu, quota)
-4. `node nissya.mjs competence ~/.claude/skills` (dossier des compétences de Claude Code)
-5. Essais sans aucun modèle : `node test/essai.mjs`
+3. `node nissya.mjs statut`, puis `node nissya.mjs sonder` : une ligne par travailleur texte, ok ou l'erreur reçue (clé refusée, modèle inconnu, quota).
+4. `node nissya.mjs competence ~/.claude/skills` (dossier des compétences de Claude Code).
+5. Essais sans aucun modèle : `node test/essai.mjs`.
+
+| Variable | Où la créer (gratuit) | Travailleurs |
+|---|---|---|
+| `GEMINI_API_KEY` | https://aistudio.google.com/apikey | `gemini…`, `gemma`, `gemini-cli` |
+| `GROQ_API_KEY` | https://console.groq.com/keys | `groq…` |
+| `ZAI_API_KEY` | https://z.ai/manage-apikey/apikey-list | `zai`, `zai-45` |
+| `OPENROUTER_API_KEY` | https://openrouter.ai/settings/keys | `openrouter`, `or-…` |
+| `CLOUDFLARE_API_TOKEN` | https://dash.cloudflare.com/profile/api-tokens (droit Workers AI) | `cloudflare`, `cf-…` |
+| `CLOUDFLARE_ACCOUNT_ID` | identifiant du compte, affiché sur https://dash.cloudflare.com/ | `cloudflare`, `cf-…` |
+| `AI_GATEWAY_API_KEY` | https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway (clés d'API) | `vercel…` |
+| `NVIDIA_API_KEY` | https://build.nvidia.com/settings/api-keys | `nvidia`, `nvidia-qwen` |
+| `SAMBANOVA_API_KEY` | https://cloud.sambanova.ai/apis | `sambanova`, `samba-gemma` |
+| `MODELSCOPE_API_KEY` | https://modelscope.cn/my/myaccesstoken | `modelscope…` |
+| `SILICONFLOW_API_KEY` | https://cloud.siliconflow.cn/account/ak | `siliconflow…` |
+| `SPARK_API_KEY` | https://console.xfyun.cn/services/cbm (APIPassword de Spark Lite) | `spark` |
+| `LLM7_API_KEY` | https://dash.llm7.io/ | `llm7` |
+| `POLLINATIONS_API_KEY` | https://enter.pollinations.ai/ | `pollinations` |
+| `DASHSCOPE_API_KEY` | https://modelstudio.console.alibabacloud.com/ (crédit d'essai) | `alibaba` |
+| `COHERE_API_KEY` | https://dashboard.cohere.com/api-keys (clé d'essai) | `cohere` |
+| `CEREBRAS_API_KEY` | https://cloud.cerebras.ai/ (crédit d'essai) | `cerebras` |
+| `HISTORIQUE_AGENT` | facultatif : dossier lu par le tableau (voir Tableau) | — |
 
 ## Limites
 

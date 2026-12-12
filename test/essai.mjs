@@ -189,6 +189,17 @@ r = await lancer(['texte', 'q jour', '--via', 'f-jour']);
 verifie('compte : un 429 « per day » met tout le compte en pause', r.code === 4 && pauses()['f-jour'] && pauses()['f-jour2'] && !pauses()['f-cpt1'], r.out);
 r = await lancer(['texte', 'q minute', '--via', 'f-min']);
 verifie('compte : un 429 sans « day » ne pause que le modèle', r.code === 4 && pauses()['f-min'] && !pauses()['f-min2'], r.out);
+// Vraie configuration : chaque travailleur marqué, noms courts, profils connus, variables documentées.
+const RACINE = path.join(ICI, '..'), vraie = JSON.parse(fs.readFileSync(path.join(RACINE, 'nissya.config.json'), 'utf8')), W = vraie.workers;
+const malMarques = Object.entries(W).filter(([n, w]) => ![true, false, null].includes(w.entraine) || !/^https:\/\//.test(w.source || '') || n.length > 16
+  || (w.compte != null && typeof w.compte !== 'string') || (w.type !== 'cli' && !w.modele)).map(([n]) => n);
+verifie('config : chaque travailleur a entraine, source, modèle, un nom de 16 caractères au plus', !malMarques.length, malMarques.join(', '));
+const inconnus = Object.entries(vraie.profils).flatMap(([p, l]) => l.filter(n => !W[n]).map(n => `${p}:${n}`));
+verifie('config : chaque nom de profil existe, video seulement en type gemini', !inconnus.length && vraie.profils.video.every(n => W[n]?.type === 'gemini'), inconnus.join(', '));
+const envEx = fs.readFileSync(path.join(RACINE, 'env.exemple'), 'utf8'), lisez = fs.readFileSync(path.join(RACINE, 'README.md'), 'utf8');
+const vars = [...new Set(Object.values(W).flatMap(w => [w.cle, ...[...String(w.base || '').matchAll(/\{([A-Z][A-Z0-9_]*)\}/g)].map(m => m[1])]).filter(Boolean))];
+const nonDoc = vars.filter(v => !new RegExp(`^${v}=`, 'm').test(envEx) || !lisez.includes(`\`${v}\``));
+verifie('config : chaque variable dans env.exemple et le README', !nonDoc.length, nonDoc.join(', '));
 // Options, aide, entrée standard, journal tolérant, dossier absent.
 r = await lancer(['texte', 'q', '--vai', 'x']);
 verifie('option inconnue refusée', r.code === 1 && /option inconnue --vai/.test(r.out), r.out);
