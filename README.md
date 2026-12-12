@@ -16,6 +16,7 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 | `node nissya.mjs texte "question" --fichier a.md [--sortie r.md]` | réponse texte : gros documents, traductions ; `--fichier -` lit l'entrée standard |
 | `node nissya.mjs resumer <fichier \| -> [--consigne "…"]` | journal ou sortie longue en 15 lignes : état final, erreurs avec leurs lignes, essais en échec |
 | `node nissya.mjs lancer [--delai s] [--lignes n] [--resumer] -- <commande…>` | exécute la commande, garde toute sa sortie dans le journal et n'affiche que le code, la durée, les lignes d'erreur et les 15 dernières lignes (ou la sortie entière si elle tient en 40 lignes) ; `--resumer` : résumé par un travailleur à la place des erreurs ; code de sortie = celui de la commande |
+| `node nissya.mjs crochet installer \| retirer \| etat ["commande"]` | crochet `PreToolUse` de Claude Code : les tests, builds, linters et installations de la liste blanche passent par `lancer`, sans appel de modèle (voir Crochet) |
 | `node nissya.mjs relire [--dans <dépôt>] [--base <ref>]` | diff et fichiers non suivis : points douteux en `fichier:ligne — problème`, sinon « RAS » |
 | `node nissya.mjs carte <dossier> [--sortie carte.md]` | carte du projet en 200 lignes au plus |
 | `node nissya.mjs video <url YouTube publique \| fichier> "question"` | Gemini regarde la vidéo |
@@ -60,6 +61,18 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 - Avec `HISTORIQUE_AGENT` (dans `.env`), consommation de l'orchestrateur par jour, par projet et par modèle (le cache lu n'est pas tracé, il écraserait l'échelle). Pour Claude Code : `HISTORIQUE_AGENT=~/.claude/projects`.
 
 Actualisation toutes les 30 s ; le bouton du haut force un rafraîchissement.
+
+## Crochet
+
+`node nissya.mjs crochet installer` ajoute aux réglages de Claude Code (`~/.claude/settings.json`, ou `$CLAUDE_CONFIG_DIR`) un crochet `PreToolUse` sur l'outil Bash : une commande bruyante est réécrite en `node …/nissya.mjs lancer --crochet -- '<commande>'`. Le chef lit le code de sortie, les lignes d'erreur et la fin ; la sortie complète reste dans le journal ; aucun modèle n'est appelé. Idée de RTK (rtk-ai/rtk, Apache-2.0), recodée sans dépendance.
+
+- `installer` fusionne sans rien détruire (autres réglages et crochets intacts), garde une copie `settings.json.bak-AAAA-MM-JJ-HHMMSS`, ne fait rien si le crochet est déjà là et met le chemin à jour si nissya a changé de dossier. `retirer` n'enlève que ce crochet. `etat` dit s'il est installé, la taille de la liste blanche et les jetons épargnés ; `etat "npm test"` dit, à blanc, ce qu'il ferait d'une commande. Les sessions déjà ouvertes gardent leurs crochets : les relancer.
+- Liste blanche : `crochet.commandes` de `nissya.config.json`, des débuts de commande mot à mot (`cargo test`) ; un mot qui finit par `*` est un début de mot (`npm run build*`). Livrée : npm, pnpm, yarn et bun (test, build, lint, install), tsc, eslint, jest, vitest run, playwright test, pytest, pip install, ruff, mypy, cargo, go, dotnet, mvn, gradle, make, cmake, docker build. `crochet.exclure` ajoute des options exclues ; `crochet.actif: false` ou `NISSYA_CROCHET=0` coupent le crochet.
+- Jamais réécrites : tube, redirection (sauf `2>&1` final), `&&`, `||`, `;`, `&`, substitution, variable, guillemet simple (seul `cd dossier && commande` passe) ; affectation en tête (`NISSYA_BRUT=1 npm test` la laisse brute) ou chemin comme premier mot ; `git`, suppression, copie, écriture, réseau, élévation, interpréteurs, éditeurs ; un mot `publish`, `deploy`, `login` ou `push` ; une option interactive ou de surveillance (`--watch`, tout mot contenant `watch`, `--inspect`, `--ui`…) ; une commande déjà passée par nissya, lancée en arrière-plan ou hors de la liste.
+- Permissions : Claude Code évalue `allow`, `deny` et `ask` sur la commande réécrite, pas sur l'originale. Une commande visée par une règle `deny` ou `ask` (réglages utilisateur, projet, local ou gérés) n'est donc jamais réécrite, et le crochet ne donne aucune décision de permission. Une règle `allow` sur `npm test` ne couvre pas la commande réécrite : en mode `default`, elle demande une approbation. N'autorisez pas `node …/nissya.mjs lancer` en bloc : ce serait autoriser n'importe quelle commande.
+- Délai : celui de l'outil Bash (120 s par défaut, `BASH_DEFAULT_TIMEOUT_MS` ou le délai demandé) moins 5 s ; `lancer` arrête alors la commande (code 124) et sa fin reste visible. Le code de sortie est toujours celui de la commande.
+- Économies : `lancer --crochet` note `crochet` au journal ; la carte Économies du tableau les compte à part dans « Par commande ».
+- Vérification : `hookSpecificOutput.updatedInput` est appliqué à l'outil Bash par Claude Code 2.1.345 (`node test/verif-claude.mjs [programme]` lance le vrai programme contre un faux serveur d'API local : ni modèle ni quota). Une version qui l'ignorerait laisserait le crochet sans effet, la commande s'exécutant telle quelle ; la compétence `deleguer` (point 6) demande de toute façon au chef de passer ses commandes bruyantes par `lancer`. Un autre crochet qui réécrit les commandes Bash (RTK par exemple) : un seul l'emporte.
 
 ## Travailleurs (décembre 2026)
 
@@ -125,7 +138,8 @@ Non retenus faute d'offre gratuite durable vérifiée :
 2. Installer les agents voulus (voir le site de chacun), par exemple `npm i -g @openai/codex` puis `codex` une fois pour se connecter. Paquets npm : `@kilocode/cli` (`kilo`, sans connexion), `@qwen-code/qwen-code` (`qwen`), `cline` (puis `cline auth -p gemini -k <clé>`), `@qoder-ai/qodercli` (`qoder`, puis `/login`), `@tencent-ai/codebuddy-code` (`codebuddy`, connexion au premier lancement) ; Crush et Goose : archive ou script de leur page GitHub ; Aider : `uv tool install --python 3.12 aider-chat`. Un agent désactivé s'active (`"actif": false` retiré) après un `agir` réel réussi.
 3. `node nissya.mjs statut`, puis `node nissya.mjs sonder` : une ligne par travailleur texte, ok ou l'erreur reçue (clé refusée, modèle inconnu, quota).
 4. `node nissya.mjs competence ~/.claude/skills` (dossier des compétences de Claude Code).
-5. Essais sans aucun modèle : `node test/essai.mjs`.
+5. Facultatif : `node nissya.mjs crochet installer` (voir Crochet).
+6. Essais sans aucun modèle : `node test/essai.mjs`.
 
 | Variable | Où la créer (gratuit) | Travailleurs |
 |---|---|---|
