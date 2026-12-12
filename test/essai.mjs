@@ -42,7 +42,9 @@ const cfg = { max_caracteres: 20000, reprise_ms: 50, profils: { agir: ['f-quota'
 fs.writeFileSync(path.join(tmp, 'cfg.json'), JSON.stringify(cfg));
 fs.writeFileSync(path.join(tmp, 'brief.md'), 'ECRIRE 42 dans sortie.txt');
 fs.writeFileSync(path.join(tmp, 'verif.mjs'), "import fs from 'node:fs'; process.exit(fs.readFileSync('sortie.txt','utf8')==='42'?0:1);");
-const env = { ...process.env, NISSYA_CONFIG: path.join(tmp, 'cfg.json'), NISSYA_JOURNAL: path.join(tmp, 'journal'), FAUX_CLE: 'cle-factice', FAUX_CHEMIN: 'v1', FAUX_CWD: path.join(tmp, 'cwd.txt') };
+const env = { ...process.env, NISSYA_CONFIG: path.join(tmp, 'cfg.json'), NISSYA_JOURNAL: path.join(tmp, 'journal'), FAUX_CLE: 'cle-factice', FAUX_CHEMIN: 'v1', FAUX_CWD: path.join(tmp, 'cwd.txt'),
+  // Une décision requise prévient : ni notification de bureau ni POST ntfy réels pendant les essais.
+  NISSYA_NOTIF_FICHIER: path.join(tmp, 'notif.txt'), NTFY_SERVEUR: 'http://127.0.0.1:9' };
 delete env.ESSAI_ABSENTE; delete env.ESSAI_SANS_CLE;
 const lancer = (args, entree = '') => new Promise(res => {
   const p = spawn(process.execPath, [NISSYA, ...args], { env, cwd: tmp });

@@ -7,6 +7,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as D from './lib/decisions.mjs';
+import * as P from './lib/pause.mjs';
+import { modifierJson } from './lib/stockage.mjs';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 chargerEnv(path.join(ICI, '.env'));
@@ -30,7 +33,7 @@ Règles de nissya (en plus du brief) :
 - Travaille seulement dans ce dossier, sur les fichiers que le brief autorise.
 - Pas de commit, pas de push, n'installe rien, ne supprime rien hors périmètre.
 - N'ouvre et n'envoie aucun secret (.env, clés, identifiants).
-- Si une décision de conception est nécessaire : ne décide pas. Écris « ## Décision requise » puis la question dans ${RAPPORT}, et arrête-toi.
+- Si une décision de conception est nécessaire : ne décide pas. Écris « ## Décision requise » puis la question, puis, si tu en as, « Options : » et une ligne « - libellé » par option, le tout dans ${RAPPORT}, et arrête-toi.
 - À la fin, écris dans ${RAPPORT} un rapport de 10 lignes maximum : fichiers modifiés, commandes lancées et résultat.
 `;
 const MIME = { '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mkv': 'video/x-matroska',
@@ -93,12 +96,11 @@ const RE_COMPTE = /\b(day|daily|jour|month|mois)|credit|crédit|balance|neuron/i
 // Pause : pause_quota_min minutes, ou moins quand le fournisseur dit quand réessayer (Retry-After, en secondes).
 // Un refus qui parle du jour, du mois ou du crédit vaut pour tout le compte ; les autres (un modèle saturé) pour l'entrée seule.
 function pauser(nom, raison, attenteS) {
-  const e = lireEtat(), max = (cfg.pause_quota_min ?? 60) * 60000;
+  const max = (cfg.pause_quota_min ?? 60) * 60000;
   const ms = attenteS > 0 ? Math.min(max, Math.max(5000, attenteS * 1000 + 1000)) : max;
   const noms = [nom, ...(RE_COMPTE.test(raison) ? Object.keys(cfg.workers).filter(n => n !== nom && cpt(n) === cpt(nom)) : [])];
-  for (const n of noms) e[n] = { jusqua: Date.now() + ms, raison: String(raison).slice(0, 200) };
-  fs.mkdirSync(JOURNAL, { recursive: true });
-  fs.writeFileSync(ETAT(), JSON.stringify(e, null, 1));
+  // Sous verrou : une pause de quota n'efface ni la pause globale (clé _pause) ni une écriture simultanée.
+  modifierJson(ETAT(), {}, e => { for (const n of noms) e[n] = { jusqua: Date.now() + ms, raison: String(raison).slice(0, 200) }; });
   log(`${noms.join(', ')} : quota atteint, en pause ${ms < 120000 ? Math.round(ms / 1000) + ' s' : Math.round(ms / 60000) + ' min'}`);
 }
 const trouver = c => spawnSync(process.platform === 'win32' ? 'where' : 'which', [c], { stdio: 'ignore' }).status === 0;
@@ -111,10 +113,18 @@ function etat(nom) {
   if (w.type !== 'cli' && !w.modele) return 'modèle à choisir';
   const manque = [...variables(w.base), ...Object.values(w.env || {}).flatMap(variables)].find(v => !process.env[v]);
   if (manque) return `variable ${manque} absente`;
-  const p = lireEtat()[nom];
+  const e = lireEtat(), g = P.depuis(e);
+  if (P.vise(g, nom)) return P.texte(g); // pause globale (nissya pause) : elle passe avant la pause de quota
+  const p = e[nom];
   if (p && p.jusqua > Date.now()) return `pause quota jusqu'à ${new Date(p.jusqua).toLocaleTimeString('fr-FR')}`;
   return limite(nom) || 'ok';
 }
+// Pause globale (clé _pause de etat.json) : la pause en cours si elle vise l'un de ces travailleurs, ou si elle est générale quand noms est absent.
+// Sous pause, agir et les travailleurs texte rendent le code 5, jamais 4 : le chef ne doit pas retomber sur un sous-agent payant.
+const pauseDe = noms => { const g = P.depuis(lireEtat()); return g && (noms ? noms.some(n => P.vise(g, n)) : P.vise(g)) ? g : null; };
+const MSG_PAUSE = g => `${P.texte(g)} : aucun appel (node nissya.mjs reprendre)`;
+// Décision requise : une entrée dans la boîte journal/decisions.json et une notification ; rien n'attend (lib/decisions.mjs).
+const decider = e => D.creer({ cfg, JOURNAL, ICI, log, lire, fichierJournal, executer, q }, e);
 // Base d'API avec variables d'environnement : {CLOUDFLARE_ACCOUNT_ID} par exemple.
 const RE_VAR = /\{([A-Z][A-Z0-9_]*)\}/g;
 const variables = s => [...String(s || '').matchAll(RE_VAR)].map(m => m[1]);
@@ -231,13 +241,24 @@ async function agir(opts) {
   if (!opts.brief) throw new Error('--brief <fichier.md> obligatoire');
   const dans = path.resolve(opts.dans || '.');
   if (!fs.existsSync(dans) || !fs.statSync(dans).isDirectory()) throw new Error(`dossier introuvable : ${dans}`);
+  const gp = pauseDe();
+  if (gp) { log(MSG_PAUSE(gp)); return 5; }
   const travailleurs = liste(opts, 'agir').filter(n => cfg.workers[n].mode !== 'texte');
-  if (!travailleurs.length) { log("aucun travailleur disponible : utilise l'agent mecanique"); return 4; }
+  if (!travailleurs.length) {
+    const gv = pauseDe(opts.via ? opts.via.split(',') : cfg.profils.agir || []);
+    if (gv) { log(MSG_PAUSE(gv)); return 5; }
+    log("aucun travailleur disponible : utilise l'agent mecanique"); return 4;
+  }
   const essais = Number(opts.essais || 2), delai = Number(opts.delai || 1200);
   const noter = e => noterJ({ ...e, cmd: opts.cmd || 'agir', ...(opts.tache ? { tache: opts.tache } : {}) }); // banc : cmd banc, tâche agent
   let brief = fs.readFileSync(opts.brief, 'utf8') + REGLES, i = 0, tentes = 0;
   while (tentes < essais && travailleurs.length) {
     const nom = travailleurs[i % travailleurs.length], w = cfg.workers[nom], base = fichierJournal(nom);
+    const gl = pauseDe([nom]); // pause posée en cours de route : aucun nouvel appel (l'appel en cours s'est terminé)
+    if (gl) {
+      if (P.vise(gl)) { finGit(dans); log(MSG_PAUSE(gl)); return 5; }
+      travailleurs.splice(travailleurs.indexOf(nom), 1); continue;
+    }
     fs.writeFileSync(path.join(dans, BRIEF), brief);
     fs.rmSync(path.join(dans, RAPPORT), { force: true });
     const ligne = [w.cmd, ...w.args.map(a => a.replace('{modele}', w.modele || '').replace('{consigne}', CONSIGNE))].map(q).join(' ');
@@ -255,9 +276,11 @@ async function agir(opts) {
     tentes++;
     log(`${nom} : code ${code} en ${duree} s${code === 124 ? ' (délai dépassé)' : ''}`);
     if (rapport) console.log(tete(rapport, 40)); else if (sortie.trim()) console.log(queue(sortie, 15));
-    if (/d[ée]cision requise/i.test(rapport)) {
-      noter({ cmd: 'agir', travailleur: nom, resultat: 'decision', duree, journal: base + '.txt' });
-      finGit(dans); log(`décision requise : à toi de trancher, puis relance. Journal : ${base}.txt`);
+    if (D.demandeDecision(rapport)) { // l'agent s'est arrêté à sa question : elle est notée dans la boîte, rien n'attend
+      noter({ cmd: 'agir', travailleur: nom, resultat: 'decision', duree, dans, journal: base + '.txt' });
+      finGit(dans);
+      if (opts.cmd) log('décision requise (banc) : ignorée'); // le banc n'a personne à qui poser une question
+      else await decider({ cmd: 'agir', travailleur: nom, dans, opts, rapport, sortie: base + '.txt' });
       return 3;
     }
     let ok = code === 0;
@@ -277,7 +300,7 @@ async function agir(opts) {
   }
   finGit(dans);
   log(travailleurs.length ? `échec après ${tentes} essai(s)` : 'plus aucun travailleur disponible (quotas)');
-  return travailleurs.length ? 2 : 4;
+  return travailleurs.length ? 2 : pauseDe(opts.via ? opts.via.split(',') : cfg.profils.agir || []) ? 5 : 4;
 }
 
 // ---------- travailleurs par API (texte, vidéo) ----------
@@ -370,9 +393,12 @@ async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
     noter({ cmd, travailleur: c.travailleur, modele: c.modele, resultat: 'cache', jetons: c.jetons, economise: economie(c.jetons, taille, c.reponse, a) });
     return 0;
   }
+  const gp = pauseDe();
+  if (gp) { log(MSG_PAUSE(gp)); return 5; } // le cache a été servi plus haut : seule une vraie demande est refusée
   const travailleurs = liste(opts, profil);
   for (const nom of travailleurs) {
     const w = cfg.workers[nom], t0 = Date.now(), base = fichierJournal(nom);
+    if (pauseDe([nom])) { log(`${nom} sauté : en pause`); continue; }
     if (!brut && w.type !== 'gemini') { log(`${nom} sauté : ne lit pas les vidéos`); continue; }
     if (w.type === 'cli' && w.mode !== 'texte') { log(`${nom} sauté : agent, pas un travailleur texte`); continue; }
     if (brut && w.contexte && taille / 3.5 > w.contexte) { log(`${nom} sauté : contexte trop petit (${w.contexte} tokens)`); continue; }
@@ -392,6 +418,8 @@ async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
     }
   }
   log("aucun travailleur n'a répondu");
+  const gf = pauseDe(noms0);
+  if (gf) { log(MSG_PAUSE(gf)); return 5; }
   return 4;
 }
 // Texte trop long : 20 % du budget au début, 80 % à la fin, coupés en fin de ligne si possible
@@ -485,6 +513,9 @@ function video(opts, src, question) {
 // Largeur de la colonne des noms : le plus long nom de la configuration.
 const larg = () => Math.max(11, ...Object.keys(cfg.workers).map(n => n.length));
 async function statut() {
+  const gs = P.depuis(lireEtat()), att = D.enAttente(JOURNAL).length;
+  if (gs) console.log(`${P.texte(gs)} (node nissya.mjs reprendre)`);
+  if (att) console.log(`${att} décision(s) en attente (node nissya.mjs decisions)`);
   console.log('Travailleurs (ordre de priorité : voir les profils) :');
   const L = larg(), fam = { agir: reussites('agir'), texte: reussites('texte') };
   for (const [nom, w] of Object.entries(cfg.workers)) {
@@ -607,15 +638,19 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
   meilleur --brief b.md --dans dépôt --critere "cmd" [--via a,b,c] [--n 3]   N agents en parallèle, le premier qui passe gagne
   file ajouter <commande nissya…> | file executer | file etat | file relancer <id>   file d'attente
-  tableau [--port 4321]                      tableau de bord local (127.0.0.1)
+  pause [--duree 2h] [--via a,b] | reprendre suspend ou rétablit les appels aux travailleurs (code 5 pendant la pause)
+  decisions [--tout] | decisions clore <id>  décisions en attente : un agent s'est arrêté à sa question
+  repondre <id> <choix|texte> [--attendre]   relance l'agent avec la réponse (reprise de sa session si possible)
+  reveiller [--encore] [--dans dossier]      ouvre l'agent de pilotage s'il y a des décisions (REVEIL_COMMANDE, .env)
+  tableau [--port 4321]                      tableau de bord local (127.0.0.1) ; écritures avec TABLEAU_JETON
   options : --discret (travailleurs qui n'entraînent pas sur tes données), --sans-cache (ignore le cache)
   aide                                       cette aide
   journal [n]                                dernières délégations
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
-Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur.`;
+Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur, 5 pause globale (attendre reprendre).`;
 // Options sans valeur.
-const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer', 'agents', 'crochet']);
-const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches']);
+const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer', 'agents', 'crochet', 'attendre', 'tout', 'encore']);
+const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches', 'duree']);
 async function main() {
   let [cmd, ...r] = process.argv.slice(2), commande = [];
   if (cmd === 'lancer') { const i = r.indexOf('--'); if (i >= 0) { commande = r.slice(i + 1); r = r.slice(0, i); } }
@@ -631,7 +666,7 @@ async function main() {
     else opts[k] = r[++i];
   }
   // Modules de lib/ : chacun exporte par défaut async (cmd, pos, opts, ctx) => code de sortie.
-  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet' }[cmd];
+  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet', pause: 'pilotage', reprendre: 'pilotage', decisions: 'pilotage', repondre: 'pilotage', reveiller: 'pilotage' }[cmd];
   if (module) {
     const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat, pauser, appeler, agir, ErreurQuota };
     return (await import(`./lib/${module}.mjs`)).default(cmd, pos, opts, ctx);

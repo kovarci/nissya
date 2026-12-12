@@ -1,5 +1,6 @@
-// Faux travailleur pour les essais : node faux.mjs <quota|pile|travail|decision|ok|somme|texte|texte-env|texte-stdout|texte-quota>
+// Faux travailleur pour les essais : node faux.mjs <quota|pile|travail|decision|decision-options|sessions|ok|somme|texte|texte-env|texte-stdout|texte-quota>
 import fs from 'node:fs';
+import path from 'node:path';
 const mode = process.argv[2];
 if (mode === 'quota') { console.error('Error: 429 Too Many Requests, rate limit exceeded'); process.exit(1); }
 // Quota suivi d'une pile d'appels : c'est un quota.
@@ -16,6 +17,20 @@ if (mode === 'texte') {
 }
 // Banc des agents : crée somme.mjs comme demandé.
 if (mode === 'somme') { fs.writeFileSync('somme.mjs', 'export const somme = (a, b) => a + b;\n'); fs.writeFileSync('.nissya-rapport.md', 'somme.mjs écrit.'); process.exit(0); }
+// Agent qui pose une question à options tant que son brief ne contient pas la réponse (« Décision prise »), puis écrit sortie.txt ;
+// FAUX_ARGS : ses arguments y sont notés, une ligne par appel.
+if (mode === 'decision-options') {
+  if (process.env.FAUX_ARGS) fs.appendFileSync(process.env.FAUX_ARGS, process.argv.slice(2).join(' ') + '\n');
+  if (fs.readFileSync('.nissya-brief.md', 'utf8').includes('Décision prise')) { fs.writeFileSync('sortie.txt', '42'); fs.writeFileSync('.nissya-rapport.md', 'sortie.txt écrit.'); }
+  else fs.writeFileSync('.nissya-rapport.md', '## Décision requise\nQuel nom pour le module ?\nOptions :\n- alpha\n- beta\n');
+  process.exit(0);
+}
+// Liste de sessions au format d'OpenCode (reprise.session) : une session du dossier courant, une d'un autre dossier, plus récente.
+if (mode === 'sessions') {
+  console.log(JSON.stringify([{ id: 'sess-essai-1', title: 'essai', created: 1, updated: 10, directory: process.cwd() },
+    { id: 'sess-ailleurs', title: 'autre', created: 1, updated: 20, directory: path.join(process.cwd(), 'ailleurs') }]));
+  process.exit(0);
+}
 if (mode === 'texte-env') { fs.writeFileSync('.nissya-reponse.md', 'env : ' + process.env.FAUX_ENV); process.exit(0); }
 if (mode === 'texte-stdout') { console.log('\x1b[32mréponse stdout\x1b[0m'); process.exit(0); }
 if (mode === 'texte-quota') { console.error('Error: usage limit reached'); process.exit(1); }
