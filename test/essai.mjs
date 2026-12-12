@@ -1,4 +1,4 @@
-// Essais du relais sans aucun vrai modèle : node test/essai.mjs
+// Essais de nissya sans aucun vrai modèle : node test/essai.mjs
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -6,8 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ICI = path.dirname(fileURLToPath(import.meta.url)), RELAIS = path.join(ICI, '..', 'relais.mjs');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'relais-essai-'));
+const ICI = path.dirname(fileURLToPath(import.meta.url)), NISSYA = path.join(ICI, '..', 'nissya.mjs');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-essai-'));
 const faux = path.join(ICI, 'faux.mjs').replace(/\\/g, '/');
 const cli = mode => ({ type: 'cli', cmd: 'node', args: [faux, mode] });
 const cfg = { profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-mort', 'f-http'], prive: ['f-http'] },
@@ -17,9 +17,9 @@ const cfg = { profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-m
 fs.writeFileSync(path.join(tmp, 'cfg.json'), JSON.stringify(cfg));
 fs.writeFileSync(path.join(tmp, 'brief.md'), 'ECRIRE 42 dans sortie.txt');
 fs.writeFileSync(path.join(tmp, 'verif.mjs'), "import fs from 'node:fs'; process.exit(fs.readFileSync('sortie.txt','utf8')==='42'?0:1);");
-const env = { ...process.env, RELAIS_CONFIG: path.join(tmp, 'cfg.json'), RELAIS_JOURNAL: path.join(tmp, 'journal') };
+const env = { ...process.env, NISSYA_CONFIG: path.join(tmp, 'cfg.json'), NISSYA_JOURNAL: path.join(tmp, 'journal') };
 const lancer = args => new Promise(res => {
-  const p = spawn(process.execPath, [RELAIS, ...args], { env, cwd: tmp });
+  const p = spawn(process.execPath, [NISSYA, ...args], { env, cwd: tmp });
   let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
   p.on('close', code => res({ code, out }));
 });
@@ -32,7 +32,7 @@ await new Promise(r => srv.listen(18765, '127.0.0.1', r));
 let r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--critere', 'node verif.mjs']);
 const etat = JSON.parse(fs.readFileSync(path.join(tmp, 'journal', 'etat.json'), 'utf8'));
 verifie('agir : bascule après quota, critère OK', r.code === 0 && etat['f-quota'] && /critère : OK/.test(r.out), r.out);
-verifie('agir : brief et rapport rangés hors du dossier', !fs.existsSync(path.join(tmp, '.relais-brief.md')) && !fs.existsSync(path.join(tmp, '.relais-rapport.md')), r.out);
+verifie('agir : brief et rapport rangés hors du dossier', !fs.existsSync(path.join(tmp, '.nissya-brief.md')) && !fs.existsSync(path.join(tmp, '.nissya-rapport.md')), r.out);
 r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--via', 'f-quota']);
 verifie('agir : travailleur en pause sauté (code 4)', r.code === 4 && /pause quota/.test(r.out), r.out);
 r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--via', 'f-dec']);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// relais.mjs : l'orchestrateur reste le chef ; des modèles gratuits font les tranches.
+// nissya.mjs : l'orchestrateur reste le chef ; des modèles gratuits font les tranches.
 // Aucune dépendance (Node >= 18). Mode d'emploi : README.md.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,17 +9,17 @@ import { fileURLToPath } from 'node:url';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 chargerEnv(path.join(ICI, '.env'));
-const CONFIG = process.env.RELAIS_CONFIG || path.join(ICI, 'relais.config.json');
-const JOURNAL = process.env.RELAIS_JOURNAL || path.join(ICI, 'journal');
+const CONFIG = process.env.NISSYA_CONFIG || path.join(ICI, 'nissya.config.json');
+const JOURNAL = process.env.NISSYA_JOURNAL || path.join(ICI, 'journal');
 const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
-const BRIEF = '.relais-brief.md', RAPPORT = '.relais-rapport.md';
+const BRIEF = '.nissya-brief.md', RAPPORT = '.nissya-rapport.md';
 const QUOTA = /rate.?limit|quota|\b429\b|too many requests|usage limit|limit reached|resource.?exhausted|insufficient.?(credit|balance|quota)/i;
 // Consigne courte en ASCII : passe sans souci par cmd.exe ; le vrai travail est dans le brief.
-const CONSIGNE = 'Lis le fichier .relais-brief.md du dossier courant et execute-le en entier. Respecte son perimetre. Termine par ton rapport dans .relais-rapport.md.';
+const CONSIGNE = 'Lis le fichier .nissya-brief.md du dossier courant et execute-le en entier. Respecte son perimetre. Termine par ton rapport dans .nissya-rapport.md.';
 const REGLES = `
 
 ---
-Règles du relais (en plus du brief) :
+Règles de nissya (en plus du brief) :
 - Travaille seulement dans ce dossier, sur les fichiers que le brief autorise.
 - Pas de commit, pas de push, n'installe rien, ne supprime rien hors périmètre.
 - N'ouvre et n'envoie aucun secret (.env, clés, identifiants).
@@ -28,7 +28,7 @@ Règles du relais (en plus du brief) :
 `;
 const MIME = { '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mkv': 'video/x-matroska',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg' };
-const log = (...a) => console.log('[relais]', ...a);
+const log = (...a) => console.log('[nissya]', ...a);
 class ErreurQuota extends Error {}
 
 // ---------- utilitaires ----------
@@ -259,13 +259,13 @@ function competence(dossier) {
   if (!dossier) throw new Error("usage : competence <dossier des compétences de l'agent> (voir README.md)");
   const dest = path.join(dossier.replace(/^~(?=$|[\\/])/, os.homedir()), 'deleguer');
   fs.mkdirSync(dest, { recursive: true });
-  const texte = lire(path.join(ICI, 'skill', 'deleguer', 'SKILL.md')).replaceAll('<RELAIS>', ICI.replace(/\\/g, '/'));
+  const texte = lire(path.join(ICI, 'skill', 'deleguer', 'SKILL.md')).replaceAll('<NISSYA>', ICI.replace(/\\/g, '/'));
   fs.writeFileSync(path.join(dest, 'SKILL.md'), texte);
   log(`compétence installée : ${path.join(dest, 'SKILL.md')}`);
   return 0;
 }
 
-const AIDE = `relais : délégation à des modèles gratuits (voir README.md)
+const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   statut                                     qui est disponible
   agir --brief b.md [--dans dossier] [--critere "cmd"] [--essais 2] [--via a,b] [--delai s]
   texte "question" [--fichier f]... [--prive] [--sortie f] [--via a,b]
