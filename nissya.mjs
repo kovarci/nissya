@@ -668,7 +668,7 @@ async function main() {
   // Modules de lib/ : chacun exporte par défaut async (cmd, pos, opts, ctx) => code de sortie.
   const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet', pause: 'pilotage', reprendre: 'pilotage', decisions: 'pilotage', repondre: 'pilotage', reveiller: 'pilotage' }[cmd];
   if (module) {
-    const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat, pauser, appeler, agir, ErreurQuota };
+    const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat, pauser, appeler, agir, router, ErreurQuota };
     return (await import(`./lib/${module}.mjs`)).default(cmd, pos, opts, ctx);
   }
   switch (cmd) {

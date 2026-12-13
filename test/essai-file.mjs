@@ -54,6 +54,15 @@ try {
   verifie('meilleur : worktrees retirés', git('worktree', 'list').stdout.trim().split('\n').length === 1 && fs.readdirSync(path.join(tmp, 't')).length === 0, git('worktree', 'list').stdout);
   verifie('meilleur : journalisé', lignes.some(l => l.cmd === 'meilleur' && l.travailleur === 'w-42' && l.resultat === 'ok'), JSON.stringify(lignes));
 
+  // Routage : sans --via, meilleur prend ses agents dans l'ordre corrigé par les réussites du journal, pas dans l'ordre de la config (w-zero d'abord).
+  git('add', '-A'); git('commit', '-q', '-m', 'sortie');
+  const jf = path.join(tmp, 'journal', 'journal.jsonl'), quand = new Date().toISOString();
+  const note = (travailleur, resultat) => JSON.stringify({ quand, cmd: 'agir', travailleur, resultat }) + '\n';
+  const avant = fs.readFileSync(jf, 'utf8');
+  fs.appendFileSync(jf, (avant.endsWith('\n') ? '' : '\n') + Array.from({ length: 6 }, () => note('w-zero', 'echec') + note('w-42', 'ok')).join(''));
+  r = await meilleur(['--n', '1']);
+  verifie('meilleur : sans --via, l\'ordre routé passe w-42 avant w-zero', r.code === 0 && /meilleur : w-42 en parallèle/.test(r.out) && /w-42 gagne/.test(r.out), r.out);
+
   // file : deux tâches statut
   const dossierFile = path.join(tmp, 'journal', 'file');
   await lancer(['file', 'ajouter', 'statut'], tmp);
