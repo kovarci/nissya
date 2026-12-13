@@ -1,5 +1,5 @@
 {
-  "_doc": "Ordre des profils = priorité. Un travailleur désactivé, absent, sans clé, en pause quota ou à sa limite estimée est sauté. entraine : true, false ou null (inconnu) ; --discret ne garde que false. limites (rpm, rpj, tpm, tpj) et contexte (jetons) : absents = inconnus. compte : les entrées d'un même compte partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause. {VARIABLE} dans base : lue dans l'environnement. Sans --via, l'ordre des profils est corrigé par les réussites des routage_jours derniers jours ; \"routage\": \"ordre\" le coupe. crochet : commandes que le crochet de l'agent réécrit en « lancer » (node nissya.mjs crochet installer) ; commandes = débuts de commande, un mot qui finit par * est un début de mot ; exclure = options exclues en plus ; actif false le coupe. Pause et décisions : reprise (args avec {session}, et session : commande qui liste les sessions en JSON) reprend la conversation d'un agent après une réponse, sinon nouveau brief ; ntfy_sujet, ntfy_serveur, notif_espacement_s, notif_bureau, reveil_commande, reveil_min, pause_sonde_ms. Voir README.md.",
+  "_doc": "Ordre des profils = priorité. Un travailleur désactivé, absent, sans clé, en pause quota ou à sa limite estimée est sauté. entraine : true, false ou null (inconnu) ; --discret ne garde que false. limites (rpm, rpj, tpm, tpj) et contexte (jetons) : absents = inconnus. compte : les entrées d'un même compte partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause. {VARIABLE} dans base : lue dans l'environnement. Sans --via, l'ordre des profils est corrigé par les réussites des routage_jours derniers jours ; \"routage\": \"ordre\" le coupe. crochet : commandes que le crochet de l'agent réécrit en « lancer » (node nissya.mjs crochet installer) ; commandes = débuts de commande, un mot qui finit par * est un début de mot ; exclure = options exclues en plus ; actif false le coupe. Pause et décisions : reprise (args avec {session}, et session : commande qui liste les sessions en JSON) reprend la conversation d'un agent après une réponse, sinon nouveau brief ; ntfy_sujet, ntfy_serveur, notif_espacement_s, notif_bureau, reveil_commande, reveil_min, pause_sonde_ms. manuel : sites que `manuel --site` sait nommer (nom, adresse, une ligne sur le gratuit) ; indicatif, non vérifié : nissya n'ouvre ni n'envoie rien. Voir README.md.",
   "profils": {
     "agir": ["opencode", "kilo-cli", "codex", "agy", "vibe", "qwen-code", "aider", "goose", "crush", "cline", "qoder",
       "codebuddy", "copilot", "gemini-cli"],
@@ -630,5 +630,13 @@
       "make", "cmake --build", "ctest", "ninja", "lake build", "dune build", "dune test", "docker build", "docker compose build"
     ],
     "exclure": []
+  },
+  "manuel": {
+    "gemini": { "nom": "Gemini", "adresse": "https://gemini.google.com", "gratuit": "compte Google ; offre gratuite, limites d'usage variables" },
+    "chatgpt": { "nom": "ChatGPT", "adresse": "https://chatgpt.com", "gratuit": "offre gratuite avec compte ; limites de messages variables" },
+    "lechat": { "nom": "Le Chat (Mistral)", "adresse": "https://chat.mistral.ai", "gratuit": "offre gratuite avec compte ; limites variables" },
+    "kimi": { "nom": "Kimi", "adresse": "https://www.kimi.com", "gratuit": "offre gratuite avec compte ; limites variables" },
+    "deepseek": { "nom": "DeepSeek", "adresse": "https://chat.deepseek.com", "gratuit": "offre gratuite avec compte" },
+    "qwen": { "nom": "Qwen", "adresse": "https://chat.qwen.ai", "gratuit": "offre gratuite avec compte" }
   }
 }

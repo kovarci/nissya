@@ -511,11 +511,16 @@ function lireCompacte(opts, f) {
   allege += a - b;
   return `${J.LEGENDE}\n${j.texte}`;
 }
-function texte(opts, question) {
+// Demande de texte : la question suivie des fichiers (--fichier), refusée au-delà de max_caracteres. Sert aussi au relais manuel.
+function demandeTexte(opts, question) {
   if (!question) throw new Error('question manquante');
   let contenu = question;
   for (const f of opts.fichier) contenu += `\n\n===== ${nomEntree(f)} =====\n` + lireCompacte(opts, f);
   if (contenu.length > budget()) throw new Error(`trop long (${contenu.length} caractères) : découpe`);
+  return contenu;
+}
+function texte(opts, question) {
+  const contenu = demandeTexte(opts, question);
   return repondre(opts, 'texte', [{ text: contenu }], contenu, 'texte', [question, contenu]);
 }
 const profilOu = (opts, p) => (opts.via || cfg.profils[p]) ? p : 'texte';
@@ -733,6 +738,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   crochet installer | retirer | etat ["commande"] --reglages <fichier>   crochet PreToolUse : tests, builds, linters et installations passent par lancer ; fichier de réglages de l'agent (ou REGLAGES_AGENT, .env)
   relire [--dans dossier] [--base ref]       relecture du diff (RAS si rien)
   carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
+  manuel "tâche" [--fichier f|-]… [--site nom] [--attendre s] [--verifier "cmd"] [--sortie f] | manuel --reprendre | manuel --stdin   relais par le presse-papiers : tu colles le prompt dans le chat de ton choix et tu copies la réponse (rien d'automatisé)
   hote ajouter <nom> <url> [--cle k] [--modele m] [--contexte n] | hote retirer <nom> | hote etat   hôte GPU éphémère (point d'accès compatible OpenAI, scripts/hote-cellule.sh), en dernier des profils texte, resumer et carte
   brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
   meilleur --brief b.md --dans dépôt --critere "cmd" [--via a,b,c] [--n 3]   N agents en parallèle, le premier qui passe gagne
@@ -748,8 +754,8 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur, 5 pause globale (attendre reprendre).`;
 // Options sans valeur.
-const DRAPEAUX = new Set(['brut', 'discret', 'sans-cache', 'resumer', 'agents', 'crochet', 'attendre', 'tout', 'encore']);
-const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches', 'reglages', 'duree', 'cle', 'modele', 'contexte']);
+const DRAPEAUX = new Set(['brut', 'discret', 'sans-cache', 'resumer', 'agents', 'crochet', 'attendre', 'tout', 'encore', 'reprendre', 'stdin']);
+const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches', 'reglages', 'duree', 'cle', 'modele', 'contexte', 'attendre', 'site', 'verifier']);
 async function main() {
   let [cmd, ...r] = process.argv.slice(2), commande = [];
   if (cmd === 'lancer') { const i = r.indexOf('--'); if (i >= 0) { commande = r.slice(i + 1); r = r.slice(0, i); } }
@@ -758,16 +764,16 @@ async function main() {
   for (let i = 0; i < r.length; i++) {
     if (!r[i].startsWith('--')) { pos.push(r[i]); continue; }
     const k = r[i].slice(2);
-    if (DRAPEAUX.has(k)) opts[k] = true;
+    if (DRAPEAUX.has(k) && !(k === 'attendre' && cmd === 'manuel')) opts[k] = true; // manuel : --attendre prend un nombre de secondes
     else if (!OPTIONS.has(k)) throw new Error(`option inconnue --${k} (node nissya.mjs aide)`);
     else if (r[i + 1] === undefined) throw new Error(`--${k} attend une valeur`);
     else if (k === 'fichier') opts.fichier.push(r[++i]);
     else opts[k] = r[++i];
   }
   // Modules de lib/ : chacun exporte par défaut async (cmd, pos, opts, ctx) => code de sortie.
-  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet', hote: 'hotes', pause: 'pilotage', reprendre: 'pilotage', decisions: 'pilotage', repondre: 'pilotage', reveiller: 'pilotage' }[cmd];
+  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet', manuel: 'manuel', hote: 'hotes', pause: 'pilotage', reprendre: 'pilotage', decisions: 'pilotage', repondre: 'pilotage', reveiller: 'pilotage' }[cmd];
   if (module) {
-    const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat, pauser, appeler, agir, router, ErreurQuota };
+    const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat, pauser, appeler, agir, router, ErreurQuota, demandeTexte, montrer, executer, pauseDe, MSG_PAUSE };
     return (await import(`./lib/${module}.mjs`)).default(cmd, pos, opts, ctx);
   }
   switch (cmd) {
