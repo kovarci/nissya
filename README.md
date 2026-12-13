@@ -147,7 +147,8 @@ Non retenus faute d'offre gratuite durable vérifiée :
 - xAI : 150 $ par mois contre le partage des données, mais seulement après 5 $ déjà dépensés (offre peut-être close).
 - Cohere : clé d'essai, 1 000 appels par mois en tout ; `cohere` reste désactivé.
 - OVHcloud : la clé exige un moyen de paiement ; l'accès anonyme répond 429 (`ovhcloud` désactivé).
-- AIHubMix, Fireworks, MiniMax, StepFun, Featherless, Infini-AI, Gitee AI : recharge, prépaiement ou aucun quota gratuit publié ; watsonx : API non compatible OpenAI.
+- AIHubMix, Fireworks, MiniMax, StepFun, Infini-AI, Gitee AI : recharge, prépaiement ou aucun quota gratuit publié ; watsonx : API non compatible OpenAI.
+- DeepInfra : paiement au jeton, aucun quota gratuit publié (tarifs et documentation lus le 13/12/2026). Featherless : crédits prépayés dès 5 $, ou forfait de 25 $ par mois réservé au chat humain (trafic d'API exclu), aucun palier gratuit.
 - Baidu ERNIE : aucun modèle gratuit durable confirmé ; Tencent Hunyuan : forfait gratuit unique d'un an.
 - OpenCode Zen en API : réservé au client OpenCode, déjà couvert par `opencode`.
 - Agents : Kiro (mode non interactif réservé aux plans payants), Amp (gratuit en interactif seulement), Cursor CLI, Rovo Dev, Droid, Continue, Kimi, Junie, Auggie, Warp, Trae, OpenHands (aucun accès gratuit durable en mode non interactif), iFlow (fermé), Freebuff 0.2.39 (gratuit financé par la publicité, mais interface de terminal seulement : aucune option ni commande non interactive, connexion exigée ; ses conditions disent que certains modèles collectent des données pour la publicité et l'entraînement).
@@ -197,6 +198,7 @@ Non retenus faute d'offre gratuite durable vérifiée :
 
 - nissya ne fait jamais passer un abonnement Claude par un proxy : les conditions d'Anthropic l'interdisent depuis février 2026. Claude Code garde son abonnement ; seuls les travailleurs sont externes.
 - Limites et économies sont estimées à partir du journal local.
+- Hôtes GPU gratuits (conditions officielles lues le 13/12/2026) : héberger un serveur d'inférence derrière un tunnel est exclu sur Colab (sa FAQ interdit les services web sans rapport avec le calcul interactif, les shells distants, les proxys distants et le contournement de l'interface du notebook), sur Kaggle (usage personnel ; la politique d'usage vise toute activité sans rapport avec la science des données), sur SageMaker Studio Lab (formation et enseignement, pas de charge de production) et sur Hugging Face ZeroGPU (Gradio seul, GPU seulement dans une fonction décorée, 5 minutes par jour). Permis : Lightning AI (ports publics à jeton et serveur vLLM documentés ; mais le plan gratuit n'a pas de GPU durable : crédits d'inscription uniques, un compte par personne, téléphone non virtuel) et Modal (l'inférence est le produit ; 30 $ de crédit par mois, mais moyen de paiement exigé et dépassement facturé : fixer un budget). Sans GPU gratuit durable : Oracle (Always Free sans GPU), Azure pour étudiants (100 $ pour 12 mois) et Google Cloud (300 $ pour 90 jours) ; Paperspace : GPU gratuit réservé aux projets publics, sans garantie, conditions muettes sur l'hébergement, non retenu.
 - Pas encore de vidéo locale de plus de 18 Mo.
 
 ## Licence
