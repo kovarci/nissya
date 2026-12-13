@@ -575,6 +575,8 @@ function afficherEco(d) {
     h('div', { class: 'eco-chiffres' }, chiffre('aujourd\'hui', e.jour), chiffre('7 jours', e.sept_jours), chiffre('30 jours', e.trente_jours)),
     e.ratio_chef_7j != null ? h('div', { class: 'eco-ratio num' }, `${(e.ratio_chef_7j * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % de la consommation de l'orchestrateur sur 7 jours`) : null,
     cmds.length ? [h('h3', { class: 'eco-h' }, 'Par commande'), barres(cmds)] : null,
+    e.par_famille?.length ? [h('h3', { class: 'eco-h' }, 'Filtres de lancer, par famille'), barres(e.par_famille)] : null,
+    e.allege?.total > 0 ? h('p', { class: 'eco-note num', title: nb(e.allege.total) }, `JSON compacté avant l'envoi aux travailleurs : ${compact(e.allege.total)} jetons (${compact(e.allege.sept_jours)} sur 7 jours), comptés à part.`) : null,
     e.par_travailleur.length ? [h('h3', { class: 'eco-h' }, 'Travailleurs qui économisent le plus'), barres(e.par_travailleur)] : null,
     h('p', { class: 'eco-note' }, 'Estimation : jetons traités par le travailleur moins ceux affichés à l\'orchestrateur.')].flat().filter(Boolean));
 }

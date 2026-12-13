@@ -18,13 +18,13 @@ fs.writeFileSync(sortie1, 'sortie factice'); fs.writeFileSync(dehors, 'hors jour
 const t = min => new Date(Date.now() - min * 60000).toISOString();
 const jr = n => new Date(Date.now() - n * 86400000).toISOString();
 const L = [
-  { quand: jr(10), cmd: 'texte', travailleur: 'w1', resultat: 'ok', economise: 40 },
+  { quand: jr(10), cmd: 'texte', travailleur: 'w1', resultat: 'ok', economise: 40, famille: 'testeur', allege: 300 },
   { quand: jr(10), cmd: 'meilleur', travailleur: 'w1', resultat: 'ok', economise: 500 }, // résumé : exclu des économies
   { quand: jr(10), cmd: 'texte', travailleur: 'w1', resultat: 'ok', economise: -9 }, // jamais négatif
   { quand: jr(40), cmd: 'resumer', travailleur: 'w2', resultat: 'ok', economise: 3 },
-  { quand: t(30), cmd: 'texte', travailleur: 'w1', resultat: 'ok', duree: 2, jetons: { entree: 100, sortie: 50 }, economise: 120 },
+  { quand: t(30), cmd: 'texte', travailleur: 'w1', resultat: 'ok', duree: 2, jetons: { entree: 100, sortie: 50 }, economise: 120, famille: 'git-diff', allege: 200 },
   { quand: t(25), cmd: 'meilleur', travailleur: 'w1', resultat: 'ok', jetons: { entree: 999, sortie: 0 } }, // résumé : non compté
-  { quand: t(20), cmd: 'texte', travailleur: 'w1', resultat: 'ok', duree: 4, jetons: { entree: 10, sortie: 5 }, economise: 5 },
+  { quand: t(20), cmd: 'texte', travailleur: 'w1', resultat: 'ok', duree: 4, jetons: { entree: 10, sortie: 5 }, economise: 5, famille: 'testeur' },
   { quand: t(15), cmd: 'texte', travailleur: 'w1', resultat: 'cache', economise: 7 },
   { quand: t(10), cmd: 'agir', travailleur: 'w2', resultat: 'decision', dans: '/x/depot', journal: sortie1 },
   { quand: t(5), cmd: 'agir', travailleur: 'w2', resultat: 'echec', dans: '/y/autre', journal: path.join(journal, '2020-01-01', 'purgee.txt') },
@@ -116,6 +116,8 @@ try {
   const ec = e.economies;
   verifie('économies : jour, 7 j, 30 j, total (sans meilleur, sans négatif)', ec.sept_jours === 132 && ec.trente_jours === 172 && ec.total === 175 && ec.jour <= 132 && ec.jour >= 0, ec);
   verifie('économies par commande', ec.par_commande.texte === 172 && ec.par_commande.resumer === 3 && !('meilleur' in ec.par_commande), ec.par_commande);
+  verifie('économies par famille de commande (triées, sans meilleur ni négatif)', JSON.stringify(ec.par_famille) === JSON.stringify([{ nom: 'git-diff', jetons: 120 }, { nom: 'testeur', jetons: 45 }]), ec.par_famille);
+  verifie('JSON allégé avant envoi : total et 7 jours, à part des économies', ec.allege.total === 500 && ec.allege.sept_jours === 200 && ec.total === 175, [ec.allege, ec.total]);
   verifie('économies par travailleur (triés)', JSON.stringify(ec.par_travailleur) === JSON.stringify([{ nom: 'w1', jetons: 172 }, { nom: 'w2', jetons: 3 }]), ec.par_travailleur);
   verifie('ratio orchestrateur 7 j (132 / 63)', ec.ratio_chef_7j === 2.095, ec.ratio_chef_7j);
   const auj = e.activite.at(-1);
