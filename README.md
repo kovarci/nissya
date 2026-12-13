@@ -175,12 +175,16 @@ Les offres gratuites changent souvent et la plupart entraînent leurs modèles s
 | `gitlawb`, `gitlawb-nemotron` | MiMo V2.6 Pro, Nemotron 3.5 Super VL | 30 requêtes par fenêtre de 5 h pour MiMo, Nemotron `:free` ; e-mail, Google, GitHub ou X, sans carte | ? |
 | `synap` | Qwen3 Coder 30B | 100 000 jetons et 50 requêtes par jour la première semaine, puis 50 000 et 10 ; 10 requêtes par minute ; sans carte | non (API) |
 | `bee-heossi` | Bee Cell | 2 millions de jetons par mois par fenêtres de 5 h ; e-mail, sans carte | oui par défaut (désactivable) |
+| `nabh-cloud` | gpt-oss-20b | 50 crédits par mois (environ 5 millions de jetons d'entrée), 500 requêtes par jour, 5 par minute ; e-mail, sans carte | non |
+| `zro` | DeepSeek V4.1 Flash | usage quotidien gratuit, aucun plafond publié ; inscription et carte non précisées | ? (requêtes gratuites hors garantie) |
+| `hanzo` | enso-auto (routeur) | 50 requêtes par jour ; API sur le plan Free à confirmer ; e-mail, sans carte | non par défaut |
 | `llm7`, `pollinations` | sélecteur par défaut, GPT-5.4 nano | gratuité non confirmée ; désactivés | ? |
 | `ovhcloud` | gpt-oss-120b | sans clé ni compte, 2 requêtes par minute annoncées ; désactivé (429 dès le premier appel) | non (données non stockées) |
 | `free-ai`, `free-ai-raison` | alias auto-coding et auto-reasoning (moteur Qwen maison) | plan Free, 30 000 jetons par jour et 1 000 requêtes par mois ; clé sans achat à confirmer ; désactivé | non (CGU §6) |
 | `llm-kiwi` | routeur auto | gratuit sans carte, aucun plafond publié ; hôte injoignable le 13/12 ; désactivé | ? |
 | `bytez` | Qwen3 4B (petits modèles) | 1 $ de crédit renouvelé toutes les 4 semaines, 1 requête à la fois ; en-tête de clé à tester ; désactivé | ? |
 | `dgrid` | routeur gratuit dgridai/free | 100 requêtes par jour et 10 par minute ; clé par portefeuille crypto ; désactivé | ? |
+| `dreamprompting` | gpt-oss-120b (via Groq), 30 modèles gratuits | 500 000 jetons et 5 000 requêtes par jour, 100 par minute ; connexion Google ; désactivé (bots interdits sans permission) | ? |
 | `alibaba`, `cohere`, `cerebras` | Qwen Plus, Command A, Qwen 3.8 27B | crédits d'essai ; désactivés | ? |
 
 Les rechanges d'un fournisseur suivent son modèle principal dans les profils ; `or-toolcall`, `or-lfm`, `vercel-toolcall` et `sealion-llama` n'y figurent pas (à demander avec `--via`). Sans aucune clé, restent `kilo…`, `horde…`, `opencode-texte` et les agents `opencode` et `kilo-cli`. Sur les sites chinois, l'inscription peut exiger un numéro de téléphone local.
@@ -209,6 +213,10 @@ Non retenus faute d'offre gratuite durable vérifiée :
 - Empirio Labs : modèles affichés « Free » mais démarrage par crédits prépayés ou plan, aucun palier sans crédit publié.
 - Morph : le palier gratuit (200 requêtes par mois) couvre Fast Apply, WarpGrep et Compact ; les modèles de chat sont facturés au jeton en prépayé.
 - MiAPI : 100 requêtes par mois, mais des réponses ancrées sur le web seulement, inadaptées au résumé et à la relecture de code.
+- Infron : les modèles :free exigent un solde positif obtenu par recharge (5 USD ou plus).
+- Jamai Base : aucune API de chat compatible OpenAI documentée.
+- Rewind : aucune page officielle accessible ni API d'inférence prouvée.
+- Aion : le palier gratuit exige une carte bancaire vérifiée par Stripe.
 - OpenCode Zen en API : réservé au client OpenCode, déjà couvert par `opencode`.
 - Agents : Kiro (mode non interactif réservé aux plans payants), Amp (gratuit en interactif seulement), Cursor CLI, Rovo Dev, Droid, Continue, Kimi, Junie, Auggie, Warp, Trae, OpenHands (aucun accès gratuit durable en mode non interactif), iFlow (fermé), Freebuff 0.2.39 (gratuit financé par la publicité, mais interface de terminal seulement : aucune option ni commande non interactive, connexion exigée ; ses conditions disent que certains modèles collectent des données pour la publicité et l'entraînement).
 
@@ -253,12 +261,16 @@ Non retenus faute d'offre gratuite durable vérifiée :
 | `TWIGPINE_API_KEY` | https://twigpine.com/console/gateway/keys | `gitlawb`, `gitlawb-nemotron` |
 | `SYNAP_API_KEY` | https://synap402.com/account.html | `synap` |
 | `BEE_API_KEY` | https://workspace.bee.heossi.com/account/api-keys | `bee-heossi` |
+| `NABH_API_KEY` | https://app.nabh.cloud/api-keys | `nabh-cloud` |
+| `ZRO_API_KEY` | https://zro.moonmath.ai/api-keys (autre : compte sur zro.moonmath.ai, méthode et carte non précisées) | `zro` |
+| `HANZO_API_KEY` | https://platform.hanzo.ai | `hanzo` |
 | `LLM7_API_KEY` | https://dash.llm7.io/ | `llm7` |
 | `POLLINATIONS_API_KEY` | https://enter.pollinations.ai/ | `pollinations` |
 | `FREEAI_API_KEY` | https://free.ai/account/?tab=api (création de la clé sans achat à confirmer) | `free-ai`, `free-ai-raison` |
 | `LLM_KIWI_API_KEY` | https://llm.kiwi/login (connexion Google ou GitHub) | `llm-kiwi` |
 | `BYTEZ_API_KEY` | https://bytez.com/api | `bytez` |
 | `DGRID_API_KEY` | https://dgrid.ai/api-keys (connexion par portefeuille crypto) | `dgrid` |
+| `DREAMPROMPTING_API_KEY` | https://dreamprompting.com/account (connexion Google) | `dreamprompting` |
 | `DASHSCOPE_API_KEY` | https://modelstudio.console.alibabacloud.com/ (crédit d'essai) | `alibaba` |
 | `COHERE_API_KEY` | https://dashboard.cohere.com/api-keys (clé d'essai) | `cohere` |
 | `CEREBRAS_API_KEY` | https://cloud.cerebras.ai/ (crédit d'essai) | `cerebras` |
