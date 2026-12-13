@@ -19,6 +19,7 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 | `node nissya.mjs crochet installer \| retirer \| etat ["commande"] --reglages <fichier>` | crochet `PreToolUse` de Claude Code : les tests, builds, linters et installations de la liste blanche passent par `lancer`, sans appel de modèle ; le fichier de réglages de l'agent est indiqué par vous (voir Crochet) |
 | `node nissya.mjs relire [--dans <dépôt>] [--base <ref>]` | diff et fichiers non suivis : points douteux en `fichier:ligne — problème`, sinon « RAS » |
 | `node nissya.mjs carte <dossier> [--sortie carte.md]` | carte du projet en 200 lignes au plus |
+| `node nissya.mjs hote ajouter <nom> <url> [--cle k] [--modele m] [--contexte n]`, `hote retirer <nom>`, `hote etat` | hôte GPU éphémère : un point d'accès compatible OpenAI (serveur d'un notebook derrière un tunnel, voir Hôtes GPU), en dernier des profils texte, resumer et carte |
 | `node nissya.mjs video <url YouTube publique \| fichier> "question"` | Gemini regarde la vidéo (fichier local jusqu'à 2 Go) |
 | `node nissya.mjs brief nouveau [code\|doc\|essais]` | gabarit de brief dans `brief.md`, sans écraser |
 | `node nissya.mjs file ajouter <commande…>`, `file executer`, `file etat`, `file relancer <id>` | file d'attente de commandes nissya, exécutées une à une |
@@ -127,6 +128,30 @@ Actualisation toutes les 30 s ; le bouton du haut force un rafraîchissement.
 - Délai : celui de l'outil Bash (120 s par défaut, `BASH_DEFAULT_TIMEOUT_MS` ou le délai demandé) moins 5 s ; `lancer` arrête alors la commande (code 124) et sa fin reste visible. Le code de sortie est toujours celui de la commande.
 - Économies : `lancer --crochet` note `crochet` au journal ; la carte Économies du tableau les compte à part dans « Par commande », et par famille de filtre. Un filtre peut cacher une ligne utile : `NISSYA_BRUT=1` devant la commande la laisse brute.
 - Vérification (Claude Code 2.1.345, contre un faux serveur d'API local : ni modèle ni quota) : `hookSpecificOutput.updatedInput` est appliqué à l'outil Bash, et les règles de permission sont évaluées sur la commande réécrite. Une version qui ignorerait `updatedInput` laisserait le crochet sans effet, la commande s'exécutant telle quelle ; la compétence `deleguer` (point 6) demande de toute façon au chef de passer ses commandes bruyantes par `lancer`. Un autre crochet qui réécrit les commandes Bash (RTK par exemple) : un seul l'emporte.
+
+## Hôtes GPU
+
+Un notebook GPU peut servir de travailleur texte : un serveur compatible OpenAI derrière un tunnel, inscrit pour la durée de la session. Aucun GPU gratuit durable n'est promis : Lightning AI et Modal permettent d'héberger ce serveur, mais leur GPU est un crédit, pas un droit (conditions de chaque palier : Limites).
+
+1. Dans le notebook, coller `scripts/hote-cellule.sh` dans une cellule `%%bash`, ou le lancer dans un terminal (`bash hote-cellule.sh`). Il détecte la VRAM (`nvidia-smi`, total des GPU), choisit le modèle GGUF qui y tient (tableau ci-dessous), prend `llama-server` du PATH ou le binaire CUDA précompilé de la dernière version de llama.cpp (à défaut, il le compile s'il trouve `nvcc`, `cmake` et `git`), télécharge le modèle, lance `llama-server` avec une clé générée (`--api-key`, `openssl rand -hex 24`), refuse d'ouvrir le tunnel si le serveur répond sans clé, ouvre un tunnel `cloudflared` sans compte (adresse `trycloudflare.com`) et affiche la commande à copier.
+2. Sur la machine de nissya, coller cette commande : `node nissya.mjs hote ajouter gpu https://….trycloudflare.com/v1 --cle … --modele … --contexte …`.
+3. `hote etat` sonde chaque hôte (joignable, échecs, modèle, contexte, clé oui ou non) ; `hote retirer gpu` l'enlève. Sans `--modele`, nissya lit celui que le serveur annonce.
+
+| VRAM totale | Modèle (GGUF, dépôts unsloth) | Contexte |
+|---|---|---|
+| 3 800 à 7 000 Mio | gemma-4-E2B-it Q4_K_M (3,1 Go) | 8 192 |
+| jusqu'à 11 000 Mio | gemma-4-E4B-it Q4_K_M (5,0 Go) | 8 192 |
+| jusqu'à 22 000 Mio | gemma-4-12b-it Q4_K_M (7,1 Go) | 16 384 |
+| jusqu'à 36 000 Mio | gemma-4-26B-A4B-it UD-Q4_K_M (17 Go) | 16 384 |
+| 36 000 Mio et plus | gemma-4-26B-A4B-it UD-Q5_K_M (21 Go) | 32 768 |
+
+- Éphémère : `journal/hotes.json` (ignoré par git ; la clé y est en clair, droits 0600 hors Windows). Chaque hôte devient le travailleur `hote-<nom>` (type `openai`, `entraine: false`), en dernier des profils texte, resumer et carte (pas relire) ; un travailleur de la configuration du même nom passe avant.
+- Sondé avant chaque usage (`GET <url>/models` avec la clé, 8 s) : injoignable, clé refusée ou erreur serveur (un tunnel arrêté répond 530), il est sauté. Après 3 échecs de suite (sonde ou appel ; un quota n'en est pas un) il est retiré ; un appel réussi remet le compteur à zéro. L'adresse d'un tunnel rapide change à chaque lancement : l'hôte disparaît seul après la session du notebook.
+- Mêmes limites, journal et quotas que les autres travailleurs : limites estimées (aucune tant qu'on n'en écrit pas), pause de quota, réponses en cache (la clé du cache ignore les hôtes), `--via hote-gpu`, `--discret`.
+- Vie privée : `entraine: false` dit que le modèle n'apprend rien de tes données ; la plate-forme du notebook et Cloudflare voient le trafic, donc le code et les textes envoyés. Un tunnel rapide est « pour tester et développer », sans garantie de disponibilité (documentation Cloudflare, 13/12/2026). Pas de secret ni de code confidentiel.
+- Verrou : llama-server exige la clé sur toutes ses routes sauf `/health` ; `--no-webui` retire l'interface de chat de l'adresse publique.
+- Vérifié sans GPU (`test/essai-hotes.mjs`) : inscription, sonde, retrait après 3 échecs, quota, clé, cache, et le script avec de faux `nvidia-smi`, `llama-server`, `cloudflared` et `curl`. Non vérifié : le téléchargement du binaire et des modèles, le démarrage sur un vrai GPU, la tenue du tunnel.
+- À faire par l'utilisateur : créer le compte de la plate-forme (Lightning AI : téléphone non virtuel ; Modal : moyen de paiement et budget fixé), lancer un notebook avec GPU, coller le script, copier la commande affichée.
 
 ## Travailleurs (décembre 2026)
 
