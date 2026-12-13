@@ -11,7 +11,25 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-essai-'));
 const faux = path.join(ICI, 'faux.mjs').replace(/\\/g, '/');
 const cli = mode => ({ type: 'cli', cmd: 'node', args: [faux, mode] });
 const clit = (mode, plus = {}) => ({ type: 'cli', mode: 'texte', cmd: 'node', args: [faux, mode, '{consigne}'], ...plus });
-const API = 'http://127.0.0.1:18765/v1';
+// Faux serveur : renvoie usage (OpenAI) ou usageMetadata (Gemini), 429 pour le modèle q429 ; compte les appels et garde le dernier corps.
+let appels = 0, dernier = '', flaky = 0;
+const srv = http.createServer((q, r) => {
+  let b = ''; q.on('data', d => b += d);
+  q.on('end', () => {
+    appels++; dernier = b; r.setHeader('content-type', 'application/json');
+    if (b.includes('"model":"flaky"') && flaky++ === 0) { r.statusCode = 503; return r.end(JSON.stringify({ error: { message: 'Service indisponible' } })); }
+    if (b.includes('"model":"down"')) { r.statusCode = 503; return r.end(JSON.stringify({ error: { message: 'Service indisponible' } })); }
+    if (b.includes('"model":"ra"')) { r.statusCode = 429; r.setHeader('retry-after', '2'); return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
+    if (b.includes('"model":"qjour"')) { r.statusCode = 429; return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded: free-models-per-day' } })); }
+    if (b.includes('"model":"q429"')) { r.statusCode = 429; return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
+    r.end(JSON.stringify(/generateContent/.test(q.url)
+      ? { candidates: [{ content: { parts: [{ text: 'réponse gemini' }] } }], usageMetadata: { promptTokenCount: 200, candidatesTokenCount: 100 } }
+      : { choices: [{ message: { content: 'réponse factice 7' } }], usage: { prompt_tokens: 1000, completion_tokens: 500 } }));
+  });
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const PORT = srv.address().port;
+const API = `http://127.0.0.1:${PORT}/v1`;
 const cfg = { max_caracteres: 20000, reprise_ms: 50, profils: { agir: ['f-quota', 'f-ok'], dec: ['f-dec'], texte: ['f-sanscle', 'f-mort', 'f-http'], resumer: ['f-resume'] },
   workers: { 'f-quota': cli('quota'), 'f-ok': cli('ok'), 'f-dec': cli('decision'), 'f-pile': cli('pile'), 'f-travail': cli('travail'),
     'f-ctexte': clit('texte', { entraine: false }), 'f-cstdout': clit('texte-stdout'), 'f-cquota': clit('texte-quota', { compte: 'fcq' }), 'f-clent': clit('texte', { delai: 1 }),
@@ -24,10 +42,10 @@ const cfg = { max_caracteres: 20000, reprise_ms: 50, profils: { agir: ['f-quota'
     'f-lim': { type: 'openai', base: API, modele: 'lim', limites: { rpj: 1, rpm: null } },
     'f-resume': { type: 'openai', base: API, modele: 'resume' },
     'f-sanscle': { type: 'openai', base: API, cle: 'ESSAI_SANS_CLE', modele: 'x' },
-    'f-var': { type: 'openai', base: 'http://127.0.0.1:18765/{FAUX_CHEMIN}', modele: 'var' },
-    'f-sansvar': { type: 'openai', base: 'http://127.0.0.1:18765/{ESSAI_ABSENTE}/v1', modele: 'x' },
+    'f-var': { type: 'openai', base: `http://127.0.0.1:${PORT}/{FAUX_CHEMIN}`, modele: 'var' },
+    'f-sansvar': { type: 'openai', base: `http://127.0.0.1:${PORT}/{ESSAI_ABSENTE}/v1`, modele: 'x' },
     'f-meil': { type: 'openai', base: API, modele: 'meil', limites: { rpj: 1 } },
-    'f-gem': { type: 'gemini', base: 'http://127.0.0.1:18765/v1beta', cle: 'FAUX_CLE', modele: 'g' },
+    'f-gem': { type: 'gemini', base: `http://127.0.0.1:${PORT}/v1beta`, cle: 'FAUX_CLE', modele: 'g' },
     'f-q429': { type: 'openai', base: API, modele: 'q429' },
     'f-flaky': { type: 'openai', base: API, modele: 'flaky' },
     'f-down': { type: 'openai', base: API, modele: 'down' },
@@ -54,24 +72,6 @@ const lancer = (args, entree = '') => new Promise(res => {
 });
 let echecs = 0;
 const verifie = (nom, cond, out) => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}`); if (!cond) { echecs++; console.log(out); } };
-
-// Faux serveur : renvoie usage (OpenAI) ou usageMetadata (Gemini), 429 pour le modèle q429 ; compte les appels et garde le dernier corps.
-let appels = 0, dernier = '', flaky = 0;
-const srv = http.createServer((q, r) => {
-  let b = ''; q.on('data', d => b += d);
-  q.on('end', () => {
-    appels++; dernier = b; r.setHeader('content-type', 'application/json');
-    if (b.includes('"model":"flaky"') && flaky++ === 0) { r.statusCode = 503; return r.end(JSON.stringify({ error: { message: 'Service indisponible' } })); }
-    if (b.includes('"model":"down"')) { r.statusCode = 503; return r.end(JSON.stringify({ error: { message: 'Service indisponible' } })); }
-    if (b.includes('"model":"ra"')) { r.statusCode = 429; r.setHeader('retry-after', '2'); return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
-    if (b.includes('"model":"qjour"')) { r.statusCode = 429; return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded: free-models-per-day' } })); }
-    if (b.includes('"model":"q429"')) { r.statusCode = 429; return r.end(JSON.stringify({ error: { message: 'Rate limit exceeded' } })); }
-    r.end(JSON.stringify(/generateContent/.test(q.url)
-      ? { candidates: [{ content: { parts: [{ text: 'réponse gemini' }] } }], usageMetadata: { promptTokenCount: 200, candidatesTokenCount: 100 } }
-      : { choices: [{ message: { content: 'réponse factice 7' } }], usage: { prompt_tokens: 1000, completion_tokens: 500 } }));
-  });
-});
-await new Promise(r => srv.listen(18765, '127.0.0.1', r));
 
 let r = await lancer(['agir', '--brief', 'brief.md', '--dans', tmp, '--critere', 'node verif.mjs']);
 const etat = JSON.parse(fs.readFileSync(path.join(tmp, 'journal', 'etat.json'), 'utf8'));

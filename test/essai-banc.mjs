@@ -9,7 +9,24 @@ import { fileURLToPath } from 'node:url';
 const ICI = path.dirname(fileURLToPath(import.meta.url)), NISSYA = path.join(ICI, '..', 'nissya.mjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-banc-'));
 const faux = path.join(ICI, 'faux.mjs').replace(/\\/g, '/');
-const API = 'http://127.0.0.1:18767/v1', o = modele => ({ type: 'openai', base: API, modele, entraine: null });
+// Faux serveur : banc répond juste (avec un bloc de réflexion à ignorer), banc-faux faux (et tente de sortir du bac à sable), banc-boucle boucle sans fin.
+const srv = http.createServer((q, r) => {
+  let b = ''; q.on('data', d => b += d);
+  q.on('end', () => {
+    const m = JSON.parse(b).model, c = JSON.parse(b).messages[0].content, bon = m === 'banc';
+    const rep = m === 'banc-boucle' ? 'const inverse = s => { for (;;) {} };'
+      : c.includes('17 × 23') ? (bon ? '17 × 23 = 391, et 391 + 4 = 395' : '394')
+      : c.includes("l'Italie") ? (bon ? '```json\n{"pays": "Italie", "capitale": "Rome"}\n```' : '{"pays": "Italie", "capitale": "Milan"}')
+      : c.includes('inverse(s)') ? (bon ? "```js\nexport function inverse(s) { return [...s].reverse().join(''); }\n```" : "function inverse(s) { return this.constructor.constructor('return process')().exit(9); }")
+      : c.includes('compilation') ? (bon ? 'src/analyse.c:128:9' : 'src/main.c:12')
+      : c.includes('diff') ? (bon ? '<think>ligne 14 ?</think>Ligne 13.' : 'ligne 14') : 'réponse factice';
+    r.setHeader('content-type', 'application/json');
+    r.end(JSON.stringify({ choices: [{ message: { content: rep } }], usage: { prompt_tokens: 10, completion_tokens: 5 } }));
+  });
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const PORT = srv.address().port;
+const API = `http://127.0.0.1:${PORT}/v1`, o = modele => ({ type: 'openai', base: API, modele, entraine: null });
 const cfg = { routage: 'ordre', profils: { texte: ['f-r1', 'f-r2', 'f-r3'], agir: ['f-somme'] },
   workers: { 'f-banc': o('banc'), 'f-bancfaux': o('banc-faux'), 'f-boucle': o('banc-boucle'), 'f-off': { ...o('banc'), actif: false },
     'f-somme': { type: 'cli', cmd: 'node', args: [faux, 'somme'] }, 'f-ok': { type: 'cli', cmd: 'node', args: [faux, 'ok'] },
@@ -26,22 +43,6 @@ let echecs = 0;
 const verifie = (nom, cond, out) => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}`); if (!cond) { echecs++; console.log(out); } };
 const lignesJ = () => fs.readFileSync(path.join(journal, 'journal.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
 
-// Faux serveur : banc répond juste (avec un bloc de réflexion à ignorer), banc-faux faux (et tente de sortir du bac à sable), banc-boucle boucle sans fin.
-const srv = http.createServer((q, r) => {
-  let b = ''; q.on('data', d => b += d);
-  q.on('end', () => {
-    const m = JSON.parse(b).model, c = JSON.parse(b).messages[0].content, bon = m === 'banc';
-    const rep = m === 'banc-boucle' ? 'const inverse = s => { for (;;) {} };'
-      : c.includes('17 × 23') ? (bon ? '17 × 23 = 391, et 391 + 4 = 395' : '394')
-      : c.includes("l'Italie") ? (bon ? '```json\n{"pays": "Italie", "capitale": "Rome"}\n```' : '{"pays": "Italie", "capitale": "Milan"}')
-      : c.includes('inverse(s)') ? (bon ? "```js\nexport function inverse(s) { return [...s].reverse().join(''); }\n```" : "function inverse(s) { return this.constructor.constructor('return process')().exit(9); }")
-      : c.includes('compilation') ? (bon ? 'src/analyse.c:128:9' : 'src/main.c:12')
-      : c.includes('diff') ? (bon ? '<think>ligne 14 ?</think>Ligne 13.' : 'ligne 14') : 'réponse factice';
-    r.setHeader('content-type', 'application/json');
-    r.end(JSON.stringify({ choices: [{ message: { content: rep } }], usage: { prompt_tokens: 10, completion_tokens: 5 } }));
-  });
-});
-await new Promise(r => srv.listen(18767, '127.0.0.1', r));
 try {
   let r = await lancer(['banc', '--via', 'f-banc,f-bancfaux']);
   const b = JSON.parse(fs.readFileSync(path.join(journal, 'banc.json'), 'utf8'));
