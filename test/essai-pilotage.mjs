@@ -202,6 +202,20 @@ try {
   r = await lancer(['repondre', d8.id]);
   verifie('repondre : réessai possible une fois le dossier revenu', r.code === 0 && boite().find(x => x.id === d8.id).statut === 'close', r.out);
 
+  // Une réponse qui attend la reprise d'une pause ne relance pas une décision close entre-temps.
+  const plat3 = path.join(tmp, 'plat3');
+  fs.mkdirSync(plat3);
+  await agir('w-dec', plat3);
+  const d9 = dernier();
+  await lancer(['pause']);
+  const attente = demarrer(['repondre', d9.id, '1', '--attendre']);
+  await attendre(900);
+  await lancer(['decisions', 'clore', d9.id]);
+  await lancer(['reprendre']);
+  r = await attente.fini;
+  const e9 = boite().find(x => x.id === d9.id);
+  verifie('repondre --attendre : décision close pendant la pause, pas relancée (code 1)', r.code === 1 && /plus à relancer/.test(r.out) && e9.statut === 'close' && !e9.relance && !fs.existsSync(path.join(plat3, 'sortie.txt')), r.out + JSON.stringify(e9));
+
   // ---------- décision : reprise de la session de l'agent ----------
   fs.rmSync(argsFaux, { force: true });
   r = await agir('w-rep');
