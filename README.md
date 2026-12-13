@@ -44,7 +44,7 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 - Limites : `rpm`, `rpj`, `tpm` et `tpj` sont comptées dans le journal sur des fenêtres glissantes de 60 s et de 24 h ; une limite atteinte est sautée avant l'appel. C'est une estimation : le fournisseur peut compter autrement. Quota réel atteint (HTTP 429…) : pause de `pause_quota_min` minutes, ou du délai de l'en-tête `Retry-After` s'il est plus court (sauf message « par jour »), puis le suivant prend la main. Un HTTP 5xx ou une coupure réseau passagère est repris une fois après `reprise_ms` (2 000 par défaut) ; un serveur éteint ne l'est pas. Pour un agent, seules les dernières lignes de sa sortie comptent : son travail peut citer « quota » sans en être un.
 - `compte` : les entrées d'un même compte (OpenCode, OpenRouter, Cloudflare, Vercel, NVIDIA) partagent leurs limites ; un quota du jour, du mois, de crédit ou de neurones met tout le compte en pause, un autre quota seulement l'entrée. Sans `compte` (Gemini, Groq), chaque modèle a son propre quota.
 - `contexte` : une demande trop grosse pour le travailleur (caractères / 3,5) passe au suivant. `max_caracteres` borne toute demande ; `resumer` garde alors le début (20 %) et la fin (80 %).
-- `--discret` ne garde que les travailleurs marqués `"entraine": false` : `opencode` et `opencode-texte` (modèle sans rétention), `zai` et `zai-45` (Z.ai exclut l'entraînement sur le contenu de l'API), et `ovhcloud` s'il est réactivé ; les autres entraînent (`true`) ou ne le disent pas (`null`).
+- `--discret` ne garde que les travailleurs marqués `"entraine": false` : `opencode` et `opencode-texte` (modèle sans rétention), `zai` et `zai-45` (Z.ai exclut l'entraînement sur le contenu de l'API), `groq`, `groq-20b` et `groq-llama` (Groq s'interdit d'entraîner sur les entrées et sorties), `cloudflare` et les `cf-…` (pas d'entraînement, rétention nulle), `siliconflow` et `siliconflow-xing` (politique du site chinois), et `ovhcloud` ou `cerebras` s'ils sont réactivés ; les autres entraînent (`true`) ou ne le disent pas (`null`).
 - Cache : la clé contient la commande, les modèles des travailleurs visés et la demande : changer un modèle dans la config sert une réponse neuve. Les réponses de `texte`, `resumer`, `relire`, `carte` et `video` sont gardées `cache_heures` heures (24 par défaut) dans `journal/cache/`, puis supprimées à la prochaine écriture ; `--sans-cache` force l'appel.
 - `agir` écrit le brief dans `.nissya-brief.md`, lance l'agent en mode non interactif, lit son rapport `.nissya-rapport.md`, puis range les deux dans le journal. Avec `--critere`, un échec renvoie la fin de sortie au travailleur suivant. Un travailleur qui a besoin d'une décision écrit « Décision requise » : code 3. Champ `env` d'un agent : variables ajoutées à son environnement, `{VAR}` lue dans le nôtre (`goose` reçoit `GEMINI_API_KEY` sous le nom `GOOGLE_API_KEY`) ; une variable absente fait sauter l'agent.
 - Travailleur texte en ligne de commande (`"type": "cli"`, `"mode": "texte"`, par exemple `opencode-texte`) : il sert `texte`, `resumer`, `relire` et `carte`, pas `video` ni `agir`. nissya crée un dossier temporaire vide, y écrit la demande complète dans `.nissya-demande.md`, lance la commande dans ce dossier, lit la réponse dans `.nissya-reponse.md` (à défaut, la sortie standard sans codes de couleur) puis supprime le dossier. Mêmes règles que les autres : absent = « non installé », délai (`delai`, 300 s par défaut), quota cherché dans les dernières lignes puis pause, jetons estimés (caractères / 4), cache, journal. `sonder` le sonde, `statut` l'affiche comme texte.
@@ -170,27 +170,29 @@ Les offres gratuites changent souvent et la plupart entraînent leurs modèles s
 | `qwen-code`, `aider`, `goose`, `crush`, `cline` (agents) | Gemini 3.8 Flash | clé Google AI Studio, même quota que `gemini` ; désactivés jusqu'à un essai réel | oui |
 | `qoder`, `codebuddy` (agents) | choisis par le plan | compte gratuit (connexion une fois), quotas modestes ; désactivés jusqu'à un essai réel | ? |
 | `gemini`, `gemini-36`, `gemini-4h`, `gemini-lite`, `gemini-31lite`, `gemini-25lite`, `gemma` | Gemini 3.8 Flash, 3.6 Flash, 4 Hydrogen, 3.5, 3.1 et 2.5 Flash-Lite ; Gemma 4 31B | clé Google AI Studio, quota propre à chaque modèle ; vidéo sauf `gemma` | oui |
-| `groq`, `groq-20b`, `groq-llama`, `groq-qwen` | gpt-oss 120B et 20B, Llama 3.3 70B, Qwen 3.8 27B | environ 1 000 requêtes par jour et 8 000 jetons par minute par modèle | ? |
+| `groq`, `groq-20b`, `groq-llama`, `groq-qwen` | gpt-oss 120B et 20B, Llama 3.3 70B, Qwen 3.8 27B | environ 1 000 requêtes par jour et 8 000 jetons par minute par modèle | non (sauf `groq-qwen`, en préversion : ?) |
 | `zai`, `zai-45` | GLM-4.7-Flash, GLM-4.5-Flash | modèles Flash gratuits | non |
 | `openrouter`, `or-nemotron-ult`, `or-flint`, `or-nemotron-lt`, `or-nemotron-vl`, `or-gemma-31b`, `or-gemma-26b`, `or-toolcall`, `or-lfm` | Muse Ember 1.1, Nemotron 3 Ultra, Flint 1.1, Nemotron 3.5 Lightning et Super VL, Gemma 4 31B et 26B, ToolCall, LFM 3 1.7B | modèles `:free`, 50 requêtes par jour pour tout le compte | selon le modèle |
-| `cloudflare`, `cf-gemma`, `cf-glm`, `cf-qwen-coder`, `cf-llama` | gpt-oss-120b, Gemma 4 26B, GLM-4.7-Flash, Qwen 2.5 Coder 32B, Llama 3.3 70B | 10 000 neurones par jour pour tout le compte | ? |
-| `vercel`, `vercel-muse`, `vercel-subq`, `vercel-flint`, `vercel-toolcall` | Nemotron 3.5 Lightning, Muse Ember 1.1, SubQ Savant 1.4 (4 M de contexte), Flint 1.1, ToolCall | crédit mensuel, modèles à prix nul | ? |
-| `nvidia`, `nvidia-qwen` | gpt-oss-120b, Qwen 2.5 Coder 32B | clé de développeur, 40 requêtes par minute (à confirmer) | ? |
+| `cloudflare`, `cf-gemma`, `cf-glm`, `cf-qwen-coder`, `cf-llama`, `cf-mistral` | gpt-oss-120b, Gemma 4 26B, GLM-4.7-Flash, Qwen 2.5 Coder 32B, Llama 3.3 70B, Mistral Small 3.1 24B | 10 000 neurones par jour pour tout le compte | non (pas d'entraînement, rétention nulle) |
+| `vercel`, `vercel-muse`, `vercel-subq`, `vercel-flint`, `vercel-toolcall` | Nemotron 3.5 Lightning, Muse Ember 1.1, SubQ Savant 1.4 (4 M de contexte), Flint 1.1, ToolCall | crédit mensuel, modèles à prix nul | possible (plan Hobby) |
+| `nvidia`, `nvidia-qwen` | gpt-oss-120b, Qwen 2.5 Coder 32B | clé de développeur, 40 requêtes par minute (à confirmer) | oui (essai : contenu réutilisé pour améliorer les produits) |
 | `modelscope`, `modelscope-qwen` | DeepSeek V4.1 Flash, Qwen 3.8 27B | environ 2 000 appels par jour (à confirmer) ; site chinois | ? |
 | `siliconflow`, `siliconflow-xing` | GLM-Z1 9B, Xing 4.1 | modèles gratuits ; site chinois | ? |
 | `sambanova`, `samba-gemma` | gpt-oss-120b, Gemma 4 31B | 20 requêtes par jour par modèle | ? |
 | `kilo`, `kilo-ultra`, `kilo-muse`, `kilo-nemotron`, `kilo-flint` | choix automatique de Kilo, Nemotron 3 Ultra, Muse Ember 1.1, Nemotron 3.5 Super VL, Flint 1.1 | sans clé ni compte, 200 requêtes par heure et par adresse IP pour tous les modèles gratuits | oui |
-| `requesty`, `requesty-gemma`, `requesty-laguna` | Nemotron 3 Ultra, Gemma 4 31B, Laguna M.1 | modèles à 0 $, 20 requêtes par minute et 200 par jour pour le compte | non pour Requesty ; fournisseurs à confirmer |
+| `requesty`, `requesty-gemma`, `requesty-laguna` | Nemotron 3 Ultra, Gemma 4 31B, Laguna M.1 | modèles à 0 $, 20 requêtes par minute et 200 par jour pour le compte | possible sur le forfait gratuit (modèles « Training Permitted »), fournisseurs à confirmer |
 | `routeway`, `routeway-dark` | deux variantes de Gemma 4 26B | modèles `:free`, 200 requêtes par jour et 5 par minute pour le compte | ? |
-| `typhoon`, `typhoon-12b` | Typhoon 2.5 30B, Typhoon 2.1 12B | 200 requêtes par minute par modèle ; thaï et anglais | ? |
-| `sealion`, `sealion-llama` | Qwen SEA-LION 4.5 27B, Llama SEA-LION 3.5 70B (raisonnement) | clé d'essai (une par personne, connexion Google), 10 requêtes par minute | ? |
+| `typhoon`, `typhoon-12b` | Typhoon 2.5 30B, Typhoon 2.1 12B | 200 requêtes par minute par modèle ; thaï et anglais | oui (conditions) |
+| `sealion`, `sealion-llama` | Qwen SEA-LION 4.5 27B, Llama SEA-LION 3.5 70B (raisonnement) | clé d'essai (une par personne, connexion Google), 10 requêtes par minute | oui (conditions de 2024) |
 | `plugsky`, `plugsky-micro` | modèles maison | 100 requêtes et 50 000 jetons par jour, une requête à la fois | ? |
 | `horde`, `horde-qwen38` | Qwen 4 35B, Qwen 3.8 Flash Next (selon les bénévoles) | réseau de bénévoles AI Horde, sans clé ; file d'attente | les bénévoles voient les demandes |
-| `spark` | Spark Lite | entrée de 8 000 jetons ; site chinois | ? |
+| `spark` | Spark Lite | entrée de 8 000 jetons ; site chinois ; désactivé : conditions limitées à la Chine continentale | oui |
 | `bazaarlink`, `bazaarlink-qwen`, `bazaarlink-nemo` | DeepSeek Flash, Qwen 3.7 Flash, Nemotron 3.5 Lightning | modèles `:free`, 10 requêtes par minute et 60 unités pondérées par jour pour le compte ; e-mail, sans carte | ? (éviter le modèle Beam Contributor) |
 | `naga-ac`, `naga-ac-gemma`, `naga-ac-muse` | Nemotron 3 Ultra, Gemma 4 31B, Muse Ember 1.1 | modèles `:free`, 10 requêtes par minute et 100 par jour pour le compte ; e-mail, sans carte | ? |
 | `kenari`, `kenari-laguna`, `kenari-lightning` | Nemotron 3 Ultra, Laguna XS 2.1, Nemotron 3.5 Lightning | modèles `:free`, 5 requêtes par minute et 50 par jour pour un compte neuf ; e-mail, sans carte | ? |
-| `nara`, `nara-subq` | Muse Ember 1.1, SubQ Savant 1.4 (4 M de contexte) | plan Free permanent, 7 millions de jetons par jour et 15 requêtes par minute pour le compte ; e-mail ou Google, sans carte | ? |
+| `nara`, `nara-subq`, `nara-mistral`, `nara-glm` | Muse Ember 1.1, SubQ Savant 1.4 (4 M de contexte), Mistral Medium, GLM 5.3 Flash | plan Free permanent, 7 millions de jetons par jour et 15 requêtes par minute pour le compte ; e-mail ou Google, sans carte | ? |
+| `zylo-kimi`, `zylo-glm` | Kimi K3.1 Pro, GLM 5.3 Flash | plan Basic à 0 $ par mois, 10 requêtes par minute, 7 200 par jour et 200 000 jetons par jour pour le compte ; connexion Google, sans carte | ? |
+| `septor-mistral` | Mistral Large (2512) | 50 requêtes et 250 000 jetons par jour, 20 par minute ; sans carte ; palier servi par des tiers | ? |
 | `kiosapi`, `kiosapi-sealion` | Gemma 4 26B, SEA-LION 27B | 50 requêtes par jour et 5 par minute pour le compte, sortie de 2 048 jetons au plus ; Google ou e-mail vérifié | ? |
 | `meldport`, `meldport-luna`, `meldport-minimax` | DeepSeek V4.1 Flash, GPT-6 Luna, MiniMax M3.1 Flash | modèles `:free`, 3 millions de jetons par mois pour le compte ; e-mail vérifié, sans téléphone | ? |
 | `anyapi` | Qwen 3.8 27B | 100 000 jetons maison par jour, usage d'évaluation à faible volume ; modèles `:free` à confirmer ; e-mail, sans carte | ? |
@@ -216,15 +218,16 @@ Les rechanges d'un fournisseur suivent son modèle principal dans les profils ; 
 
 Non retenus faute d'offre gratuite durable vérifiée :
 
-- API Mistral : payante (HTTP 402 sans prépaiement) ; Codestral : point d'accès gratuit non confirmé, modèle retiré le 31/12/2026.
+- API Mistral : le mode gratuit n'ouvre aucun usage d'API (HTTP 402, code 2314, tant que le paiement à l'usage n'est pas activé) ; les conditions consommateurs hors EEE réservent Studio et l'API aux entreprises ; deux articles de blog citent un plan « Experiment » que la documentation ne confirme pas (lu le 13/12/2026) ; Codestral : modèle retiré le 31/12/2026. Mistral reste joignable par `vibe`, `cf-mistral`, `nara-mistral` et `septor-mistral`.
 - GitHub Models : fermé le 30/07/2026.
 - Hugging Face Inference Providers : aucun crédit mensuel pour un compte gratuit.
 - Together : un seul modèle à 0 $, sans limites ni conditions publiées.
 - Ollama Cloud, Chutes : paiement à l'usage ou prépaiement seulement.
-- Moonshot (Kimi) : recharge de 1 $ exigée.
+- Kimi (API Moonshot, Kimi Code) : recharge minimale de 1 $ avant le premier appel et aucun palier gratuit permanent ; Kimi Code : aucun forfait gratuit, abonnements pour usage interactif seulement (lu le 13/12/2026). Kimi n'est joignable que par `zylo-kimi`.
 - Scaleway, Novita, Alibaba (90 jours), Cerebras (5 $ sur 30 jours), Sarvam, Volcengine, PPIO, Inferbase : crédit ou essai unique.
 - OpenAI : jetons quotidiens offerts contre le partage des données (250 000 ou 2,5 millions selon le modèle et le palier), mais seulement avec un solde prépayé positif.
 - xAI : 150 $ par mois contre le partage des données, mais seulement après 5 $ déjà dépensés (offre peut-être close).
+- Spark (iFlytek) : conditions limitées à la Chine continentale, l'Union européenne citée (lu le 13/12/2026) ; `spark` désactivé et retiré des profils.
 - Cohere : clé d'essai, 1 000 appels par mois en tout ; `cohere` reste désactivé.
 - OVHcloud : la clé exige un moyen de paiement ; l'accès anonyme répond 429 (`ovhcloud` désactivé).
 - AIHubMix, Fireworks, MiniMax, StepFun, Infini-AI, Gitee AI : recharge, prépaiement ou aucun quota gratuit publié ; watsonx : API non compatible OpenAI.
@@ -276,7 +279,9 @@ Non retenus faute d'offre gratuite durable vérifiée :
 | `BAZAARLINK_API_KEY` | https://bazaarlink.ai/keys | `bazaarlink`, `bazaarlink-qwen`, `bazaarlink-nemo` |
 | `NAGA_API_KEY` | https://naga.ac/dashboard/api-keys | `naga-ac`, `naga-ac-gemma`, `naga-ac-muse` |
 | `KENARI_API_KEY` | https://kenari.id/login | `kenari`, `kenari-laguna`, `kenari-lightning` |
-| `NARA_API_KEY` | https://router.bynara.id/register | `nara`, `nara-subq` |
+| `NARA_API_KEY` | https://router.bynara.id/register | `nara`, `nara-subq`, `nara-mistral`, `nara-glm` |
+| `ZYLO_API_KEY` | https://console.zyloai.net/ (connexion Google, plan Basic) | `zylo-kimi`, `zylo-glm` |
+| `SEPTOR_API_KEY` | https://septorlabs.com/register | `septor-mistral` |
 | `KIOSAPI_API_KEY` | https://kiosapi.id/auth | `kiosapi`, `kiosapi-sealion` |
 | `MELDPORT_API_KEY` | https://console.meldport.com/dashboard | `meldport`, `meldport-luna`, `meldport-minimax` |
 | `ANYAPI_API_KEY` | https://dash.anyapi.ai/ | `anyapi` |
@@ -306,6 +311,30 @@ Non retenus faute d'offre gratuite durable vérifiée :
 | `TABLEAU_HOTES` | facultatif : noms d'hôte d'un tunnel, séparés par des virgules (voir Tableau) | — |
 | `NTFY_SUJET` | facultatif : sujet ntfy des alertes de décision (voir Pause et décisions) | — |
 | `REVEIL_COMMANDE` | facultatif : commande de l'agent de pilotage ouverte par `reveiller` (voir Pause et décisions) | — |
+
+## Conditions d'utilisation
+
+Lecture des conditions publiées à la date indiquée (13/12/2026), pas un avis juridique. Chaque travailleur de `nissya.config.json` porte l'URL lue (`conditions`) et la date (`verifie`). `conforme` : l'usage par API ou par l'agent officiel est prévu ; `zone grise` : la page ne le dit pas ou une clause pose question (reprise dans `note`) ; `interdit` : clause contraire, le travailleur est désactivé et absent des profils.
+
+| Fournisseur | Verdict | Point d'attention |
+|---|---|---|
+| Google (`gemini…`, `gemma`) | zone grise | dans l'EEE, au Royaume-Uni et en Suisse les termes des services payants (pas d'entraînement) s'appliquent au quota gratuit, la page des tarifs dit encore oui ; pas de client mis à disposition de tiers avec le palier gratuit |
+| Antigravity (`agy`) | conforme | mode headless et appel comme sous-agent permis ; Google peut relire les interactions (réglage) |
+| Groq, Cloudflare | conforme | pas d'entraînement sur les entrées et sorties ; plusieurs comptes pour contourner les limites interdit |
+| OpenRouter | conforme | l'entraînement dépend du fournisseur du modèle gratuit ; les conditions parlent de crédits achetés |
+| Z.ai | conforme | entraînement exclu sauf abus et sécurité ; le forfait de code est réservé aux outils officiels (non utilisé) |
+| Kilo, OpenCode, Requesty | conforme | passerelle anonyme de Kilo documentée ; modèles gratuits d'OpenCode réservés à son client ; Requesty : entraînement possible sur les modèles « Training Permitted » du forfait gratuit |
+| Copilot CLI, Cerebras | conforme | Copilot : mode programmatique du plan Free, entraînement par défaut (retrait possible) ; Cerebras : essai de 5 $ sur 30 jours (désactivé) |
+| NVIDIA, Vercel, SambaNova | zone grise | NVIDIA : essai « internal testing and evaluation », palier non chiffré ; Vercel : plan Hobby, contenu utilisable pour entraîner ses modèles ; SambaNova : conditions muettes sur le gratuit, modèles « Preview » |
+| Mistral Vibe, Codex, Qoder, CodeBuddy | zone grise | quota gratuit non chiffré ; le mode non interactif n'est pas prévu pour le plan gratuit (Codex : Plus et au-dessus) ou l'extraction automatisée est interdite |
+| ModelScope, SiliconFlow | zone grise | ModelScope : compte Alibaba Cloud vérifié, produit « non commercial » ; SiliconFlow : le `.cn` exige identité chinoise et Alipay |
+| Alibaba, Cohere | zone grise | crédit unique ; clé d'essai non commerciale (désactivés) |
+| Routeway, OpenTyphoon, SEA-LION, Plugsky, AI Horde, LLM7, Pollinations, OVHcloud | zone grise | gratuit pour le développement et les essais, conditions muettes ou illisibles, hébergeur amont non cadré ; AI Horde : des bénévoles peuvent lire les prompts |
+| Spark | interdit | conditions limitées à la Chine continentale, l'Union européenne citée (désactivé) |
+
+Les fournisseurs ajoutés après cette lecture portent seulement l'URL de la page lue.
+
+Familles demandées : GLM par `zai`, `zai-45`, `cf-glm`, `nara-glm` et `zylo-glm` ; Mistral par `cf-mistral`, `nara-mistral`, `septor-mistral` et l'agent `vibe` ; Kimi par `zylo-kimi` seulement.
 
 ## Limites
 
