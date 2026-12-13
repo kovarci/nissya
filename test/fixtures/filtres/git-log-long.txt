@@ -1,0 +1,471 @@
+commit 465f9ed647b4f5c8b80b2169009381918b661f35
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:25:36 2026 +0100
+
+    Ajoute une note dans stockage
+
+commit ee47c8fcf391fd5af3062dd5b974f6312e41917f
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:25:36 2026 +0100
+
+    Ajoute une note dans pause
+
+commit 67d1ebbdcb70238080f4226e987226745230be16
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:24:33 2026 +0100
+
+    Précise dans la compétence deleguer quand préférer lancer, resumer, relire et carte
+    
+    Chaque outil a son cas, ses limites (détail exact, contenu confidentiel,
+    commande qui ne rend pas la main) et le repli quand aucun travailleur
+    n'est disponible ou que la pause est posée.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit 9df39146742f40f9950f887997f5f12ce59a6b95
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:24:19 2026 +0100
+
+    Range Freebuff parmi les agents non retenus
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit cecbdd200a3cd62e8c3ccdf2c273aeb375dda9ee
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:22:27 2026 +0100
+
+    Passe les faux serveurs des essais à un port éphémère
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit db234f520551073aede836d6902e5b552b3d3ebe
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:21:46 2026 +0100
+
+    Fait suivre à meilleur l'ordre routé des agents
+    
+    Sans --via, meilleur et la reprise d'une décision prennent les agents du
+    profil agir dans l'ordre corrigé par les réussites récentes, comme agir.
+    Essai : l'agent qui échoue souvent passe après celui qui réussit.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit 5b292bc6d94f79a7b2490f3ed49c812945dfcd16
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:16:56 2026 +0100
+
+    Documente dans l'exemple d'environnement les variables du crochet
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit a873e26d8095f5b04ddbbedcf52ecd7b4f6a7d6f
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:13:40 2026 +0100
+
+    Documente la pause, les décisions et le tableau dans le README et la compétence deleguer
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit a62411837c528b53e1f3cda2ae5ff69df7f5bf24
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:13:28 2026 +0100
+
+    Ajoute au tableau les décisions, la pause et des écritures protégées par un jeton
+    
+    - Décisions de la boîte (question, options, réponse, clôture) et pause avec durée et travailleurs visés ; la réponse relance l'agent en arrière-plan.
+    - Écritures : jeton TABLEAU_JETON en Bearer comparé en temps constant, JSON, même origine, corps de 16 Ko au plus, dix échecs par minute au plus.
+    - Lectures locales sans jeton ; toute requête distante ou passée par un proxy exige le jeton ; noms d'hôte d'un tunnel dans TABLEAU_HOTES, acceptés avec un jeton valide seulement ; écoute sur 127.0.0.1 seulement.
+    - Corrige l'affichage de la carte Économies.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit cfdb3677a32804b4b8e6b549e1ac41205a1f8a74
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:13:28 2026 +0100
+
+    Empêche la relance d'une décision close pendant l'attente d'une pause
+    
+    relancer relit la décision après l'attente de la reprise et la réserve de façon atomique : une décision close, déjà relancée ou répondue entre-temps n'est pas relancée une seconde fois.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit 36b619a8b3f236a94b3ca5765499c99f3f4a6436
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:13:07 2026 +0100
+
+    Le crochet reçoit le fichier de réglages de l'agent par --reglages
+    
+    Plus de chemin par défaut : --reglages <fichier> ou REGLAGES_AGENT (~ développé)
+    pour installer, retirer et etat. Le dossier du fichier doit exister. Les règles
+    deny et ask de Bash sont lues dans ce fichier, dans le dossier de même nom du
+    dossier courant et de ses parents, puis dans REGLAGES_AGENT_AUTRES ; un fichier
+    de règles inconnu, illisible ou mal formé empêche toute réécriture.
+    
+    Le script de vérification avec le vrai programme n'est plus suivi ; le README
+    consigne son résultat.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit fd74d0d672dee410a70ca5a2c2c5c51fc148b345
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:26:34 2026 +0100
+
+    Ajoute la pause globale, la boîte de décisions et l'escalade
+    
+    - pause / reprendre : drapeau _pause de journal/etat.json, testé avant chaque appel à un travailleur et par file executer ; code de sortie 5.
+    - Boîte journal/decisions.json : un agent qui s'arrête à sa question y crée une entrée (agir, meilleur, file) ; decisions et repondre relancent l'agent, en reprenant sa session quand sa CLI le permet (champ reprise), sinon avec un nouveau brief.
+    - Escalade : notification de bureau et POST ntfy sans le texte de la question ; reveiller ouvre l'agent de pilotage seulement s'il y a des décisions en attente.
+    - Écritures de etat.json et de la boîte sous verrou.
+    - Essais sans modèle : test/essai-pilotage.mjs et deux modes de faux.mjs.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit d2af63d66ae6185ddbd40105c39cdfe098446477
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:11:29 2026 +0100
+
+    Documente le crochet dans le README et la compétence deleguer
+    
+    Section Crochet : installation et retrait, liste blanche, commandes jamais
+    réécrites, permissions, délai, économies, vérification. Ligne dans le tableau
+    des commandes, étape facultative du démarrage, phrase au point 6 de la compétence.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit 6df3c10f68269a1e4fcb8e10c2b56d4e8eb9f166
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:11:23 2026 +0100
+
+    Lit les règles de permission des dossiers parents et vérifie le crochet avec le vrai programme
+    
+    Les règles deny et ask sont cherchées dans le dossier du projet annoncé aux
+    crochets et dans les dossiers parents du dossier courant (le dossier personnel
+    exclu). test/verif-agent.mjs lance le vrai programme contre un faux serveur
+    d'API local, sans modèle ni quota : commande réécrite avec son code de sortie,
+    règle deny respectée, commande hors liste laissée brute.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit 51a812d8fadb4fc1a74d58213e7e29f066c61b6e
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:06:37 2026 +0100
+
+    Ajoute le crochet qui passe les commandes bruyantes par lancer
+    
+    crochet installer | retirer | etat | reecrire : entrée PreToolUse (matcher Bash)
+    dans les réglages de l'agent, réécriture des tests, builds, linters et
+    installations de la liste blanche (crochet.commandes) en « lancer -- commande ».
+    Restent telles quelles : tube, redirection, chaîne, git, suppression, écriture,
+    options interactives, commandes visées par une règle deny ou ask. Le code de
+    sortie est celui de la commande ; ses économies se comptent à part (cmd crochet).
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit 50ee0c4b34648e48e7d73ef7a5ec1c50b21d1e4f
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:05:20 2026 +0100
+
+    Précise dans le README l'effet d'une réussite et d'un échec sur le routage
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit f05a9437092e943e9ec64f8ade4fcc540bee5f55
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:02:09 2026 +0100
+
+    Ajoute le banc et le routage par taux de réussite
+    
+    banc : cinq tâches texte contrôlées localement (calcul, json, code exécuté
+    dans node:vm, erreur, relecture) et, avec --agents, un agir dans un dossier
+    temporaire ; travailleurs en parallèle, dernier résultat dans journal/banc.json.
+    Routage : sans --via, l'ordre d'un profil est corrigé par les réussites des
+    routage_jours derniers jours, score (s + 4p) / (n + 4) ; statut affiche les
+    réussites et l'ordre effectif ; "routage": "ordre" le coupe.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit b5fff3b5b5dfe6284fb8f56e90789bf100519a35
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 22:51:23 2026 +0100
+
+    Ajoute sept fournisseurs gratuits et huit agents, dont Kilo et AI Horde sans clé
+    
+    Fournisseurs : Kilo Gateway et AI Horde (sans clé), Requesty, Routeway,
+    OpenTyphoon, SEA-LION, Plugsky. Agents : kilo-cli (actif, sans clé),
+    qwen-code, aider, goose, crush, cline, qoder, codebuddy (désactivés
+    jusqu'à un essai réel). Champ env des agents : variables ajoutées à leur
+    environnement, {VAR} lue dans le nôtre. README : conditions exactes des
+    offres non retenues, carte Économies du tableau.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit b4a8485627cb127bfcc9b4754089126d56cd4f1b
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 22:29:17 2026 +0100
+
+    Ajoute la commande lancer
+    
+    lancer exécute une commande, garde sa sortie complète dans le journal du
+    jour et n'affiche que le code, la durée, les lignes d'erreur et les
+    dernières lignes ; --resumer passe la sortie au profil resumer.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 8d845e2b40eb20a2f9657ee34254695b8f69f9d7
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 22:28:45 2026 +0100
+
+    Ajoute le travailleur texte en ligne de commande et opencode-texte
+    
+    Un travailleur cli en mode texte sert texte, resumer, relire et carte :
+    la demande est écrite dans un dossier temporaire vide, la réponse lue dans
+    .nissya-reponse.md (à défaut la sortie standard). sonder le sonde, statut
+    l'affiche comme texte ; opencode et opencode-texte partagent un compte.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 9eb43369348c9b8ed6d90fb3477014d06dd64826
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 22:21:06 2026 +0100
+
+    Détaille les jetons économisés dans le tableau : périodes, commandes, travailleurs, ratio
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit d660c48b63fe57de0c04c8d04163264bf938ca9b
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 22:08:58 2026 +0100
+
+    Renvoie au README pour le dossier des transcriptions du tableau
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 9c8e8db6ce508f7fb87be313ac3263bdcef3c022
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 22:05:25 2026 +0100
+
+    Ajoute des modèles gratuits et la page de création de chaque clé
+    
+    - Un travailleur par couple fournisseur et modèle : rechanges Gemini,
+      Gemma, Groq, Z.ai, OpenRouter, Cloudflare, Vercel et SambaNova ;
+      nouveaux fournisseurs NVIDIA, ModelScope, SiliconFlow et Spark ; LLM7
+      et Pollinations désactivés, gratuité à confirmer.
+    - compte pour OpenRouter, Cloudflare, Vercel et NVIDIA ; zai marqué sans
+      entraînement ; source de gemini-cli.
+    - Profils : les rechanges suivent le principal de leur fournisseur ;
+      video ne garde que les modèles Gemini.
+    - env.exemple : une variable par fournisseur. README : tableau des
+      travailleurs, section Démarrage, fournisseurs non retenus et raison.
+    - Essais : chaque travailleur marqué et sourcé, profils connus, variables
+      présentes dans env.exemple et le README.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 49fb95c5ee8683c57386ec9800c1de4ce0ccfff5
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 22:05:01 2026 +0100
+
+    Ajoute le champ compte : limites et pauses partagées entre modèles
+    
+    - usage() additionne les appels de toutes les entrées d'un même compte.
+    - Un quota du jour, du mois, de crédit ou de neurones met tout le compte
+      en pause ; un autre quota ne pause que l'entrée.
+    - statut, sonder et journal alignent les noms sur le plus long ; statut
+      cite le compte d'une limite partagée.
+    - Essais : limite partagée, pause partagée sur un 429 « per day », pas de
+      partage sans « day ».
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 1f8442526643b64aedb4fe273adbf184fed07973
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 21:43:20 2026 +0100
+
+    Refait l'interface du tableau : cartes, graphiques, thème, tiroir de sortie
+    
+    Indicateurs du jour, activité sur 14 jours, fournisseurs en cartes avec
+    jauges et filtres, sortie complète dans un tiroir, thème clair ou sombre,
+    affichage adapté au téléphone. /api/etat gagne la clé activite.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit dc637c6089e893b538f82662044ad7581ebcacea
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 21:29:09 2026 +0100
+
+    Désactive OVHcloud, refusé dès le premier appel anonyme
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 748a5f3b2ff60a39580c12eed27a77de8abfec47
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 21:12:03 2026 +0100
+
+    Reprend les erreurs passagères, respecte Retry-After et valide les options
+    
+    Une reprise sur HTTP 5xx ou coupure réseau ; pause du délai de Retry-After
+    au lieu d'une heure ; options inconnues refusées ; entrée standard pour
+    texte et resumer ; clé du cache liée aux modèles ; journal tolérant.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+commit 70e192d8ce991d83bb5c4fe8e17e2687062fcadb
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:58:36 2026 +0100
+
+    Purge les sorties du journal de plus de journal_jours jours
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit eb96e4328092c089b0d3749a3b9cffe5c9e23316
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:28:24 2026 +0100
+
+    Ajoute la commande sonder pour valider les clés d'un coup
+    
+    sonder envoie une question neutre à chaque travailleur texte configuré,
+    en parallèle et sans cache (délai de 60 s par défaut), et affiche une
+    ligne par travailleur : ok, erreur ou quota avec la durée, ou la raison
+    pour laquelle il n'est pas sondé. Les appels sont journalisés pour que
+    les limites restent justes ; un 429 met le travailleur en pause.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 18dc2b94de287dce4334d0c67544d0a4f3362780
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:26:01 2026 +0100
+
+    Ne cherche le quota d'un agent qu'à la fin de sa sortie
+    
+    Seules les 10 dernières lignes utiles (ni vides ni de pile d'appels,
+    2 000 caractères au plus) sont lues : un agent dont le travail cite
+    « quota » ou « 429 » n'est plus mis en pause à tort.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 9343e602c2d7758fc2ce739e6ce9c458f570c301
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:25:08 2026 +0100
+
+    Purge le cache périmé à chaque nouvelle écriture
+    
+    Les entrées de journal/cache plus vieilles que cache_heures (date du
+    fichier) sont supprimées quand une nouvelle réponse est mise en cache.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit a925e7e310cc14387bc71ecb4631628c451bf63e
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:24:22 2026 +0100
+
+    Note interrompue une tâche de file orpheline et ajoute file relancer
+    
+    Une tâche restée « encours » quand son exécuteur s'est arrêté est vue
+    interrompue par file etat et notée ainsi par le file executer suivant,
+    sans être relancée ; file relancer <id> la remet en attente. Le verrou
+    périmé est retiré puis repris de façon exclusive.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit bd15591498cb7669d879c206a111521f2b252bc7
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:13:40 2026 +0100
+
+    Rétablit les options vérifiées d'OpenCode et de Codex
+    
+    Reprend les entrées essayées avec opencode 1.19.6 et codex-cli 0.177.3 :
+    opencode run -m <modèle> --auto, modèle sans rétention (entraine false).
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 13ff469a1d683959340d0524462201f04ccabaae
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:12:33 2026 +0100
+
+    Intègre les fournisseurs gratuits vérifiés et met à jour la doc
+    
+    - Config : gemini, groq, zai, openrouter, cloudflare, vercel, sambanova
+      et ovhcloud ; alibaba, cohere et cerebras désactivés ; agents agy et
+      vibe ; profils resumer, relire et carte ; limites, contexte, entraine
+      et sources.
+    - README, env.exemple et compétence deleguer à jour.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 7a1f4b0427d57b70d2e8ea4fc1ae8959bb847a79
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:12:33 2026 +0100
+
+    Ajoute la file d'attente et le meilleur de N
+    
+    - file ajouter, executer (verrou par pid) et etat.
+    - meilleur : agents en parallèle dans des worktrees détachés ; le diff
+      du premier qui passe le critère est appliqué, les autres sont arrêtés.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 1f7e274c86a20439511bd622d2d7b6843bf7b9a6
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:12:32 2026 +0100
+
+    Ajoute le tableau de bord local
+    
+    Serveur node:http sur 127.0.0.1, hôte local seulement : état des
+    fournisseurs, pauses, décisions en attente, dernières délégations,
+    économies estimées, et consommation de l'orchestrateur lue dans les
+    transcriptions JSONL de HISTORIQUE_AGENT.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit b82e59bbfacd5f3c960f8f123ae6ac4e392a1c96
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:12:32 2026 +0100
+
+    Ajoute au cœur jetons, limites, cache, resumer, relire, carte et brief
+    
+    - Jetons et modèle lus dans usage (OpenAI) et usageMetadata (Gemini),
+      économie estimée notée au journal.
+    - Limites rpm, rpj, tpm et tpj sur fenêtres glissantes du journal ;
+      statut affiche le reste du jour.
+    - --discret : seulement les travailleurs qui n'entraînent pas ;
+      contexte : une demande trop grosse passe au suivant.
+    - Cache des réponses (cache_heures, --sans-cache).
+    - Commandes resumer, relire, carte et brief nouveau.
+    - {VARIABLE} d'environnement dans la base d'API.
+    - Travailleurs non configurés comptés sans détail dans la sortie.
+    - Aiguillage de tableau, file et meilleur vers lib/.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 3178ef162e144f240d654f96807ab8958e0c5334
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 20:06:39 2026 +0100
+
+    Met à jour les options d'OpenCode et de Codex
+    
+    OpenCode : run -m <modèle> --auto, modèle gratuit deepseek-v4.1-flash-free.
+    Codex : exec --sandbox workspace-write, --full-auto n'existant plus.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit 96a997e202a4a37d045b8a5ebb894a4ae615b124
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 19:54:43 2026 +0100
+
+    Retire le modèle local et le mode privé
+    
+    Plus de travailleur Ollama, de profil prive ni d'option --prive : seuls
+    des fournisseurs distants gratuits sont pilotés.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>
+
+commit cf32b5cdaea91d57cf73d6c6fa3e924c66fb8527
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 19:54:14 2026 +0100
+
+    Renomme le projet en nissya
+    
+    Fichiers nissya.mjs et nissya.config.json, variables NISSYA_CONFIG et
+    NISSYA_JOURNAL, fichiers d'échange .nissya-brief.md et .nissya-rapport.md.
+    
+    Co-Authored-By: agent Opus 5.5 <noreply@anthropic.com>

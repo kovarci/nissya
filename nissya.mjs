@@ -8,6 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as D from './lib/decisions.mjs';
+import * as F from './lib/filtres.mjs';
+import * as J from './lib/json.mjs';
 import * as P from './lib/pause.mjs';
 import { modifierJson } from './lib/stockage.mjs';
 
@@ -82,8 +84,10 @@ function entrees() {
   JT = t;
   return JL = lire(f).split('\n').filter(Boolean).flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
 }
+let allege = 0;
 function noter(e) { return noterJ(e); }
 function noterJ(e) {
+  if (allege && e.resultat === 'ok') { e = { ...e, allege }; allege = 0; } // JSON compacté avant l'envoi au travailleur (lireCompacte)
   fs.mkdirSync(JOURNAL, { recursive: true });
   fs.appendFileSync(path.join(JOURNAL, 'journal.jsonl'), JSON.stringify({ quand: new Date().toISOString(), ...e }) + '\n');
 }
@@ -491,10 +495,21 @@ function couper(t, budget) {
   return `${t.slice(0, a)}\n[… ${n} lignes coupées …]\n${t.slice(b)}`;
 }
 const budget = () => cfg.max_caracteres || 400000;
+// Entrée d'un travailleur : un JSON volumineux est compacté (lib/json.mjs) sauf avec --brut ; le gain est noté au journal (champ allege).
+function lireCompacte(opts, f) {
+  const t = lireEntree(f);
+  if (opts.brut || t.length < 4000) return t;
+  const j = J.compacter(t);
+  if (!j) return t;
+  const a = car4(t.length), b = car4(j.texte.length);
+  log(`${nomEntree(f)} : JSON compacté, ~${a} → ~${b} jetons estimés (--brut : envoyé tel quel)`);
+  allege += a - b;
+  return `${J.LEGENDE}\n${j.texte}`;
+}
 function texte(opts, question) {
   if (!question) throw new Error('question manquante');
   let contenu = question;
-  for (const f of opts.fichier) contenu += `\n\n===== ${nomEntree(f)} =====\n` + lireEntree(f);
+  for (const f of opts.fichier) contenu += `\n\n===== ${nomEntree(f)} =====\n` + lireCompacte(opts, f);
   if (contenu.length > budget()) throw new Error(`trop long (${contenu.length} caractères) : découpe`);
   return repondre(opts, 'texte', [{ text: contenu }], contenu, 'texte', [question, contenu]);
 }
@@ -502,7 +517,7 @@ const profilOu = (opts, p) => (opts.via || cfg.profils[p]) ? p : 'texte';
 function resumer(opts, f, cmd = 'resumer') {
   if (!f) throw new Error('usage : resumer <fichier | -> [--consigne "…"] [--sortie f]');
   const consigne = `Résume ce journal ou cette sortie pour un chef qui ne lira pas l'original : état final, erreurs avec leurs lignes exactes, essais en échec, avertissements utiles. 15 lignes au plus.${opts.consigne ? `\nConsigne en plus : ${opts.consigne}` : ''}`;
-  const contenu = `${consigne}\n\n===== ${nomEntree(f)} =====\n` + couper(lireEntree(f), budget() - consigne.length - 100);
+  const contenu = `${consigne}\n\n===== ${nomEntree(f)} =====\n` + couper(lireCompacte(opts, f), budget() - consigne.length - 100);
   return repondre(opts, profilOu(opts, 'resumer'), [{ text: contenu }], contenu, cmd, [consigne, contenu]);
 }
 const git = (dans, ...a) => spawnSync('git', ['-C', dans, ...a], { encoding: 'utf8', maxBuffer: 256e6 });
@@ -646,17 +661,23 @@ function lignesErreur(l, max = 20) {
   return [...r.slice(0, max).map(fmt), ...(r.length > max ? [`… ${r.length - max} autre(s) ligne(s) d'erreur`] : [])];
 }
 async function lancer(opts, commande) {
-  if (!commande.length) throw new Error('usage : lancer [--delai s] [--lignes n] [--resumer] -- <commande…>');
+  if (!commande.length) throw new Error('usage : lancer [--delai s] [--lignes n] [--resumer] [--brut] -- <commande…>');
   const ligne = commande.map(a => commande.length > 1 && /\s/.test(a) && !a.includes('"') ? `"${a}"` : a).join(' '), max = Number(opts.lignes || 40), delai = Number(opts.delai || 1800);
-  const b = fichierJournal('lancer'), t0 = Date.now();
+  const b = fichierJournal('lancer'), t0 = Date.now(), fam = opts.brut ? null : F.famille(ligne);
   let f = b + '.txt'; for (let k = 2; fs.existsSync(f); k++) f = `${b}-${k}.txt`; // deux lancements dans la même seconde ne partagent pas leur sortie
-  const code = await executer(ligne, process.cwd(), delai, f);
+  // git en anglais : les filtres de lib/filtres.mjs lisent sa forme anglaise.
+  const code = await executer(ligne, process.cwd(), delai, f, fam?.startsWith('git-') ? { LC_ALL: 'C' } : {});
   const d = (Date.now() - t0) / 1000, sortie = lire(f);
   const l = sortie.split(/\r?\n/); if (l.at(-1) === '') l.pop();
   console.log(`code ${code}, ${secondes(d)}, ${l.length} lignes, sortie complète : ${f}`);
   let affiche = '', resume = false;
   const dire = t => { console.log(t); affiche += t + '\n'; };
-  if (l.length <= max) { if (l.length) dire(l.join('\n')); }
+  // Filtre de la famille de la commande (lib/filtres.mjs) ou JSON compacté (lib/json.mjs) ; --brut : sortie entière, rien de filtré.
+  const filtre = !opts.brut && !opts.resumer ? F.appliquer(fam, sortie, max) : null;
+  if (opts.brut) { if (l.length) dire(l.join('\n')); }
+  else if (filtre) {
+    dire(F.rendu(filtre, f, sortie.length));
+  } else if (l.length <= max) { if (l.length) dire(l.join('\n')); }
   else {
     if (opts.resumer) {
       const av = process.stdout.write, tampon = [];
@@ -672,7 +693,7 @@ async function lancer(opts, commande) {
   }
   // Avec un résumé, la ligne « lancer » est celle de l'appel au travailleur (limites, jetons) ; sinon une ligne locale.
   // --crochet : lancé par le crochet de l'agent (lib/crochet.mjs) ; ses économies se comptent à part.
-  if (!resume) noter({ cmd: opts.crochet ? 'crochet' : 'lancer', travailleur: 'local', resultat: 'ok', code, duree: Math.round(d), journal: f, economise: Math.max(0, car4(sortie.length) - car4(affiche.length)) });
+  if (!resume) noter({ cmd: opts.crochet ? 'crochet' : 'lancer', travailleur: 'local', resultat: 'ok', code, duree: Math.round(d), journal: f, famille: opts.brut ? 'brut' : filtre ? filtre.famille : 'autre', economise: Math.max(0, car4(sortie.length) - car4(affiche.length)) });
   return code;
 }
 function journal(n) {
@@ -703,7 +724,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   texte "question" [--fichier f|-]... [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
   resumer <fichier|-> [--consigne "…"] [--sortie f]   résumé d'un journal ou d'une sortie longue
-  lancer [--delai s] [--lignes n] [--resumer] -- <commande…>   exécute, garde la sortie, montre erreurs et fin
+  lancer [--delai s] [--lignes n] [--resumer] [--brut] -- <commande…>   exécute, garde la sortie, filtre selon la commande (tests, builds, git, listings, JSON) ; --brut : sortie entière
   crochet installer | retirer | etat ["commande"] --reglages <fichier>   crochet PreToolUse : tests, builds, linters et installations passent par lancer ; fichier de réglages de l'agent (ou REGLAGES_AGENT, .env)
   relire [--dans dossier] [--base ref]       relecture du diff (RAS si rien)
   carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
@@ -721,7 +742,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   competence <dossier>                       installe la compétence « deleguer » dans ce dossier
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur, 5 pause globale (attendre reprendre).`;
 // Options sans valeur.
-const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer', 'agents', 'crochet', 'attendre', 'tout', 'encore']);
+const DRAPEAUX = new Set(['brut', 'discret', 'sans-cache', 'resumer', 'agents', 'crochet', 'attendre', 'tout', 'encore']);
 const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches', 'reglages', 'duree']);
 async function main() {
   let [cmd, ...r] = process.argv.slice(2), commande = [];

@@ -1,0 +1,269 @@
+    Checking demo v0.1.0 (<corpus>\rs)
+warning: unused variable: `a0`
+ --> src\lib.rs:2:25
+  |
+2 | pub fn inutile0() { let a0 = 1; let b0 = 2; }
+  |                         ^^ help: if this is intentional, prefix it with an underscore: `_a0`
+  |
+  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b0`
+ --> src\lib.rs:2:37
+  |
+2 | pub fn inutile0() { let a0 = 1; let b0 = 2; }
+  |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b0`
+
+warning: unused variable: `a1`
+ --> src\lib.rs:3:25
+  |
+3 | pub fn inutile1() { let a1 = 1; let b1 = 2; }
+  |                         ^^ help: if this is intentional, prefix it with an underscore: `_a1`
+
+warning: unused variable: `b1`
+ --> src\lib.rs:3:37
+  |
+3 | pub fn inutile1() { let a1 = 1; let b1 = 2; }
+  |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b1`
+
+warning: unused variable: `a2`
+ --> src\lib.rs:4:25
+  |
+4 | pub fn inutile2() { let a2 = 1; let b2 = 2; }
+  |                         ^^ help: if this is intentional, prefix it with an underscore: `_a2`
+
+warning: unused variable: `b2`
+ --> src\lib.rs:4:37
+  |
+4 | pub fn inutile2() { let a2 = 1; let b2 = 2; }
+  |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b2`
+
+warning: unused variable: `a3`
+ --> src\lib.rs:5:25
+  |
+5 | pub fn inutile3() { let a3 = 1; let b3 = 2; }
+  |                         ^^ help: if this is intentional, prefix it with an underscore: `_a3`
+
+warning: unused variable: `b3`
+ --> src\lib.rs:5:37
+  |
+5 | pub fn inutile3() { let a3 = 1; let b3 = 2; }
+  |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b3`
+
+warning: unused variable: `a4`
+ --> src\lib.rs:6:25
+  |
+6 | pub fn inutile4() { let a4 = 1; let b4 = 2; }
+  |                         ^^ help: if this is intentional, prefix it with an underscore: `_a4`
+
+warning: unused variable: `b4`
+ --> src\lib.rs:6:37
+  |
+6 | pub fn inutile4() { let a4 = 1; let b4 = 2; }
+  |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b4`
+
+warning: unused variable: `a5`
+ --> src\lib.rs:7:25
+  |
+7 | pub fn inutile5() { let a5 = 1; let b5 = 2; }
+  |                         ^^ help: if this is intentional, prefix it with an underscore: `_a5`
+
+warning: unused variable: `b5`
+ --> src\lib.rs:7:37
+  |
+7 | pub fn inutile5() { let a5 = 1; let b5 = 2; }
+  |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b5`
+
+warning: unused variable: `a6`
+ --> src\lib.rs:8:25
+  |
+8 | pub fn inutile6() { let a6 = 1; let b6 = 2; }
+  |                         ^^ help: if this is intentional, prefix it with an underscore: `_a6`
+
+warning: unused variable: `b6`
+ --> src\lib.rs:8:37
+  |
+8 | pub fn inutile6() { let a6 = 1; let b6 = 2; }
+  |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b6`
+
+warning: unused variable: `a7`
+ --> src\lib.rs:9:25
+  |
+9 | pub fn inutile7() { let a7 = 1; let b7 = 2; }
+  |                         ^^ help: if this is intentional, prefix it with an underscore: `_a7`
+
+warning: unused variable: `b7`
+ --> src\lib.rs:9:37
+  |
+9 | pub fn inutile7() { let a7 = 1; let b7 = 2; }
+  |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b7`
+
+warning: unused variable: `a8`
+  --> src\lib.rs:10:25
+   |
+10 | pub fn inutile8() { let a8 = 1; let b8 = 2; }
+   |                         ^^ help: if this is intentional, prefix it with an underscore: `_a8`
+
+warning: unused variable: `b8`
+  --> src\lib.rs:10:37
+   |
+10 | pub fn inutile8() { let a8 = 1; let b8 = 2; }
+   |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b8`
+
+warning: unused variable: `a9`
+  --> src\lib.rs:11:25
+   |
+11 | pub fn inutile9() { let a9 = 1; let b9 = 2; }
+   |                         ^^ help: if this is intentional, prefix it with an underscore: `_a9`
+
+warning: unused variable: `b9`
+  --> src\lib.rs:11:37
+   |
+11 | pub fn inutile9() { let a9 = 1; let b9 = 2; }
+   |                                     ^^ help: if this is intentional, prefix it with an underscore: `_b9`
+
+warning: unused variable: `a10`
+  --> src\lib.rs:12:26
+   |
+12 | pub fn inutile10() { let a10 = 1; let b10 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a10`
+
+warning: unused variable: `b10`
+  --> src\lib.rs:12:39
+   |
+12 | pub fn inutile10() { let a10 = 1; let b10 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b10`
+
+warning: unused variable: `a11`
+  --> src\lib.rs:13:26
+   |
+13 | pub fn inutile11() { let a11 = 1; let b11 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a11`
+
+warning: unused variable: `b11`
+  --> src\lib.rs:13:39
+   |
+13 | pub fn inutile11() { let a11 = 1; let b11 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b11`
+
+warning: unused variable: `a12`
+  --> src\lib.rs:14:26
+   |
+14 | pub fn inutile12() { let a12 = 1; let b12 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a12`
+
+warning: unused variable: `b12`
+  --> src\lib.rs:14:39
+   |
+14 | pub fn inutile12() { let a12 = 1; let b12 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b12`
+
+warning: unused variable: `a13`
+  --> src\lib.rs:15:26
+   |
+15 | pub fn inutile13() { let a13 = 1; let b13 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a13`
+
+warning: unused variable: `b13`
+  --> src\lib.rs:15:39
+   |
+15 | pub fn inutile13() { let a13 = 1; let b13 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b13`
+
+warning: unused variable: `a14`
+  --> src\lib.rs:16:26
+   |
+16 | pub fn inutile14() { let a14 = 1; let b14 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a14`
+
+warning: unused variable: `b14`
+  --> src\lib.rs:16:39
+   |
+16 | pub fn inutile14() { let a14 = 1; let b14 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b14`
+
+warning: unused variable: `a15`
+  --> src\lib.rs:17:26
+   |
+17 | pub fn inutile15() { let a15 = 1; let b15 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a15`
+
+warning: unused variable: `b15`
+  --> src\lib.rs:17:39
+   |
+17 | pub fn inutile15() { let a15 = 1; let b15 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b15`
+
+warning: unused variable: `a16`
+  --> src\lib.rs:18:26
+   |
+18 | pub fn inutile16() { let a16 = 1; let b16 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a16`
+
+warning: unused variable: `b16`
+  --> src\lib.rs:18:39
+   |
+18 | pub fn inutile16() { let a16 = 1; let b16 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b16`
+
+warning: unused variable: `a17`
+  --> src\lib.rs:19:26
+   |
+19 | pub fn inutile17() { let a17 = 1; let b17 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a17`
+
+warning: unused variable: `b17`
+  --> src\lib.rs:19:39
+   |
+19 | pub fn inutile17() { let a17 = 1; let b17 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b17`
+
+warning: unused variable: `a18`
+  --> src\lib.rs:20:26
+   |
+20 | pub fn inutile18() { let a18 = 1; let b18 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a18`
+
+warning: unused variable: `b18`
+  --> src\lib.rs:20:39
+   |
+20 | pub fn inutile18() { let a18 = 1; let b18 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b18`
+
+warning: unused variable: `a19`
+  --> src\lib.rs:21:26
+   |
+21 | pub fn inutile19() { let a19 = 1; let b19 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a19`
+
+warning: unused variable: `b19`
+  --> src\lib.rs:21:39
+   |
+21 | pub fn inutile19() { let a19 = 1; let b19 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b19`
+
+warning: unused variable: `a20`
+  --> src\lib.rs:22:26
+   |
+22 | pub fn inutile20() { let a20 = 1; let b20 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a20`
+
+warning: unused variable: `b20`
+  --> src\lib.rs:22:39
+   |
+22 | pub fn inutile20() { let a20 = 1; let b20 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b20`
+
+warning: unused variable: `a21`
+  --> src\lib.rs:23:26
+   |
+23 | pub fn inutile21() { let a21 = 1; let b21 = 2; }
+   |                          ^^^ help: if this is intentional, prefix it with an underscore: `_a21`
+
+warning: unused variable: `b21`
+  --> src\lib.rs:23:39
+   |
+23 | pub fn inutile21() { let a21 = 1; let b21 = 2; }
+   |                                       ^^^ help: if this is intentional, prefix it with an underscore: `_b21`
+
+warning: `demo` (lib) generated 44 warnings (run `cargo clippy --fix --lib -p demo -- ` to apply 44 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s

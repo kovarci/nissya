@@ -1,0 +1,30 @@
+{"quand":"2026-12-12T19:27:40.717Z","cmd":"sonder","travailleur":"ovhcloud","modele":"gpt-oss-120b","resultat":"quota","duree":0,"erreur":"HTTP 429 : API rate limit exceeded"}
+{"quand":"2026-12-12T20:28:15.853Z","cmd":"sonder","travailleur":"ovhcloud","modele":"gpt-oss-120b","resultat":"quota","duree":0,"erreur":"HTTP 429 : API rate limit exceeded"}
+{"quand":"2026-12-12T21:24:26.395Z","cmd":"texte","travailleur":"opencode-texte","modele":"opencode/deepseek-v4.1-flash-free","resultat":"ok","duree":121,"journal":"<depot>\\journal\\2026-12-12\\222225-opencode-texte.txt","jetons":{"entree":8,"sortie":353},"economise":11}
+{"quand":"2026-12-12T21:24:43.088Z","cmd":"texte","travailleur":"opencode-texte","modele":"opencode/deepseek-v4.1-flash-free","resultat":"ok","duree":10,"journal":"<depot>\\journal\\2026-12-12\\222433-opencode-texte.txt","jetons":{"entree":8,"sortie":2},"economise":8}
+{"quand":"2026-12-12T21:27:09.519Z","cmd":"lancer","travailleur":"local","resultat":"ok","code":1,"duree":0,"journal":"<depot>\\journal\\2026-12-12\\222709-lancer.txt","economise":0}
+{"quand":"2026-12-12T21:27:15.131Z","cmd":"lancer","travailleur":"local","resultat":"ok","code":0,"duree":0,"journal":"<depot>\\journal\\2026-12-12\\222715-lancer.txt","economise":0}
+{"quand":"2026-12-12T21:27:15.352Z","cmd":"lancer","travailleur":"local","resultat":"ok","code":0,"duree":0,"journal":"<depot>\\journal\\2026-12-12\\222715-lancer-2.txt","economise":0}
+{"quand":"2026-12-12T21:47:09.274Z","cmd":"sonder","travailleur":"kilo-nemotron","modele":"nvidia/nemotron-3.5-super-vl:free","resultat":"ok","duree":2,"jetons":{"entree":22,"sortie":66}}
+{"quand":"2026-12-12T21:47:10.347Z","cmd":"sonder","travailleur":"horde","modele":"Qwen/Qwen4-35B-A3B","resultat":"ok","duree":3,"jetons":{"entree":28,"sortie":13}}
+{"quand":"2026-12-12T21:47:10.741Z","cmd":"sonder","travailleur":"horde-qwen38","modele":"Qwen/Qwen3.8-Flash-Next","resultat":"ok","duree":3,"jetons":{"entree":16,"sortie":31}}
+{"quand":"2026-12-12T21:47:36.428Z","cmd":"sonder","travailleur":"kilo-ultra","modele":"nvidia/nemotron-3-ultra-550b-a55b:free","resultat":"ok","duree":29,"jetons":{"entree":22,"sortie":16}}
+{"quand":"2026-12-12T21:47:37.367Z","cmd":"sonder","travailleur":"kilo-muse","modele":"meta/muse-ember-1.1:free","resultat":"ok","duree":30,"jetons":{"entree":14,"sortie":143}}
+{"quand":"2026-12-12T21:47:38.102Z","cmd":"sonder","travailleur":"kilo","modele":"kilo-auto/free","resultat":"ok","duree":31,"jetons":{"entree":8,"sortie":158}}
+{"quand":"2026-12-12T21:47:39.565Z","cmd":"sonder","travailleur":"kilo-flint","modele":"recursive/flint-v1.1:free","resultat":"ok","duree":32,"jetons":{"entree":8,"sortie":204}}
+{"quand":"2026-12-12T21:50:46.141Z","cmd":"agir","travailleur":"kilo-cli","resultat":"ok","code":0,"duree":96,"dans":"<outils>\\essais\\kilo-agir","journal":"<depot>\\journal\\2026-12-12\\224909-kilo-cli.txt"}
+{"quand":"2026-12-12T21:52:57.887Z","cmd":"banc","tache":"calcul","travailleur":"horde","modele":"Qwen/Qwen4-35B-A3B","resultat":"ok","duree":3,"jetons":{"entree":44,"sortie":29}}
+{"quand":"2026-12-12T21:53:04.833Z","cmd":"banc","tache":"calcul","travailleur":"horde-qwen38","modele":"Qwen/Qwen3.8-Flash-Next","resultat":"ok","duree":10,"jetons":{"entree":32,"sortie":64}}
+{"quand":"2026-12-12T21:53:10.047Z","cmd":"banc","tache":"json","travailleur":"horde","modele":"Qwen/Qwen4-35B-A3B","resultat":"ok","duree":12,"jetons":{"entree":56,"sortie":16}}
+{"quand":"2026-12-12T21:53:11.909Z","cmd":"banc","tache":"json","travailleur":"horde-qwen38","modele":"Qwen/Qwen3.8-Flash-Next","resultat":"ok","duree":7,"jetons":{"entree":43,"sortie":73}}
+{"quand":"2026-12-12T21:53:14.029Z","cmd":"banc","tache":"code","travailleur":"horde","modele":"Qwen/Qwen4-35B-A3B","resultat":"ok","duree":4,"jetons":{"entree":52,"sortie":24}}
+{"quand":"2026-12-12T21:53:15.142Z","cmd":"banc","tache":"code","travailleur":"horde-qwen38","modele":"Qwen/Qwen3.8-Flash-Next","resultat":"ok","duree":3,"jetons":{"entree":39,"sortie":44}}
+{"quand":"2026-12-12T21:53:18.082Z","cmd":"banc","tache":"erreur","travailleur":"horde","modele":"Qwen/Qwen4-35B-A3B","resultat":"ok","duree":4,"jetons":{"entree":236,"sortie":40}}
+{"quand":"2026-12-12T21:53:20.599Z","cmd":"banc","tache":"erreur","travailleur":"horde-qwen38","modele":"Qwen/Qwen3.8-Flash-Next","resultat":"ok","duree":5,"jetons":{"entree":224,"sortie":138}}
+{"quand":"2026-12-12T21:53:22.234Z","cmd":"banc","tache":"relecture","travailleur":"horde","modele":"Qwen/Qwen4-35B-A3B","resultat":"echec","duree":4,"jetons":{"entree":155,"sortie":54},"reponse":"**15**\n\nLa boucle utilise `i <= t.length` au lieu de `i < t.length`, ce qui accède à un indice hors limites (`t[t.length]` vaut `undefined`, et `s += undefined` donne `NaN`)."}
+{"quand":"2026-12-12T21:53:30.070Z","cmd":"banc","tache":"calcul","travailleur":"kilo-nemotron","modele":"nvidia/nemotron-3.5-super-vl:free","resultat":"ok","duree":36,"jetons":{"entree":38,"sortie":112}}
+{"quand":"2026-12-12T21:53:33.026Z","cmd":"banc","tache":"relecture","travailleur":"horde-qwen38","modele":"Qwen/Qwen3.8-Flash-Next","resultat":"echec","duree":12,"jetons":{"entree":140,"sortie":132},"reponse":"\n\n11"}
+{"quand":"2026-12-12T21:54:04.738Z","cmd":"banc","tache":"json","travailleur":"kilo-nemotron","modele":"nvidia/nemotron-3.5-super-vl:free","resultat":"ok","duree":35,"jetons":{"entree":49,"sortie":214}}
+{"quand":"2026-12-12T21:54:48.446Z","cmd":"banc","tache":"code","travailleur":"kilo-nemotron","modele":"nvidia/nemotron-3.5-super-vl:free","resultat":"ok","duree":44,"jetons":{"entree":46,"sortie":335}}
+{"quand":"2026-12-12T21:55:37.128Z","cmd":"banc","tache":"erreur","travailleur":"kilo-nemotron","modele":"nvidia/nemotron-3.5-super-vl:free","resultat":"ok","duree":49,"jetons":{"entree":226,"sortie":145}}
+{"quand":"2026-12-12T21:56:16.622Z","cmd":"banc","tache":"relecture","travailleur":"kilo-nemotron","modele":"nvidia/nemotron-3.5-super-vl:free","resultat":"ok","duree":39,"jetons":{"entree":137,"sortie":549}}

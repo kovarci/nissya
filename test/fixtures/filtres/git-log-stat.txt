@@ -1,0 +1,238 @@
+commit 465f9ed647b4f5c8b80b2169009381918b661f35
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:25:36 2026 +0100
+
+    Ajoute une note dans stockage
+
+ lib/stockage.mjs | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit ee47c8fcf391fd5af3062dd5b974f6312e41917f
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:25:36 2026 +0100
+
+    Ajoute une note dans pause
+
+ lib/pause.mjs | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 67d1ebbdcb70238080f4226e987226745230be16
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:24:33 2026 +0100
+
+    Précise dans la compétence deleguer quand préférer lancer, resumer, relire et carte
+    
+    Chaque outil a son cas, ses limites (détail exact, contenu confidentiel,
+    commande qui ne rend pas la main) et le repli quand aucun travailleur
+    n'est disponible ou que la pause est posée.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ skill/deleguer/SKILL.md | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+commit 9df39146742f40f9950f887997f5f12ce59a6b95
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:24:19 2026 +0100
+
+    Range Freebuff parmi les agents non retenus
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit cecbdd200a3cd62e8c3ccdf2c273aeb375dda9ee
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:22:27 2026 +0100
+
+    Passe les faux serveurs des essais à un port éphémère
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ test/essai-banc.mjs | 35 ++++++++++++++++++-----------------
+ test/essai.mjs      | 44 ++++++++++++++++++++++----------------------
+ 2 files changed, 40 insertions(+), 39 deletions(-)
+
+commit db234f520551073aede836d6902e5b552b3d3ebe
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:21:46 2026 +0100
+
+    Fait suivre à meilleur l'ordre routé des agents
+    
+    Sans --via, meilleur et la reprise d'une décision prennent les agents du
+    profil agir dans l'ordre corrigé par les réussites récentes, comme agir.
+    Essai : l'agent qui échoue souvent passe après celui qui réussit.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ README.md           | 2 +-
+ lib/file.mjs        | 3 ++-
+ lib/pilotage.mjs    | 2 +-
+ nissya.mjs          | 2 +-
+ test/essai-file.mjs | 9 +++++++++
+ 5 files changed, 14 insertions(+), 4 deletions(-)
+
+commit 5b292bc6d94f79a7b2490f3ed49c812945dfcd16
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:16:56 2026 +0100
+
+    Documente dans l'exemple d'environnement les variables du crochet
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ env.exemple | 3 +++
+ 1 file changed, 3 insertions(+)
+
+commit a873e26d8095f5b04ddbbedcf52ecd7b4f6a7d6f
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:13:40 2026 +0100
+
+    Documente la pause, les décisions et le tableau dans le README et la compétence deleguer
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ README.md               | 29 ++++++++++++++++++++++++++---
+ skill/deleguer/SKILL.md |  2 +-
+ 2 files changed, 27 insertions(+), 4 deletions(-)
+
+commit a62411837c528b53e1f3cda2ae5ff69df7f5bf24
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:13:28 2026 +0100
+
+    Ajoute au tableau les décisions, la pause et des écritures protégées par un jeton
+    
+    - Décisions de la boîte (question, options, réponse, clôture) et pause avec durée et travailleurs visés ; la réponse relance l'agent en arrière-plan.
+    - Écritures : jeton TABLEAU_JETON en Bearer comparé en temps constant, JSON, même origine, corps de 16 Ko au plus, dix échecs par minute au plus.
+    - Lectures locales sans jeton ; toute requête distante ou passée par un proxy exige le jeton ; noms d'hôte d'un tunnel dans TABLEAU_HOTES, acceptés avec un jeton valide seulement ; écoute sur 127.0.0.1 seulement.
+    - Corrige l'affichage de la carte Économies.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ lib/tableau.html       | 290 +++++++++++++++++++++++++++++++++++++++++++------
+ lib/tableau.mjs        | 220 ++++++++++++++++++++++++++++++++-----
+ test/essai-tableau.mjs | 267 +++++++++++++++++++++++++++++++++++++++++----
+ 3 files changed, 696 insertions(+), 81 deletions(-)
+
+commit cfdb3677a32804b4b8e6b549e1ac41205a1f8a74
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:13:28 2026 +0100
+
+    Empêche la relance d'une décision close pendant l'attente d'une pause
+    
+    relancer relit la décision après l'attente de la reprise et la réserve de façon atomique : une décision close, déjà relancée ou répondue entre-temps n'est pas relancée une seconde fois.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ lib/decisions.mjs       |  5 +++++
+ lib/pilotage.mjs        |  6 ++++--
+ test/essai-pilotage.mjs | 14 ++++++++++++++
+ 3 files changed, 23 insertions(+), 2 deletions(-)
+
+commit 36b619a8b3f236a94b3ca5765499c99f3f4a6436
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sun Dec 13 10:13:07 2026 +0100
+
+    Le crochet reçoit le fichier de réglages de l'agent par --reglages
+    
+    Plus de chemin par défaut : --reglages <fichier> ou REGLAGES_AGENT (~ développé)
+    pour installer, retirer et etat. Le dossier du fichier doit exister. Les règles
+    deny et ask de Bash sont lues dans ce fichier, dans le dossier de même nom du
+    dossier courant et de ses parents, puis dans REGLAGES_AGENT_AUTRES ; un fichier
+    de règles inconnu, illisible ou mal formé empêche toute réécriture.
+    
+    Le script de vérification avec le vrai programme n'est plus suivi ; le README
+    consigne son résultat.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ README.md              |  15 ++--
+ lib/crochet.mjs        | 136 ++++++++++++++++++++-----------
+ nissya.mjs             |   4 +-
+ test/essai-crochet.mjs | 216 ++++++++++++++++++++++++++++++++++++-------------
+ test/verif-agent.mjs  |  88 --------------------
+ 5 files changed, 260 insertions(+), 199 deletions(-)
+
+commit fd74d0d672dee410a70ca5a2c2c5c51fc148b345
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:26:34 2026 +0100
+
+    Ajoute la pause globale, la boîte de décisions et l'escalade
+    
+    - pause / reprendre : drapeau _pause de journal/etat.json, testé avant chaque appel à un travailleur et par file executer ; code de sortie 5.
+    - Boîte journal/decisions.json : un agent qui s'arrête à sa question y crée une entrée (agir, meilleur, file) ; decisions et repondre relancent l'agent, en reprenant sa session quand sa CLI le permet (champ reprise), sinon avec un nouveau brief.
+    - Escalade : notification de bureau et POST ntfy sans le texte de la question ; reveiller ouvre l'agent de pilotage seulement s'il y a des décisions en attente.
+    - Écritures de etat.json et de la boîte sous verrou.
+    - Essais sans modèle : test/essai-pilotage.mjs et deux modes de faux.mjs.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ env.exemple             |   6 ++
+ lib/decisions.mjs       | 155 +++++++++++++++++++++++++++
+ lib/escalade.mjs        | 105 ++++++++++++++++++
+ lib/file.mjs            |  48 +++++++--
+ lib/pause.mjs           |  59 ++++++++++
+ lib/pilotage.mjs        | 165 ++++++++++++++++++++++++++++
+ lib/stockage.mjs        |  41 +++++++
+ nissya.config.json      |   3 +-
+ nissya.mjs              |  67 +++++++++---
+ test/essai-pilotage.mjs | 279 ++++++++++++++++++++++++++++++++++++++++++++++++
+ test/essai.mjs          |   4 +-
+ test/faux.mjs           |  17 ++-
+ 12 files changed, 923 insertions(+), 26 deletions(-)
+
+commit d2af63d66ae6185ddbd40105c39cdfe098446477
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:11:29 2026 +0100
+
+    Documente le crochet dans le README et la compétence deleguer
+    
+    Section Crochet : installation et retrait, liste blanche, commandes jamais
+    réécrites, permissions, délai, économies, vérification. Ligne dans le tableau
+    des commandes, étape facultative du démarrage, phrase au point 6 de la compétence.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ README.md               | 16 +++++++++++++++-
+ skill/deleguer/SKILL.md |  2 +-
+ 2 files changed, 16 insertions(+), 2 deletions(-)
+
+commit 6df3c10f68269a1e4fcb8e10c2b56d4e8eb9f166
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:11:23 2026 +0100
+
+    Lit les règles de permission des dossiers parents et vérifie le crochet avec le vrai programme
+    
+    Les règles deny et ask sont cherchées dans le dossier du projet annoncé aux
+    crochets et dans les dossiers parents du dossier courant (le dossier personnel
+    exclu). test/verif-agent.mjs lance le vrai programme contre un faux serveur
+    d'API local, sans modèle ni quota : commande réécrite avec son code de sortie,
+    règle deny respectée, commande hors liste laissée brute.
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ lib/crochet.mjs        | 10 +++++-
+ test/essai-crochet.mjs | 11 ++++---
+ test/verif-agent.mjs  | 88 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 104 insertions(+), 5 deletions(-)
+
+commit 51a812d8fadb4fc1a74d58213e7e29f066c61b6e
+Author: kovarci <281711080+kovarci@users.noreply.github.com>
+Date:   Sat Dec 12 23:06:37 2026 +0100
+
+    Ajoute le crochet qui passe les commandes bruyantes par lancer
+    
+    crochet installer | retirer | etat | reecrire : entrée PreToolUse (matcher Bash)
+    dans les réglages de l'agent, réécriture des tests, builds, linters et
+    installations de la liste blanche (crochet.commandes) en « lancer -- commande ».
+    Restent telles quelles : tube, redirection, chaîne, git, suppression, écriture,
+    options interactives, commandes visées par une règle deny ou ask. Le code de
+    sortie est celui de la commande ; ses économies se comptent à part (cmd crochet).
+    
+    Co-Authored-By: agent Sonnet 5.5 <noreply@anthropic.com>
+
+ lib/crochet.mjs        | 202 ++++++++++++++++++++++++++++++++++++++++
+ nissya.config.json     |  21 ++++-
+ nissya.mjs             |   8 +-
+ test/essai-crochet.mjs | 246 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 472 insertions(+), 5 deletions(-)

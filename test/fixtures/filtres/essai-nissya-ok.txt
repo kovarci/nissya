@@ -1,0 +1,364 @@
+OK   agir : bascule après quota, critère OK
+OK   agir : brief et rapport rangés hors du dossier
+OK   agir : travailleur en pause sauté (code 4)
+OK   agir : décision requise (code 3)
+OK   texte : serveur mort sauté, réponse du suivant
+OK   liste : non configuré compté sans détail
+OK   journal
+OK   agir : quota cité par le travail, pas en fin de sortie : échec sans pause
+OK   agir : quota suivi d'une pile d'appels : pause
+OK   1 usage OpenAI : jetons, modèle, économie
+OK   1 usageMetadata Gemini : jetons
+OK   2 limite rpj atteinte (estimée)
+OK   10 statut : reste rpj
+OK   3 --discret : seul f-priv répond
+OK   4 contexte trop petit : sauté
+OK   5 cache : pas d'appel, journal « cache »
+OK   5 --sans-cache : appel réel
+OK   5 cache périmé purgé à l'écriture, récent gardé
+OK   journal : sorties de plus de 30 jours purgées, récentes, cache et journal.jsonl gardés
+OK   6 resumer : profil resumer, coupe 20/80, consigne
+OK   7 relire : diff et fichier non suivi
+OK   8 carte : exclusions, binaire, gros cité, affichage entier, --sortie
+OK   9 brief nouveau : gabarit, sans écraser
+OK   base : {VARIABLE} remplacée
+OK   base : variable absente signalée
+OK   limites : ligne meilleur non comptée
+OK   resumer : ligne géante coupée, début et fin gardés
+OK   reprise : un 503 passager est repris
+OK   reprise : 503 durable, une seule reprise, aucune pause
+OK   quota : Retry-After de 2 s, pause courte (pas une heure)
+OK   compte : limite rpj partagée entre les modèles du compte
+OK   compte : un 429 « per day » met tout le compte en pause
+OK   compte : un 429 sans « day » ne pause que le modèle
+OK   config : chaque travailleur a entraine, source, modèle, un nom de 16 caractères au plus
+OK   config : chaque nom de profil existe, video seulement en type gemini
+OK   config : chaque variable dans env.exemple et le README
+OK   option inconnue refusée
+OK   option sans valeur refusée
+OK   aide : code 0
+OK   texte --fichier - : lit l'entrée standard
+OK   resumer - : lit l'entrée standard
+OK   agir : dossier absent signalé
+OK   journal : ligne corrompue ou sans cmd tolérée, économie du jour
+OK   cache : un autre modèle ne sert pas la réponse gardée
+OK   sonder : ok, erreur, quota et sautés, une ligne chacun (code 1)
+OK   sonder : journalisé, quota mis en pause
+OK   sonder : sans cache, code 0 si tout répond ; par défaut ni agents ni désactivés
+OK   cli texte : réponse lue dans .nissya-reponse.md, dossier temporaire supprimé
+OK   cli texte : journal, jetons estimés (caractères / 4), économie
+OK   cli texte : cache
+OK   cli texte : à défaut de fichier, sortie standard nettoyée
+OK   cli texte : absent = non installé
+OK   cli : variables env passées, {VAR} lue dans l'environnement
+OK   cli : variable de env absente = travailleur sauté
+OK   cli texte : quota dans les dernières lignes, pause puis suivant
+OK   cli texte : délai dépassé, erreur sans pause
+OK   cli texte : pas utilisé par agir
+OK   sonder : un travailleur cli texte est sondé, un agent reste exclu
+OK   statut : cli texte affiché comme texte
+OK   cli agent refusé comme travailleur texte
+OK   lancer : sortie courte entière, ordre stdout/stderr, une ligne au journal, aucun appel
+OK   lancer : sortie complète dans le dossier du jour du journal
+OK   lancer : sortie longue, code de la commande, erreurs numérotées, répétition fusionnée, 15 dernières lignes
+OK   lancer --lignes : sortie entière si elle tient
+OK   lancer : 20 lignes d'erreur au plus
+OK   lancer : délai dépassé, code 124
+OK   lancer --resumer : résumé du travailleur à la place des erreurs, 15 dernières lignes, une ligne de journal
+OK   lancer --resumer : sans travailleur, rapport local
+OK   lancer sans commande : erreur
+OK   banc : réponses justes 5/5, fausses 0/5, code 1
+OK   banc : bac à sable du code (pas de sortie du processus)
+OK   banc : banc.json garde le dernier résultat par travailleur et tâche
+OK   banc : chaque essai au journal (commande, tâche, résultat)
+OK   banc --taches : seulement les tâches demandées
+OK   banc : tâche inconnue refusée
+OK   banc : code qui boucle arrêté par le délai
+OK   banc agents : agir dans un dossier temporaire, critère node -e
+OK   banc sans --via : travailleurs texte actifs seulement, pas les agents
+OK   routage : statut donne l'ordre corrigé et les réussites
+OK   routage : le meilleur score répond d'abord
+OK   routage "ordre" : ordre de la config
+OK   routage : --via garde son ordre
+tout est vert
+OK   réécrit : npm test devient lancer
+OK   réécrit : arguments et -- conservés
+OK   réécrit : entrée en début de mot (build*), sous-commande exacte sinon
+OK   réécrit : guillemets doubles gardés tels quels
+OK   réécrit : guillemet simple dans une chaîne protégé pour bash
+OK   réécrit : 2>&1 final retiré (lancer réunit déjà les deux flux)
+OK   réécrit : cd dossier && commande garde le cd dans le shell
+OK   délai : un peu sous celui de l'outil Bash, au moins 5 s
+OK   chemin de nissya avec un caractère spécial : entre guillemets simples
+OK   jamais réécrit : tube, redirection, chaîne, substitution, variable, git, rm, écriture, interactif, publication, déjà nissya
+OK   toutes les commandes refusées disent pourquoi
+OK   espaces autour : commande rognée
+OK   commande trop longue laissée
+OK   liste blanche vide ou absente : rien n'est réécrit
+OK   crochet.actif false : rien n'est réécrit
+OK   liste blanche personnalisée (mot, plusieurs mots, début de mot)
+OK   une entrée plus longue que la commande ne la couvre pas
+OK   git, rm et le reste de la liste noire restent exclus même listés
+OK   crochet.exclure ajoute des options exclues
+OK   configuration livrée : section crochet avec une liste blanche
+OK   configuration livrée : npm test, build, install, cargo, pytest, tsc, go test, dotnet
+OK   configuration livrée : ni serveur, ni exécution, ni surveillance, ni git
+OK   fichier de réglages : --reglages, sinon REGLAGES_AGENT ; ~ développé ; chemin absolu ; aucune valeur par défaut
+OK   règles lues : deny et ask de Bash (fichier indiqué et local du projet), pas allow ni les autres outils ; le fichier indiqué compte une seule fois
+OK   deny « cargo install:* » : cargo install laissé (même avec des espaces en trop), cargo test réécrit
+OK   ask « npm install * » : npm install laissé ; npm test (allow) réécrit
+OK   deny du projet (pytest) : laissé, même depuis un sous-dossier ; hors du projet : réécrit
+OK   règles du projet : dossier de même nom que celui du fichier indiqué (autre : make visé, pytest non ; agent : l'inverse)
+OK   REGLAGES_AGENT_AUTRES : règles de ces fichiers aussi (un fichier absent est ignoré)
+OK   REGLAGES_AGENT_AUTRES : un fichier illisible : rien n'est réécrit
+OK   sans REGLAGES_AGENT_AUTRES : seules les règles du fichier indiqué et du projet
+OK   règle « Bash » seule : rien n'est réécrit
+OK   règle Bash(*) : rien n'est réécrit
+OK   joker dans le premier mot : npm visé
+OK   règle sans « :* » : commande entière ; joker au milieu
+OK   sans fichier de réglages connu : rien n'est réécrit, les règles ne se lisent pas
+OK   règles illisibles ou mal formées : erreur de lecture, et rien n'est réécrit
+OK   fichier indiqué introuvable : rien n'est réécrit
+OK   fichiers vides : aucune règle, la commande est réécrite
+OK   crochet : hookSpecificOutput.updatedInput.command, autres champs gardés, aucune décision de permission
+OK   crochet : rien pour un autre outil, une commande hors liste, un arrière-plan, un autre événement
+OK   crochet : entrée vide, illisible ou sans commande : rien, sans erreur
+OK   crochet : délai de l'outil Bash par défaut (120 s) ou BASH_DEFAULT_TIMEOUT_MS
+OK   crochet : NISSYA_CROCHET=0 coupe tout
+OK   crochet : configuration absente : rien
+OK   installer : sans réglages, crée l'entrée PreToolUse (matcher Bash) avec --reglages, sans sauvegarde
+OK   installer : déjà installé, rien réécrit, pas de sauvegarde
+OK   retirer : ne laisse ni entrée ni hooks vide, sauvegarde faite
+OK   retirer : absent, rien à faire, pas de nouvelle sauvegarde
+OK   installer : réglages existants conservés (clés, crochets Edit, Bash et Stop), un crochet de plus
+OK   installer : retrait de 4 espaces conservé, sauvegarde identique à l'original, avis sur l'autre crochet Bash
+OK   retirer : revient exactement aux réglages d'origine, sans toucher aux autres crochets
+OK   installer : nissya déplacé, chemin mis à jour sans doublon ; état signalait l'ancien chemin
+OK   installer : ancienne commande sans --reglages mise à jour sans doublon ; état la signalait
+OK   installer : fins de ligne CRLF conservées
+OK   installer : JSON invalide refusé, réglages et sauvegardes intacts
+OK   installer : hooks mal formé refusé, réglages et sauvegardes intacts
+OK   installer : PreToolUse mal formé refusé, réglages et sauvegardes intacts
+OK   installer : racine inattendue refusé, réglages et sauvegardes intacts
+OK   retirer : JSON invalide refusé, intact
+OK   installer : dossier du fichier indiqué absent : refusé, rien créé
+OK   installer : un dossier à la place du fichier : refusé
+OK   installer : fichier absent dans un dossier existant : créé
+OK   installer sans fichier de réglages : refus (code 1), message d'usage, rien écrit
+OK   retirer sans fichier de réglages : refus (code 1), message d'usage, rien écrit
+OK   état sans fichier de réglages : le dit, continue (liste blanche, économies), code 0
+OK   REGLAGES_AGENT : installer l'utilise quand --reglages manque
+OK   --reglages l'emporte sur REGLAGES_AGENT
+OK   état : absent des réglages, liste blanche comptée, aucune économie
+OK   état : installé, aucune règle de permission, économies du crochet seulement (total et jour)
+OK   état « commande » : essai à blanc, réécrite
+OK   état « commande » : essai à blanc, laissée avec sa raison
+OK   état : une règle deny est vue (commande laissée, règle comptée)
+OK   état « commande » : règles illisibles, le dit et ne réécrit rien
+OK   état « commande » sans fichier de réglages : resterait telle quelle
+OK   sous-commande inconnue ou absente : usage, code 1
+OK   ligne de commande : crochet reecrire --reglages répond le JSON attendu, rien d'autre sur stdout
+OK   ligne de commande : sans --reglages, REGLAGES_AGENT désigne le fichier
+OK   ligne de commande : --reglages l'emporte ; une règle deny dans ce fichier : stdout vide, code 0
+OK   ligne de commande : fichier de réglages introuvable : rien n'est réécrit, stdout vide, code 0
+OK   ligne de commande : commande hors liste, entrée illisible ou vide : stdout vide, code 0
+OK   ligne de commande : --reglages sans valeur : erreur, code 1
+OK   commande réécrite exécutée par bash : code de la commande, en-tête, erreurs, fin de sortie, sortie complète au journal
+OK   sortie complète gardée dans le journal du jour
+OK   journal : une ligne « crochet » (pas « lancer »), code, économie positive, aucun appel de modèle
+OK   cd dossier && commande : la commande tourne dans le dossier, sortie courte entière
+OK   tableau : économies par commande « crochet », total et jour comptés
+OK   ligne de commande : crochet etat compte les économies du crochet
+OK   ligne de commande : crochet installer --reglages écrit les réglages (chemins de nissya.mjs et du fichier, sans antislash)
+OK   commande installée exécutée par bash : répond la même réécriture, rien d'autre sur stdout
+OK   ligne de commande : crochet retirer
+OK   ligne de commande : crochet seul affiche l'usage, code 1
+OK   lancer sans --crochet : toujours noté « lancer »
+tout est vert
+OK   meilleur : arbre non propre refusé
+OK   meilleur : aucun travailleur (code 4)
+OK   meilleur : aucun critère passé (code 2)
+OK   meilleur : le travailleur 42 gagne, code 0
+OK   meilleur : fichier appliqué dans le dépôt
+OK   meilleur : worktrees retirés
+OK   meilleur : journalisé
+OK   meilleur : sans --via, l'ordre routé passe w-42 avant w-zero
+OK   file : deux tâches en attente
+OK   file : deux tâches finies en code 0
+OK   file : verrou retiré
+OK   file etat : une ligne par tâche
+OK   file etat : tâche orpheline vue interrompue
+OK   file executer : orpheline notée interrompue, pas relancée
+OK   file relancer : remise en attente, refusée si déjà en attente ou introuvable
+OK   file relancer puis executer : finie en code 0
+file : tout est vert
+OK   question : les puces du bloc Rapport qui suit ne sont pas des options
+OK   question : options numérotées sans étiquette
+OK   question : liste espacée d'une ligne vide entre options, fermée avant le bloc suivant
+OK   question : sans option, le bloc Rapport n'est pas la question
+OK   question : une seule puce n'est pas une liste d'options, elle reste dans la question
+OK   pause : durée illisible refusée (code 1)
+OK   pause : travailleur inconnu refusé (code 1)
+OK   texte : première réponse, appel du travailleur
+OK   pause --duree 2h : drapeau _pause, échéance dans 2 h, tous les travailleurs
+OK   statut : pause globale et état des travailleurs
+OK   agir en pause : code 5, aucun appel
+OK   agir en pause, plusieurs travailleurs : code 5 (pas 4), pas de repli
+OK   texte en pause : une réponse du cache est servie
+OK   texte en pause : sans cache, code 5
+OK   decisions en pause : liste et pause affichée
+OK   file executer en pause : attend, la tâche reste en attente
+OK   reprendre : code 0, drapeau levé
+OK   file executer : reprend après reprendre et finit la tâche
+OK   reprendre sans pause : sans effet, code 0
+OK   agir après la reprise : critère passé, code 0
+OK   pause partielle : le travailleur visé seul, code 5
+OK   pause partielle : le travailleur visé est sauté, l'autre travaille
+OK   statut : pause partielle visible
+OK   pause échue : ignorée
+OK   statut : pause échue non affichée
+OK   pause de quota conservée par pause puis reprendre
+OK   agir : décision requise, code 3, une entrée dans la boîte
+OK   décision : question, options, dossier, travailleur, commande
+OK   décision : le brief d'origine est gardé, critère non lancé
+OK   décision : le compte rendu dit comment répondre
+OK   notification de bureau : une seule, le nombre de décisions, ni question ni chemin
+OK   ntfy : sans sujet, aucun envoi
+OK   decisions : la décision, sa question, ses options et la commande de réponse
+OK   repondre : sans identifiant, inconnu ou sans réponse refusés (code 1)
+OK   ntfy : un POST vers le sujet, le nombre seulement
+OK   decisions clore : close sans relance
+OK   decisions clore : déjà close refusé
+OK   repondre en pause : réponse gardée, relance refusée (code 5)
+OK   decisions : une réponse non relancée est signalée
+OK   repondre après la reprise : relance en nouveau brief, critère passé, décision close
+OK   relance : le brief reprend l'ancien, la question et la réponse
+OK   repondre : une décision traitée ne se relance pas
+OK   repondre : dossier disparu, code 1, la réponse reste enregistrée
+OK   repondre : réessai possible une fois le dossier revenu
+OK   repondre --attendre : décision close pendant la pause, pas relancée (code 1)
+OK   agir (agent qui sait reprendre) : décision avec la session du dossier, pas celle d'un autre
+OK   repondre : reprise de la session, arguments de reprise.args avec la session
+OK   file : la tâche attend sa décision (statut decision), pas finie
+OK   file etat : l'identifiant de la décision
+OK   file relancer : refusé tant que la décision attend
+OK   repondre : la tâche de la file devient finie
+OK   decisions clore : la tâche liée est finie en code 3
+OK   meilleur : deux agents posent la même question, une seule décision, code 3
+OK   meilleur : dépôt resté propre, worktrees retirés
+OK   repondre : meilleur relancé avec la réponse, diff appliqué, code 0
+OK   notification : deux décisions de suite, une seule notification
+OK   reveiller : sans décision en attente, rien ne s'ouvre
+OK   reveiller : sans REVEIL_COMMANDE, refusé (code 1)
+OK   reveiller : ouvre un terminal avec la commande de pilotage, le prompt lu dans un fichier
+OK   reveiller : aucune question sur la ligne de commande ; le prompt les donne comme données
+OK   reveiller : pas deux fenêtres pour les mêmes décisions
+OK   reveiller --encore : rouvre
+pilotage : tout est vert
+OK   jour de w1 : 3 appels, 2 ok, 1 cache
+OK   jetons et durée moyenne de w1
+OK   restant w1 (rpj 10-2, tpj 1000-165)
+OK   restant nul sans limite
+OK   pause de w2 visible
+OK   décisions de la boîte non closes, en attente d'abord
+OK   décision : question, options, dossier, session, lien de sortie
+OK   décision répondue : réponse visible ; relance vivante : mode et début, sans pid
+OK   pause globale absente, écriture possible
+OK   dernières : plus récente d'abord
+OK   dernières : sortie purgée sans lien, sortie présente avec lien
+OK   économies 132
+OK   économies : jour, 7 j, 30 j, total (sans meilleur, sans négatif)
+OK   économies par commande
+OK   économies par travailleur (triés)
+OK   ratio orchestrateur 7 j (132 / 63)
+OK   activité : 14 jours, aujourd'hui sans la ligne meilleur
+OK   orchestrateur disponible
+OK   doublons d'id comptés une fois
+OK   par projet
+OK   par modèle
+OK   page servie en 200
+OK   page : aucune ressource externe, aucun balisage en chaîne
+OK   page : en-têtes de sécurité (CSP, nosniff)
+OK   page : les scripts se compilent
+OK   journal hors dossier refusé (403)
+OK   journal valide servi
+OK   traversée de chemin refusée
+OK   route inconnue : 404
+OK   hôte étranger refusé (rebond DNS), avec ou sans jeton, page comprise
+OK   localhost accepté, majuscules comprises
+OK   requête locale : lecture sans jeton
+OK   chacun des 10 en-têtes de proxy rend la requête non locale : jeton exigé (401)
+OK   en-tête de proxy : avec le bon jeton, lecture permise
+OK   en-tête de proxy : /journal exige aussi le jeton
+OK   en-tête de proxy : la page reste servie (aucune donnée)
+OK   requête distante avec un jeton faux : 401 et en-tête www-authenticate
+OK   requête distante sans schéma Bearer : 401
+OK   TABLEAU_HOTES avec jeton valide : page servie, données sous jeton
+OK   hôte absent de TABLEAU_HOTES refusé même avec le jeton
+OK   écriture sans jeton : 401
+OK   écriture avec un jeton faux : 401
+OK   écriture avec un autre schéma d'authentification : 401
+OK   écriture refusée : rien n'est écrit
+OK   mauvais type de contenu : 415
+OK   type de contenu absent ou formulaire : 415
+OK   corps de plus de 16 Ko : 413
+OK   mauvaise origine : 403
+OK   écritures refusées : rien n'est écrit
+OK   pause, JSON illisible : 400
+OK   pause, tableau JSON : 400
+OK   pause, null : 400
+OK   pause, durée illisible : 400
+OK   pause, durée nulle : 400
+OK   pause, durée trop longue : 400
+OK   pause, durée d'un autre type : 400
+OK   pause, travailleur inconnu : 400
+OK   pause, via en texte : 400
+OK   pause, via : nom du prototype : 400
+OK   pause, via : nombre : 400
+OK   requêtes illisibles : rien n'est écrit
+OK   méthodes et routes : 405, 404
+OK   pause 2 h : clé _pause de etat.json
+OK   pause : la pause de quota de w2 est préservée
+OK   pause visible dans /api/etat : échéance, texte, travailleurs
+OK   pause : w2 garde sa pause de quota, aucun faux travailleur
+OK   pause partielle sans durée : via, sans échéance
+OK   pause d'un nombre de minutes, via vide : générale
+OK   reprise : _pause disparaît, la pause de quota reste
+OK   reprise : /api/etat sans pause
+OK   reprise sans pause en cours : 200, corps vide et origine identique acceptés
+OK   réponse à une décision inconnue : 404
+OK   pas de recherche par préfixe : 404
+OK   réponse absente : 400
+OK   réponse vide : 400
+OK   réponse d'un autre type : 400
+OK   réponse trop longue : 400
+OK   réponses refusées : la boîte est intacte
+OK   réponse par numéro : statut reponse, option et texte enregistrés
+OK   relance : node nissya.mjs repondre <id> --attendre (fichier d'essai)
+OK   réponse à une décision déjà répondue : 409, aucune relance, réponse inchangée
+OK   décision répondue, en relance, à relance morte, close : 409
+OK   deux réponses simultanées : un 200, un 409, une seule relance
+OK   réponse sous pause générale : enregistrée, attend la reprise, texte libre
+OK   /api/etat : réponses visibles, pause visible
+OK   clore : décision close, raison tableau, aucune relance
+OK   clore deux fois, clore une relance en cours : 409
+OK   clore une décision répondue mais non relancée : permis
+OK   /api/etat : décisions closes retirées, réponses d'abord
+OK   le tableau n'a pas touché aux autres clés de etat.json
+OK   écoute 127.0.0.1 seulement : l'adresse du réseau local ne répond pas
+OK   sans jeton valide : lecture locale permise, écriture non possible
+OK   sans jeton valide : avertissement au démarrage, TABLEAU_HOTES ignoré
+OK   sans jeton valide : écriture refusée (403, écriture désactivée)
+OK   sans jeton valide : écriture refusée même sans en-tête
+OK   sans jeton valide : rien n'est écrit
+OK   sans jeton valide : TABLEAU_HOTES sans effet (403)
+OK   sans jeton valide : requête distante refusée pour les données (403), page servie
+OK   requêtes sans jeton : 401, jamais comptées comme échecs
+OK   10 jetons faux (écritures et lectures distantes) : 401
+OK   11e requête avec le bon jeton : 429 et retry-after
+OK   limite atteinte : 429 aussi pour un jeton faux, une lecture distante, une écriture refusée sur la forme
+OK   limite atteinte : la page et la lecture locale restent servies
+OK   sans HISTORIQUE_AGENT : indisponible
+OK   le jeton n'apparaît dans aucune sortie des serveurs
+tout est vert
+tout est vert

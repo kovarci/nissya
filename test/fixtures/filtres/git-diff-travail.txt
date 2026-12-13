@@ -1,0 +1,441 @@
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/banc.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/crochet.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/decisions.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/escalade.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/file.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/pause.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/pilotage.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/stockage.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'lib/tableau.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'nissya.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/essai-banc.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/essai-crochet.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/essai-file.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/essai-pilotage.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/essai-tableau.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/essai.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/faux.mjs', LF will be replaced by CRLF the next time Git touches it
+diff --git a/README.md b/README.md
+index 308c248..65bb54c 100644
+--- a/README.md
++++ b/README.md
+@@ -46,12 +46,12 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
+ - `--discret` ne garde que les travailleurs marqués `"entraine": false` : `opencode` et `opencode-texte` (modèle sans rétention), `zai` et `zai-45` (Z.ai exclut l'entraînement sur le contenu de l'API), et `ovhcloud` s'il est réactivé ; les autres entraînent (`true`) ou ne le disent pas (`null`).
+ - Cache : la clé contient la commande, les modèles des travailleurs visés et la demande : changer un modèle dans la config sert une réponse neuve. Les réponses de `texte`, `resumer`, `relire`, `carte` et `video` sont gardées `cache_heures` heures (24 par défaut) dans `journal/cache/`, puis supprimées à la prochaine écriture ; `--sans-cache` force l'appel.
+ - `agir` écrit le brief dans `.nissya-brief.md`, lance l'agent en mode non interactif, lit son rapport `.nissya-rapport.md`, puis range les deux dans le journal. Avec `--critere`, un échec renvoie la fin de sortie au travailleur suivant. Un travailleur qui a besoin d'une décision écrit « Décision requise » : code 3. Champ `env` d'un agent : variables ajoutées à son environnement, `{VAR}` lue dans le nôtre (`goose` reçoit `GEMINI_API_KEY` sous le nom `GOOGLE_API_KEY`) ; une variable absente fait sauter l'agent.
+-- Travailleur texte en ligne de commande (`"type": "cli"`, `"mode": "texte"`, par exemple `opencode-texte`) : il sert `texte`, `resumer`, `relire` et `carte`, pas `video` ni `agir`. nissya crée un dossier temporaire vide, y écrit la demande complète dans `.nissya-demande.md`, lance la commande dans ce dossier, lit la réponse dans `.nissya-reponse.md` (à défaut, la sortie standard sans codes de couleur) puis supprime le dossier. Mêmes règles que les autres : absent = « non installé », délai (`delai`, 300 s par défaut), quota cherché dans les dernières lignes puis pause, jetons estimés (caractères / 4), cache, journal. `sonder` le sonde, `statut` l'affiche comme texte.
+-- `lancer` exécute une commande dans le dossier courant (shell ; une commande avec espaces ou opérateurs se passe en un seul argument entre guillemets) et garde sa sortie complète (stdout et stderr dans l'ordre) dans `journal/AAAA-MM-JJ/`. Lignes d'erreur : error, erreur, fail, échec, panic, exception, traceback, assert, ✗, ✖, not ok (numérotées, 20 au plus, répétitions consécutives fusionnées). Sans `--resumer`, aucun modèle n'est appelé : pas de clé nécessaire. Avec, le profil `resumer` lit la sortie complète ; sans travailleur disponible, rapport local. L'économie notée est celle des jetons de la sortie non affichés.
++- Travailleur texte en ligne de commande (`"type": "cli"`, `"mode": "texte"`, par exemple `opencode-texte`) : il sert `texte`, `resumer`, `relire` et `carte`, pas `video` ni `agir`. nissya crée un dossier temporaire vide, y écrit la demande complète dans `.nissya-demande.md`, lance la commande dans ce dossier, lit la réponse dans `.nissya-reponse.md` (à défaut, la sortie standard sans codes de couleur) puis supprime le dossier. Mêmes règles que les autres : absent = « non installé », délai (`delai`, 300 s par défaut), quota cherché dans les dernières lignes puis pause, jetons estimés estimés (caractères / 4), cache, journal. `sonder` le sonde, `statut` l'affiche comme texte.
++- `lancer` exécute une commande dans le dossier courant (shell ; une commande avec espaces ou opérateurs se passe en un seul argument entre guillemets) et garde sa sortie complète (stdout et stderr dans l'ordre) dans `journal/AAAA-MM-JJ/`. Lignes d'erreur : error, erreur, fail, échec, panic, exception, traceback, assert, ✗, ✖, not ok (numérotées, 20 au plus, répétitions consécutives fusionnées). Sans `--resumer`, aucun modèle n'est appelé : pas de clé nécessaire. Avec, le profil `resumer` lit la sortie complète ; sans travailleur disponible, rapport local. L'économie notée est celle des jetons estimés de la sortie non affichés.
+ - `meilleur` exige un arbre git propre ; ses worktrees temporaires sont retirés à la fin. Sans `--via`, il prend ses N agents dans l'ordre du profil `agir` corrigé par le routage (voir plus haut) ; avec `--via`, dans l'ordre donné.
+ - `file` : une tâche restée en cours quand son exécuteur s'est arrêté (plantage, redémarrage) est notée `interrompue` et n'est jamais relancée seule ; `file relancer <id>` la remet en attente.
+-- `journal/journal.jsonl` garde une ligne par appel (jetons, durée, économie estimée ; `journal` en donne le total du jour, et ignore une ligne corrompue) ; la console n'affiche que l'essentiel. Les sorties complètes vont dans `journal/AAAA-MM-JJ/` : un dossier de plus de `journal_jours` jours (30 par défaut, `0` : jamais) est supprimé à la sortie suivante ; `journal.jsonl` est gardé.
+-- Économie estimée : jetons traités par le travailleur moins ceux affichés au chef (caractères / 4 quand le fournisseur ne renvoie pas `usage`).
++- `journal/journal.jsonl` garde une ligne par appel (jetons estimés, durée, économie estimée ; `journal` en donne le total du jour, et ignore une ligne corrompue) ; la console n'affiche que l'essentiel. Les sorties complètes vont dans `journal/AAAA-MM-JJ/` : un dossier de plus de `journal_jours` jours (30 par défaut, `0` : jamais) est supprimé à la sortie suivante ; `journal.jsonl` est gardé.
++- Économie estimée : jetons estimés traités par le travailleur moins ceux affichés au chef (caractères / 4 quand le fournisseur ne renvoie pas `usage`).
+ 
+ ## Pause et décisions
+ 
+@@ -67,17 +67,17 @@ Principe repris d'Agent Autoloop (MIT) : l'agent s'arrête à sa question, aucun
+ 
+ `node nissya.mjs tableau` sert une page sur `http://127.0.0.1:4321/` (hôte local seulement), en un seul fichier sans ressource externe : thème clair ou sombre (suit le système, bouton pour changer), adaptée au téléphone. Sans `TABLEAU_JETON` dans `.env`, elle reste en lecture seule.
+ 
+-- Bandeau d'alerte si une décision attend, indicateurs du jour (appels, jetons, économie, fournisseurs disponibles).
++- Bandeau d'alerte si une décision attend, indicateurs du jour (appels, jetons estimés, économie, fournisseurs disponibles).
+ - Décisions en attente (question, options, dossier, agent) avec un champ de réponse : la réponse est enregistrée, puis l'agent est relancé en arrière-plan (sortie dans `journal/decisions/<id>.log`) ; une décision peut aussi être close sans relance. Pause (durée, travailleurs visés) et reprise ; la pause en cours est affichée.
+ - Activité des 14 derniers jours par résultat (réussi, cache, quota, échec), économies estimées.
+-- La carte Économies affiche les jetons économisés (aujourd'hui, 7 jours, 30 jours, total), leur répartition par commande et par travailleur et, si HISTORIQUE_AGENT est défini, leur part de la consommation de l'orchestrateur sur 7 jours. Estimation : jetons traités par le travailleur moins ceux affichés à l'orchestrateur.
+-- Fournisseurs en cartes : état, pause et sa raison, jauges de requêtes et de jetons du jour, répartition des résultats, durée moyenne ; filtres (utilisables, disponibles, en pause, à configurer) et recherche.
++- La carte Économies affiche les jetons estimés économisés (aujourd'hui, 7 jours, 30 jours, total), leur répartition par commande et par travailleur et, si HISTORIQUE_AGENT est défini, leur part de la consommation de l'orchestrateur sur 7 jours. Estimation : jetons traités par le travailleur moins ceux affichés à l'orchestrateur.
++- Fournisseurs en cartes : état, pause et sa raison, jauges de requêtes et de jetons estimés du jour, répartition des résultats, durée moyenne ; filtres (utilisables, disponibles, en pause, à configurer) et recherche.
+ - Dernières délégations ; « Sortie » ouvre la sortie complète dans un tiroir (Échap pour fermer, bouton Copier).
+ - Avec `HISTORIQUE_AGENT` (dans `.env`), consommation de l'orchestrateur par jour, par projet et par modèle (le cache lu n'est pas tracé, il écraserait l'échelle). Pour agent Code : `HISTORIQUE_AGENT=~/.agent/projects`.
+ 
+ Actualisation toutes les 30 s ; le bouton du haut force un rafraîchissement.
+ 
+-**Écritures.** Pause, reprise, réponse et clôture exigent `TABLEAU_JETON` (16 caractères au moins, à inventer) dans l'en-tête `Authorization: Bearer`, comparé en temps constant ; la page le demande une fois et le garde dans le navigateur, jamais dans l'adresse. Une écriture doit aussi venir de la même origine, en JSON, 16 Ko au plus ; au plus dix jetons faux par minute, ensuite code 429. Qui détient le jeton peut faire exécuter des instructions par des agents qui approuvent tout : le garder secret et ne l'utiliser qu'en HTTPS.
++**Écritures.** Pause, reprise, réponse et clôture exigent `TABLEAU_JETON` (16 caractères au moins, à inventer) dans l'en-tête `Authorization: Bearer`, comparé en temps constant ; la page le demande une fois et le garde dans le navigateur, jamais dans l'adresse. Une écriture doit aussi venir de la même origine, en JSON, 16 Ko au plus ; au plus dix jetons estimés faux par minute, ensuite code 429. Qui détient le jeton peut faire exécuter des instructions par des agents qui approuvent tout : le garder secret et ne l'utiliser qu'en HTTPS.
+ 
+ **Depuis le téléphone.** nissya n'écoute que sur `127.0.0.1` et n'embarque aucun tunnel : il faut en fournir un (Tailscale, Cloudflare Tunnel…) vers `127.0.0.1:4321`, qui garde le nom d'hôte d'origine (ne pas le remplacer par `localhost`), puis déclarer ce nom dans `TABLEAU_HOTES` (séparés par des virgules ; ignoré sans jeton valide). Une requête qui n'est pas locale (autre nom d'hôte, ou en-têtes de proxy) exige le jeton, lectures comprises ; la page elle-même ne contient aucune donnée.
+ 
+@@ -86,7 +86,7 @@ Actualisation toutes les 30 s ; le bouton du haut force un rafraîchissement.
+ `node nissya.mjs crochet installer --reglages ~/.agent/settings.json` ajoute à ce fichier de réglages de agent Code un crochet `PreToolUse` sur l'outil Bash : une commande bruyante est réécrite en `node …/nissya.mjs lancer --crochet -- '<commande>'`. Le chef lit le code de sortie, les lignes d'erreur et la fin ; la sortie complète reste dans le journal ; aucun modèle n'est appelé. Idée de RTK (rtk-ai/rtk, Apache-2.0), recodée sans dépendance.
+ 
+ - Fichier de réglages : `--reglages <fichier>`, ou `REGLAGES_AGENT` dans `.env` (`~` développé), pour `installer`, `retirer` et `etat` ; nissya ne devine aucun chemin. Le dossier du fichier doit exister (une faute de frappe est refusée), le fichier est créé s'il manque. Sans fichier connu, `installer` et `retirer` refusent, `etat` le dit et le crochet ne réécrit rien. La commande installée est `node …/nissya.mjs crochet reecrire --reglages "<fichier>"`.
+-- `installer` fusionne sans rien détruire (autres réglages et crochets intacts), garde une copie `<fichier>.bak-AAAA-MM-JJ-HHMMSS`, ne fait rien si le crochet est déjà là et met la commande à jour si nissya a changé de dossier. `retirer` n'enlève que ce crochet. `etat` dit s'il est installé, les règles de permission lues, la taille de la liste blanche et les jetons épargnés ; `etat "npm test"` dit, à blanc, ce qu'il ferait d'une commande. Les sessions déjà ouvertes gardent leurs crochets : les relancer.
++- `installer` fusionne sans rien détruire (autres réglages et crochets intacts), garde une copie `<fichier>.bak-AAAA-MM-JJ-HHMMSS`, ne fait rien si le crochet est déjà là et met la commande à jour si nissya a changé de dossier. `retirer` n'enlève que ce crochet. `etat` dit s'il est installé, les règles de permission lues, la taille de la liste blanche et les jetons estimés épargnés ; `etat "npm test"` dit, à blanc, ce qu'il ferait d'une commande. Les sessions déjà ouvertes gardent leurs crochets : les relancer.
+ - Liste blanche : `crochet.commandes` de `nissya.config.json`, des débuts de commande mot à mot (`cargo test`) ; un mot qui finit par `*` est un début de mot (`npm run build*`). Livrée : npm, pnpm, yarn et bun (test, build, lint, install), tsc, eslint, jest, vitest run, playwright test, pytest, pip install, ruff, mypy, cargo, go, dotnet, mvn, gradle, make, cmake, docker build. `crochet.exclure` ajoute des options exclues ; `crochet.actif: false` ou `NISSYA_CROCHET=0` coupent le crochet.
+ - Jamais réécrites : tube, redirection (sauf `2>&1` final), `&&`, `||`, `;`, `&`, substitution, variable, guillemet simple (seul `cd dossier && commande` passe) ; affectation en tête (`NISSYA_BRUT=1 npm test` la laisse brute) ou chemin comme premier mot ; `git`, suppression, copie, écriture, réseau, élévation, interpréteurs, éditeurs ; un mot `publish`, `deploy`, `login` ou `push` ; une option interactive ou de surveillance (`--watch`, tout mot contenant `watch`, `--inspect`, `--ui`…) ; une commande déjà passée par nissya, lancée en arrière-plan ou hors de la liste.
+ - Permissions : agent Code évalue `allow`, `deny` et `ask` sur la commande réécrite, pas sur l'originale. Une commande visée par une règle `deny` ou `ask` n'est donc jamais réécrite, et le crochet ne donne aucune décision de permission. Les règles sont lues dans le fichier indiqué, puis, pour le dossier courant et chacun de ses parents, dans `<dossier>/<nom du dossier du fichier indiqué>/settings.json` et `settings.local.json` (`.agent` pour `~/.agent/settings.json`), enfin dans les fichiers de `REGLAGES_AGENT_AUTRES` (liste séparée par `;` sous Windows, `:` ailleurs : réglages gérés par exemple). Un fichier de règles illisible ou mal formé, ou le fichier indiqué introuvable : rien n'est réécrit. Limite : le dossier de réglages du projet est déduit du nom du dossier du fichier indiqué ; un projet qui en utilise un autre, ou une commande lancée hors du projet, échappe à cette lecture : indiquer leurs fichiers par `REGLAGES_AGENT_AUTRES`. Une règle `allow` sur `npm test` ne couvre pas la commande réécrite : en mode `default`, elle demande une approbation. N'autorisez pas `node …/nissya.mjs lancer` en bloc : ce serait autoriser n'importe quelle commande.
+@@ -111,7 +111,7 @@ Les offres gratuites changent souvent et la plupart entraînent leurs modèles s
+ | `qwen-code`, `aider`, `goose`, `crush`, `cline` (agents) | Gemini 3.8 Flash | clé Google AI Studio, même quota que `gemini` ; désactivés jusqu'à un essai réel | oui |
+ | `qoder`, `codebuddy` (agents) | choisis par le plan | compte gratuit (connexion une fois), quotas modestes ; désactivés jusqu'à un essai réel | ? |
+ | `gemini`, `gemini-36`, `gemini-4h`, `gemini-lite`, `gemini-31lite`, `gemini-25lite`, `gemma` | Gemini 3.8 Flash, 3.6 Flash, 4 Hydrogen, 3.5, 3.1 et 2.5 Flash-Lite ; Gemma 4 31B | clé Google AI Studio, quota propre à chaque modèle ; vidéo sauf `gemma` | oui |
+-| `groq`, `groq-20b`, `groq-llama`, `groq-qwen` | gpt-oss 120B et 20B, Llama 3.3 70B, Qwen 3.8 27B | environ 1 000 requêtes par jour et 8 000 jetons par minute par modèle | ? |
++| `groq`, `groq-20b`, `groq-llama`, `groq-qwen` | gpt-oss 120B et 20B, Llama 3.3 70B, Qwen 3.8 27B | environ 1 000 requêtes par jour et 8 000 jetons estimés par minute par modèle | ? |
+ | `zai`, `zai-45` | GLM-4.7-Flash, GLM-4.5-Flash | modèles Flash gratuits | non |
+ | `openrouter`, `or-nemotron-ult`, `or-flint`, `or-nemotron-lt`, `or-nemotron-vl`, `or-gemma-31b`, `or-gemma-26b`, `or-toolcall`, `or-lfm` | Muse Ember 1.1, Nemotron 3 Ultra, Flint 1.1, Nemotron 3.5 Lightning et Super VL, Gemma 4 31B et 26B, ToolCall, LFM 3 1.7B | modèles `:free`, 50 requêtes par jour pour tout le compte | selon le modèle |
+ | `cloudflare`, `cf-gemma`, `cf-glm`, `cf-qwen-coder`, `cf-llama` | gpt-oss-120b, Gemma 4 26B, GLM-4.7-Flash, Qwen 2.5 Coder 32B, Llama 3.3 70B | 10 000 neurones par jour pour tout le compte | ? |
+@@ -125,9 +125,9 @@ Les offres gratuites changent souvent et la plupart entraînent leurs modèles s
+ | `routeway`, `routeway-dark` | deux variantes de Gemma 4 26B | modèles `:free`, 200 requêtes par jour et 5 par minute pour le compte | ? |
+ | `typhoon`, `typhoon-12b` | Typhoon 2.5 30B, Typhoon 2.1 12B | 200 requêtes par minute par modèle ; thaï et anglais | ? |
+ | `sealion`, `sealion-llama` | Qwen SEA-LION 4.5 27B, Llama SEA-LION 3.5 70B (raisonnement) | clé d'essai (une par personne, connexion Google), 10 requêtes par minute | ? |
+-| `plugsky`, `plugsky-micro` | modèles maison | 100 requêtes et 50 000 jetons par jour, une requête à la fois | ? |
++| `plugsky`, `plugsky-micro` | modèles maison | 100 requêtes et 50 000 jetons estimés par jour, une requête à la fois | ? |
+ | `horde`, `horde-qwen38` | Qwen 4 35B, Qwen 3.8 Flash Next (selon les bénévoles) | réseau de bénévoles AI Horde, sans clé ; file d'attente | les bénévoles voient les demandes |
+-| `spark` | Spark Lite | entrée de 8 000 jetons ; site chinois | ? |
++| `spark` | Spark Lite | entrée de 8 000 jetons estimés ; site chinois | ? |
+ | `llm7`, `pollinations` | sélecteur par défaut, GPT-5.4 nano | gratuité non confirmée ; désactivés | ? |
+ | `ovhcloud` | gpt-oss-120b | sans clé ni compte, 2 requêtes par minute annoncées ; désactivé (429 dès le premier appel) | non (données non stockées) |
+ | `alibaba`, `cohere`, `cerebras` | Qwen Plus, Command A, Qwen 3.8 27B | crédits d'essai ; désactivés | ? |
+@@ -143,7 +143,7 @@ Non retenus faute d'offre gratuite durable vérifiée :
+ - Ollama Cloud, Chutes : paiement à l'usage ou prépaiement seulement.
+ - Moonshot (Kimi) : recharge de 1 $ exigée.
+ - Scaleway, Novita, Alibaba (90 jours), Cerebras (5 $ sur 30 jours), Sarvam, Volcengine, PPIO, Inferbase : crédit ou essai unique.
+-- OpenAI : jetons quotidiens offerts contre le partage des données (250 000 ou 2,5 millions selon le modèle et le palier), mais seulement avec un solde prépayé positif.
++- OpenAI : jetons estimés quotidiens offerts contre le partage des données (250 000 ou 2,5 millions selon le modèle et le palier), mais seulement avec un solde prépayé positif.
+ - xAI : 150 $ par mois contre le partage des données, mais seulement après 5 $ déjà dépensés (offre peut-être close).
+ - Cohere : clé d'essai, 1 000 appels par mois en tout ; `cohere` reste désactivé.
+ - OVHcloud : la clé exige un moyen de paiement ; l'accès anonyme répond 429 (`ovhcloud` désactivé).
+diff --git a/lib/banc.mjs b/lib/banc.mjs
+index e876b8e..c8426d0 100644
+--- a/lib/banc.mjs
++++ b/lib/banc.mjs
+@@ -131,3 +131,4 @@ export default async function banc(cmd, pos, opts, ctx) {
+   log(`banc : ${reussis}/${total} réussites ; détail : ${f}`);
+   return reussis === total ? 0 : 1;
+ }
++// note modifiée
+diff --git a/lib/crochet.mjs b/lib/crochet.mjs
+index 98a5d27..835c291 100644
+--- a/lib/crochet.mjs
++++ b/lib/crochet.mjs
+@@ -166,7 +166,7 @@ function ecrireReglages(f, obj, brut) {
+   return sauvegarde;
+ }
+ const entreesPre = obj => Array.isArray(obj.hooks?.PreToolUse) ? obj.hooks.PreToolUse : [];
+-const sansFichier = ctx => { ctx.log("fichier de réglages de l'agent à indiquer : --reglages <fichier> ou REGLAGES_AGENT dans .env (README.md, Crochet)"); return 1; };
++const sansFichier = ctx => { ctx.journaliser("fichier de réglages de l'agent à indiquer : --reglages <fichier> ou REGLAGES_AGENT dans .env (README.md, Crochet)"); return 1; };
+ 
+ function installer(ctx, f) {
+   if (!f) return sansFichier(ctx);
+@@ -182,12 +182,12 @@ function installer(ctx, f) {
+     ((obj.hooks ||= {}).PreToolUse ||= []).push({ matcher: 'Bash', hooks: [{ type: 'command', command: cmd, timeout: 10 }] });
+     change = true;
+   } else for (const h of notres) if (h.command !== cmd) { h.command = cmd; change = true; } // nissya déplacé : le chemin suit
+-  if (!change) { ctx.log(`crochet : déjà installé dans ${f}`); return 0; }
++  if (!change) { ctx.journaliser(`crochet : déjà installé dans ${f}`); return 0; }
+   const sauvegarde = ecrireReglages(f, obj, brut);
+-  ctx.log(`crochet installé dans ${f}${sauvegarde ? ` (sauvegarde : ${sauvegarde})` : ''}`);
++  ctx.journaliser(`crochet installé dans ${f}${sauvegarde ? ` (sauvegarde : ${sauvegarde})` : ''}`);
+   const autres = entreesPre(obj).filter(e => /Bash/.test(e?.matcher || '') && !(e.hooks || []).some(estNotre)).length;
+-  if (autres) ctx.log(`${autres} autre(s) crochet(s) PreToolUse sur Bash : s'ils réécrivent aussi la commande, un seul l'emporte`);
+-  ctx.log("les sessions de l'agent déjà ouvertes gardent leurs crochets : les relancer");
++  if (autres) ctx.journaliser(`${autres} autre(s) crochet(s) PreToolUse sur Bash : s'ils réécrivent aussi la commande, un seul l'emporte`);
++  ctx.journaliser("les sessions de l'agent déjà ouvertes gardent leurs crochets : les relancer");
+   return 0;
+ }
+ function retirer(ctx, f) {
+@@ -200,10 +200,10 @@ function retirer(ctx, f) {
+     const h = e.hooks.filter(x => !estNotre(x));
+     return h.length ? [{ ...e, hooks: h }] : [];
+   });
+-  if (!change) { ctx.log(`crochet : absent de ${f}, rien à retirer`); return 0; }
++  if (!change) { ctx.journaliser(`crochet : absent de ${f}, rien à retirer`); return 0; }
+   if (reste.length) obj.hooks.PreToolUse = reste; else { delete obj.hooks.PreToolUse; if (!Object.keys(obj.hooks).length) delete obj.hooks; }
+   const sauvegarde = ecrireReglages(f, obj, brut);
+-  ctx.log(`crochet retiré de ${f}${sauvegarde ? ` (sauvegarde : ${sauvegarde})` : ''}`);
++  ctx.journaliser(`crochet retiré de ${f}${sauvegarde ? ` (sauvegarde : ${sauvegarde})` : ''}`);
+   return 0;
+ }
+ 
+@@ -213,26 +213,26 @@ function etat(ctx, commande, f) {
+     let r;
+     try { r = analyser(commande, ctx.cfg?.crochet || {}, { ICI: ctx.ICI, refus: () => reglesRefusees(process.cwd(), f) }); }
+     catch (e) { r = { raison: `règles de permission inconnues (${e.message}) : rien n'est réécrit` }; }
+-    ctx.log(r.commande ? `« ${commande} » serait réécrite : ${r.commande}` : `« ${commande} » resterait telle quelle : ${r.raison}`);
++    ctx.journaliser(r.commande ? `« ${commande} » serait réécrite : ${r.commande}` : `« ${commande} » resterait telle quelle : ${r.raison}`);
+     return 0;
+   }
+-  if (!f) ctx.log("crochet : fichier de réglages de l'agent inconnu (--reglages <fichier> ou REGLAGES_AGENT) : installation non vérifiable, rien ne sera réécrit");
++  if (!f) ctx.journaliser("crochet : fichier de réglages de l'agent inconnu (--reglages <fichier> ou REGLAGES_AGENT) : installation non vérifiable, rien ne sera réécrit");
+   else {
+     const { obj } = lireReglages(f), notres = entreesPre(obj).flatMap(e => Array.isArray(e?.hooks) ? e.hooks.filter(estNotre) : []);
+     const attendu = commandeCrochet(ctx.ICI, f);
+-    if (!notres.length) ctx.log(`crochet : absent de ${f} (node nissya.mjs crochet installer --reglages ${f})`);
+-    else if (notres.some(h => h.command === attendu)) ctx.log(`crochet : installé dans ${f}`);
+-    else ctx.log(`crochet : installé dans ${f} pour un autre chemin (${notres[0].command}) ; installer le met à jour`);
++    if (!notres.length) ctx.journaliser(`crochet : absent de ${f} (node nissya.mjs crochet installer --reglages ${f})`);
++    else if (notres.some(h => h.command === attendu)) ctx.journaliser(`crochet : installé dans ${f}`);
++    else ctx.journaliser(`crochet : installé dans ${f} pour un autre chemin (${notres[0].command}) ; installer le met à jour`);
+     if (fs.existsSync(f)) {
+-      try { ctx.log(`règles de permission : ${reglesRefusees(process.cwd(), f).length} règle(s) deny ou ask sur Bash lue(s) (fichier indiqué, dossier courant et parents, REGLAGES_AGENT_AUTRES)`); }
+-      catch (e) { ctx.log(`règles de permission : ${e.message} : rien ne sera réécrit`); }
++      try { ctx.journaliser(`règles de permission : ${reglesRefusees(process.cwd(), f).length} règle(s) deny ou ask sur Bash lue(s) (fichier indiqué, dossier courant et parents, REGLAGES_AGENT_AUTRES)`); }
++      catch (e) { ctx.journaliser(`règles de permission : ${e.message} : rien ne sera réécrit`); }
+     }
+   }
+   const sec = ctx.cfg?.crochet || {}, n = (sec.commandes || []).length;
+-  ctx.log(sec.actif === false ? 'liste blanche : désactivée (crochet.actif)' : n ? `liste blanche : ${n} entrée(s), crochet.commandes de la configuration` : 'liste blanche : vide, aucune commande ne sera réécrite (crochet.commandes)');
++  ctx.journaliser(sec.actif === false ? 'liste blanche : désactivée (crochet.actif)' : n ? `liste blanche : ${n} entrée(s), crochet.commandes de la configuration` : 'liste blanche : vide, aucune commande ne sera réécrite (crochet.commandes)');
+   const l = ctx.lire(path.join(ctx.JOURNAL, 'journal.jsonl')).split('\n').filter(Boolean).flatMap(x => { try { return [JSON.parse(x)]; } catch { return []; } }).filter(e => e.cmd === 'crochet');
+   const auj = ctx.jour(new Date()), j = l.filter(e => e.quand && ctx.jour(new Date(e.quand)) === auj), s = a => a.reduce((t, e) => t + (e.economise > 0 ? e.economise : 0), 0);
+-  ctx.log(l.length ? `économies : ${l.length} commande(s), ~${s(l)} jetons épargnés au chef (aujourd'hui : ${j.length}, ~${s(j)})` : 'économies : aucune commande réécrite pour l\'instant');
++  ctx.journaliser(l.length ? `économies : ${l.length} commande(s), ~${s(l)} jetons épargnés au chef (aujourd'hui : ${j.length}, ~${s(j)})` : 'économies : aucune commande réécrite pour l\'instant');
+   return 0;
+ }
+ 
+@@ -245,6 +245,7 @@ export default async function crochet(cmd, pos, opts, ctx) {
+   if (sous === 'installer') return installer(ctx, f);
+   if (sous === 'retirer') return retirer(ctx, f);
+   if (sous === 'etat') return etat(ctx, reste.join(' '), f);
+-  ctx.log("usage : crochet installer | retirer | etat [\"commande\"] --reglages <fichier de réglages de l'agent> (ou REGLAGES_AGENT) | reecrire (JSON du crochet sur l'entrée standard)");
++  ctx.journaliser("usage : crochet installer | retirer | etat [\"commande\"] --reglages <fichier de réglages de l'agent> (ou REGLAGES_AGENT) | reecrire (JSON du crochet sur l'entrée standard)");
+   return 1;
+ }
++// note modifiée
+diff --git a/lib/decisions.mjs b/lib/decisions.mjs
+index f16829b..ea1292c 100644
+--- a/lib/decisions.mjs
++++ b/lib/decisions.mjs
+@@ -158,3 +158,4 @@ export async function enregistrer(ctx, e, brief) {
+   await escalader(ctx, attente);
+   return e;
+ }
++// note modifiée
+diff --git a/lib/escalade.mjs b/lib/escalade.mjs
+index ec36766..fa1ec27 100644
+--- a/lib/escalade.mjs
++++ b/lib/escalade.mjs
+@@ -103,3 +103,4 @@ export function ouvrirTerminal(opts) {
+     return { ok: true };
+   } catch (e) { return { ok: false, erreur: e.message }; }
+ }
++// note modifiée
+diff --git a/lib/file.mjs b/lib/file.mjs
+index 64f610c..910dc66 100644
+--- a/lib/file.mjs
++++ b/lib/file.mjs
+@@ -24,11 +24,11 @@ async function file(pos, ctx) {
+   const sub = pos[0];
+   if (sub === 'ajouter') {
+     const k = process.argv.indexOf('ajouter', 3), args = k < 0 ? [] : process.argv.slice(k + 1); // commande brute, options comprises
+-    if (!args.length) { ctx.log('file ajouter <commande nissya…>'); return 1; }
++    if (!args.length) { ctx.journaliser('file ajouter <commande nissya…>'); return 1; }
+     fs.mkdirSync(dir, { recursive: true });
+     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+     ecrire({ id, cree: new Date().toISOString(), args, cwd: process.cwd(), statut: 'attente' });
+-    ctx.log(`file : ${id} ajoutée (${args.join(' ')})`);
++    ctx.journaliser(`file : ${id} ajoutée (${args.join(' ')})`);
+     return 0;
+   }
+   if (sub === 'etat') {
+@@ -42,12 +42,12 @@ async function file(pos, ctx) {
+   }
+   if (sub === 'relancer') {
+     const t = lireTaches().find(x => x.id === pos[1]);
+-    if (!t) { ctx.log(`file : tâche ${pos[1] || '?'} introuvable`); return 1; }
+-    if (t.statut === 'attente' || (t.statut === 'encours' && executeur())) { ctx.log(`file : ${t.id} est déjà ${t.statut}`); return 1; }
+-    if (t.statut === 'decision') { ctx.log(`file : ${t.id} attend la décision ${t.decision} (node nissya.mjs repondre ${t.decision} <choix|texte>, ou decisions clore ${t.decision})`); return 1; }
++    if (!t) { ctx.journaliser(`file : tâche ${pos[1] || '?'} introuvable`); return 1; }
++    if (t.statut === 'attente' || (t.statut === 'encours' && executeur())) { ctx.journaliser(`file : ${t.id} est déjà ${t.statut}`); return 1; }
++    if (t.statut === 'decision') { ctx.journaliser(`file : ${t.id} attend la décision ${t.decision} (node nissya.mjs repondre ${t.decision} <choix|texte>, ou decisions clore ${t.decision})`); return 1; }
+     for (const k of ['code', 'debut', 'fin', 'sortie', 'decision']) delete t[k];
+     t.statut = 'attente'; ecrire(t);
+-    ctx.log(`file : ${t.id} remise en attente`);
++    ctx.journaliser(`file : ${t.id} remise en attente`);
+     return 0;
+   }
+   if (sub === 'executer') {
+@@ -55,9 +55,9 @@ async function file(pos, ctx) {
+     const prendre = () => { try { fs.writeFileSync(verrou, String(process.pid), { flag: 'wx' }); return true; } catch { return false; } };
+     if (!prendre()) {
+       const pid = executeur();
+-      if (pid) { ctx.log(`file : déjà en cours d'exécution (pid ${pid})`); return 1; }
++      if (pid) { ctx.journaliser(`file : déjà en cours d'exécution (pid ${pid})`); return 1; }
+       fs.rmSync(verrou, { force: true }); // verrou périmé : son exécuteur est mort
+-      if (!prendre()) { ctx.log("file : un autre exécuteur vient de démarrer"); return 1; }
++      if (!prendre()) { ctx.journaliser("file : un autre exécuteur vient de démarrer"); return 1; }
+     }
+     const nissya = path.join(ctx.ICI, 'nissya.mjs');
+     let n = 0;
+@@ -66,13 +66,13 @@ async function file(pos, ctx) {
+       // encore, ou elle a fait tomber l'exécuteur) : file relancer <id>.
+       for (const t of lireTaches().filter(x => x.statut === 'encours')) {
+         t.statut = 'interrompue'; ecrire(t);
+-        ctx.log(`file : ${t.id} interrompue (exécuteur arrêté en cours de route) ; file relancer ${t.id} pour la reprendre`);
++        ctx.journaliser(`file : ${t.id} interrompue (exécuteur arrêté en cours de route) ; file relancer ${t.id} pour la reprendre`);
+       }
+       // Pause générale : aucune tâche ne démarre, l'exécuteur attend la reprise (ou l'échéance de la pause).
+       // Une tâche dont l'agent pose une question reste « decision » : la décision est dans la boîte, les autres tâches continuent.
+       for (;;) {
+         if (!lireTaches().some(x => x.statut === 'attente')) break;
+-        await P.attendre(ctx.JOURNAL, ctx.log, ctx.cfg.pause_sonde_ms ?? 3000);
++        await P.attendre(ctx.JOURNAL, ctx.journaliser, ctx.cfg.pause_sonde_ms ?? 3000);
+         const t = lireTaches().find(x => x.statut === 'attente');
+         if (!t) break;
+         t.statut = 'encours'; t.debut = new Date().toISOString(); ecrire(t);
+@@ -85,21 +85,21 @@ async function file(pos, ctx) {
+         fs.closeSync(fd);
+         if (t.code === 5 && P.vise(P.lire(ctx.JOURNAL))) { // une pause générale est tombée en cours de route : la tâche repart à la reprise
+           t.statut = 'attente'; delete t.code; delete t.debut; ecrire(t);
+-          ctx.log(`file : ${t.id} suspendue par la pause`);
++          ctx.journaliser(`file : ${t.id} suspendue par la pause`);
+           continue;
+         }
+         const vue = lireTaches().find(x => x.id === t.id); // le fils a pu lier une décision à la tâche
+         t.statut = vue?.statut === 'decision' ? 'decision' : 'fini';
+         if (vue?.decision) t.decision = vue.decision;
+         t.fin = new Date().toISOString(); t.sortie = sortie; ecrire(t);
+-        ctx.log(`file : ${t.id} ${t.statut === 'decision' ? `attend la décision ${t.decision || '?'}` : 'finie'} (code ${t.code})`);
++        ctx.journaliser(`file : ${t.id} ${t.statut === 'decision' ? `attend la décision ${t.decision || '?'}` : 'finie'} (code ${t.code})`);
+         n++;
+       }
+     } finally { fs.rmSync(verrou, { force: true }); }
+-    ctx.log(`file : ${n} tâche(s) traitée(s)`);
++    ctx.journaliser(`file : ${n} tâche(s) traitée(s)`);
+     return 0;
+   }
+-  ctx.log('usage : file ajouter <commande nissya…> | file executer | file etat | file relancer <id>');
++  ctx.journaliser('usage : file ajouter <commande nissya…> | file executer | file etat | file relancer <id>');
+   return 1;
+ }
+ 
+@@ -182,3 +182,4 @@ async function meilleur(opts, ctx) {
+ }
+ 
+ export default async (cmd, pos, opts, ctx) => cmd === 'file' ? file(pos, ctx) : meilleur(opts, ctx);
++// note modifiée
+diff --git a/lib/pause.mjs b/lib/pause.mjs
+index 84d2e19..aa0dfaa 100644
+--- a/lib/pause.mjs
++++ b/lib/pause.mjs
+@@ -58,3 +58,5 @@ export async function attendre(journal, log, sondeMs = 3000) {
+   return Date.now() - t0;
+ }
+ // note
++// plus
++// note modifiée
+diff --git a/lib/pilotage.mjs b/lib/pilotage.mjs
+index 30e731a..7d959f5 100644
+--- a/lib/pilotage.mjs
++++ b/lib/pilotage.mjs
+@@ -27,7 +27,7 @@ function pause(opts, ctx) {
+ }
+ function reprendre(ctx) {
+   const avant = P.reprendre(ctx.JOURNAL);
+-  ctx.log(avant ? `reprise : ${P.texte(avant)} levée` : 'aucune pause en cours');
++  ctx.journaliser(avant ? `reprise : ${P.texte(avant)} levée` : 'aucune pause en cours');
+   return 0;
+ }
+ 
+@@ -165,3 +165,4 @@ export default async (cmd, pos, opts, ctx) => {
+     default: return 1;
+   }
+ };
++// note modifiée
+diff --git a/lib/stockage.mjs b/lib/stockage.mjs
+index ef5997e..9fc291d 100644
+--- a/lib/stockage.mjs
++++ b/lib/stockage.mjs
+@@ -40,3 +40,4 @@ export function modifierJson(f, defaut, fn) {
+   } finally { fs.rmSync(verrou, { force: true }); }
+ }
+ // note 2
++// note modifiée
+diff --git a/lib/tableau.mjs b/lib/tableau.mjs
+index f40b6ce..68f1d17 100644
+--- a/lib/tableau.mjs
++++ b/lib/tableau.mjs
+@@ -327,3 +327,4 @@ export default async function tableau(cmd, pos, opts, ctx) {
+   ctx.log(`tableau : http://127.0.0.1:${serveur.address().port}/`);
+   return new Promise(() => {}); // tourne jusqu'à l'arrêt du processus
+ }
++// note modifiée
+diff --git a/nissya.mjs b/nissya.mjs
+index bb6efab..b5a1eb9 100644
+--- a/nissya.mjs
++++ b/nissya.mjs
+@@ -372,7 +372,7 @@ function purgerCache() {
+     try { if (Date.now() - fs.statSync(f).mtimeMs >= max) fs.rmSync(f, { force: true }); } catch {}
+   }
+ }
+-const car4 = n => Math.ceil(n / 4);
++const car4 = n => Math.ceil(n / 4); // estimation
+ // Affiche la réponse ; renvoie le nombre de caractères affichés.
+ function montrer(opts, nom, rep, base, complet) {
+   if (opts.sortie) { fs.writeFileSync(opts.sortie, rep); log(`${nom} : réponse écrite dans ${opts.sortie}`); const a = complet ? rep : tete(rep, 20); console.log(a); return a.length; }
+diff --git a/test/essai-banc.mjs b/test/essai-banc.mjs
+index 53fe022..1f2bb08 100644
+--- a/test/essai-banc.mjs
++++ b/test/essai-banc.mjs
+@@ -1,3 +1,4 @@
++// essai modifié
+ // Essai du banc et du routage : node test/essai-banc.mjs (faux serveur, faux agents, aucun vrai modèle).
+ import { spawn } from 'node:child_process';
+ import fs from 'node:fs';
+@@ -84,3 +85,4 @@ srv.close();
+ fs.rmSync(tmp, { recursive: true, force: true });
+ console.log(echecs ? `${echecs} échec(s)` : 'tout est vert');
+ process.exit(echecs ? 1 : 0);
++// note modifiée
+diff --git a/test/essai-crochet.mjs b/test/essai-crochet.mjs
+index 13a144a..c952683 100644
+--- a/test/essai-crochet.mjs
++++ b/test/essai-crochet.mjs
+@@ -353,3 +353,4 @@ verifie('lancer sans --crochet : toujours noté « lancer »', r.code === 0 && l
+ fs.rmSync(tmp, { recursive: true, force: true });
+ console.log(echecs ? `${echecs} échec(s)` : 'tout est vert');
+ process.exit(echecs ? 1 : 0);
++// note modifiée
+diff --git a/test/essai-file.mjs b/test/essai-file.mjs
+index 4b04078..9e7d59d 100644
+--- a/test/essai-file.mjs
++++ b/test/essai-file.mjs
+@@ -98,3 +98,4 @@ try {
+ }
+ console.log(echecs ? `${echecs} échec(s)` : 'file : tout est vert');
+ process.exitCode = echecs ? 1 : 0;
++// note modifiée
+diff --git a/test/essai-pilotage.mjs b/test/essai-pilotage.mjs
+index 5025d57..7532a7d 100644
+--- a/test/essai-pilotage.mjs
++++ b/test/essai-pilotage.mjs
+@@ -291,3 +291,4 @@ try {
+ }
+ console.log(echecs ? `${echecs} échec(s)` : 'pilotage : tout est vert');
+ process.exitCode = echecs ? 1 : 0;
++// note modifiée
+diff --git a/test/essai-tableau.mjs b/test/essai-tableau.mjs
+index 2f75e22..198debf 100644
+--- a/test/essai-tableau.mjs
++++ b/test/essai-tableau.mjs
+@@ -315,3 +315,4 @@ verifie('le jeton n\'apparaît dans aucune sortie des serveurs', ![A, B, C, r2].
+ fs.rmSync(tmp, { recursive: true, force: true });
+ console.log(echecs ? `${echecs} échec(s)` : 'tout est vert');
+ process.exit(echecs ? 1 : 0);
++// note modifiée
+diff --git a/test/essai.mjs b/test/essai.mjs
+index 729b6fc..543a58a 100644
+--- a/test/essai.mjs
++++ b/test/essai.mjs
+@@ -321,3 +321,4 @@ for (const f of fs.readdirSync(ICI).filter(f => /^essai-.+\.mjs$/.test(f)).sort(
+ }
+ console.log(echecs ? `${echecs} échec(s)` : 'tout est vert');
+ process.exitCode = echecs ? 1 : 0;
++// note modifiée
+diff --git a/test/faux.mjs b/test/faux.mjs
+index b0211ed..b387bad 100644
+--- a/test/faux.mjs
++++ b/test/faux.mjs
+@@ -1,3 +1,4 @@
++// essai modifié
+ // Faux travailleur pour les essais : node faux.mjs <quota|pile|travail|decision|decision-options|sessions|ok|somme|texte|texte-env|texte-stdout|texte-quota>
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -37,3 +38,4 @@ if (mode === 'texte-quota') { console.error('Error: usage limit reached'); proce
+ const brief = fs.readFileSync('.nissya-brief.md', 'utf8');
+ fs.writeFileSync('sortie.txt', brief.includes('ECRIRE 42') ? '42' : '0');
+ fs.writeFileSync('.nissya-rapport.md', 'sortie.txt écrit.');
++// note modifiée

@@ -1,0 +1,112 @@
+{
+ "cargo-build-avert": {
+  "commande": "cargo build",
+  "code": 0
+ },
+ "cargo-build-erreurs": {
+  "commande": "cargo build",
+  "code": 101
+ },
+ "cargo-clippy": {
+  "commande": "cargo clippy",
+  "code": 0
+ },
+ "cargo-test-echec": {
+  "commande": "cargo test",
+  "code": 101
+ },
+ "dir-s": {
+  "commande": "dir /s /b lib test",
+  "code": 0
+ },
+ "essai-nissya-echec": {
+  "commande": "node test/essai.mjs",
+  "code": 1
+ },
+ "essai-nissya-ok": {
+  "commande": "node test/essai.mjs",
+  "code": 0
+ },
+ "find-tout": {
+  "commande": "find .",
+  "code": 0
+ },
+ "git-diff-index": {
+  "commande": "git diff --cached",
+  "code": 0
+ },
+ "git-diff-recent": {
+  "commande": "git diff HEAD~12 HEAD -- lib/crochet.mjs lib/tableau.mjs",
+  "code": 0
+ },
+ "git-diff-travail": {
+  "commande": "git diff",
+  "code": 0
+ },
+ "git-log-court": {
+  "commande": "git log --oneline",
+  "code": 0
+ },
+ "git-log-graphe": {
+  "commande": "git log --graph --oneline --decorate -n 30",
+  "code": 0
+ },
+ "git-log-long": {
+  "commande": "git log -n 40",
+  "code": 0
+ },
+ "git-log-stat": {
+  "commande": "git log --stat -n 15",
+  "code": 0
+ },
+ "git-status-court": {
+  "commande": "git status -sb",
+  "code": 0
+ },
+ "git-status-long": {
+  "commande": "git status",
+  "code": 0
+ },
+ "ls-R": {
+  "commande": "ls -R lib test skill",
+  "code": 0
+ },
+ "ls-la": {
+  "commande": "ls -la",
+  "code": 0
+ },
+ "npm-test-echec": {
+  "commande": "npm test",
+  "code": 1
+ },
+ "pip-install": {
+  "commande": "pip install pytest anyio altair attrs",
+  "code": 0
+ },
+ "pytest-echec": {
+  "commande": "python -m pytest",
+  "code": 1
+ },
+ "pytest-q": {
+  "commande": "python -m pytest -q",
+  "code": 1
+ },
+ "pytest-v": {
+  "commande": "python -m pytest -v",
+  "code": 1
+ },
+ "tree": {
+  "commande": "tree /F",
+  "code": 0
+ },
+ "json-modeles": {
+  "commande": "curl catalogue de modèles (extrait de 30 entrées)",
+  "code": 0,
+  "json": true
+ },
+ "json-journal": {
+  "commande": "cat journal.jsonl",
+  "code": 0,
+  "json": true
+ }
+}

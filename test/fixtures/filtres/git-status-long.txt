@@ -1,0 +1,67 @@
+On branch main
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	deleted:    LICENSE
+	new file:   autre.mjs
+	new file:   nouveau.mjs
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+	modified:   lib/banc.mjs
+	modified:   lib/crochet.mjs
+	modified:   lib/decisions.mjs
+	modified:   lib/escalade.mjs
+	modified:   lib/file.mjs
+	modified:   lib/pause.mjs
+	modified:   lib/pilotage.mjs
+	modified:   lib/stockage.mjs
+	modified:   lib/tableau.mjs
+	modified:   nissya.mjs
+	modified:   test/essai-banc.mjs
+	modified:   test/essai-crochet.mjs
+	modified:   test/essai-file.mjs
+	modified:   test/essai-pilotage.mjs
+	modified:   test/essai-tableau.mjs
+	modified:   test/essai.mjs
+	modified:   test/faux.mjs
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	brouillon/
+	note-1.md
+	note-10.md
+	note-11.md
+	note-12.md
+	note-13.md
+	note-14.md
+	note-15.md
+	note-16.md
+	note-17.md
+	note-18.md
+	note-19.md
+	note-2.md
+	note-20.md
+	note-21.md
+	note-22.md
+	note-23.md
+	note-24.md
+	note-25.md
+	note-26.md
+	note-27.md
+	note-28.md
+	note-29.md
+	note-3.md
+	note-30.md
+	note-4.md
+	note-5.md
+	note-6.md
+	note-7.md
+	note-8.md
+	note-9.md
+	tmp/
+

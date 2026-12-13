@@ -1,0 +1,17 @@
+total 160
+drwxr-xr-x 1 utilisateur groupe     0 Dec 13 10:25 .
+drwxr-xr-x 1 utilisateur groupe     0 Dec 13 10:25 ..
+drwxr-xr-x 1 utilisateur groupe     0 Dec 13 10:25 .git
+-rw-r--r-- 1 utilisateur groupe   197 Dec 13 10:25 .gitignore
+-rw-r--r-- 1 utilisateur groupe   261 Dec 13 10:25 NOTICE
+-rw-r--r-- 1 utilisateur groupe 33061 Dec 13 10:25 README.md
+-rw-r--r-- 1 utilisateur groupe     6 Dec 13 10:25 autre.mjs
+drwxr-xr-x 1 utilisateur groupe     0 Dec 13 10:25 brouillon
+-rw-r--r-- 1 utilisateur groupe  1626 Dec 13 10:25 env.exemple
+drwxr-xr-x 1 utilisateur groupe     0 Dec 13 10:25 lib
+-rw-r--r-- 1 utilisateur groupe 41498 Dec 13 10:25 nissya.config.json
+-rwxr-xr-x 1 utilisateur groupe 45850 Dec 13 10:25 nissya.mjs
+-rw-r--r-- 1 utilisateur groupe     8 Dec 13 10:25 nouveau.mjs
+drwxr-xr-x 1 utilisateur groupe     0 Dec 13 10:25 skill
+drwxr-xr-x 1 utilisateur groupe     0 Dec 13 10:25 test
+drwxr-xr-x 1 utilisateur groupe     0 Dec 13 10:25 tmp

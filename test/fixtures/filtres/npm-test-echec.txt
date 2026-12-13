@@ -1,0 +1,1315 @@
+
+> demo@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: addition
+    # Subtest: additionne 0 et 1
+    ok 1 - additionne 0 et 1
+      ---
+      duration_ms: 1.4574
+      type: 'test'
+      ...
+    # Subtest: additionne 1 et 2
+    ok 2 - additionne 1 et 2
+      ---
+      duration_ms: 0.2306
+      type: 'test'
+      ...
+    # Subtest: additionne 2 et 3
+    ok 3 - additionne 2 et 3
+      ---
+      duration_ms: 0.2047
+      type: 'test'
+      ...
+    # Subtest: additionne 3 et 4
+    ok 4 - additionne 3 et 4
+      ---
+      duration_ms: 0.3794
+      type: 'test'
+      ...
+    # Subtest: additionne 4 et 5
+    ok 5 - additionne 4 et 5
+      ---
+      duration_ms: 0.1975
+      type: 'test'
+      ...
+    # Subtest: additionne 5 et 6
+    ok 6 - additionne 5 et 6
+      ---
+      duration_ms: 0.1871
+      type: 'test'
+      ...
+    # Subtest: additionne 6 et 7
+    ok 7 - additionne 6 et 7
+      ---
+      duration_ms: 0.2543
+      type: 'test'
+      ...
+    # Subtest: additionne 7 et 8
+    ok 8 - additionne 7 et 8
+      ---
+      duration_ms: 0.2813
+      type: 'test'
+      ...
+    # Subtest: additionne 8 et 9
+    ok 9 - additionne 8 et 9
+      ---
+      duration_ms: 0.4128
+      type: 'test'
+      ...
+    # Subtest: additionne 9 et 10
+    ok 10 - additionne 9 et 10
+      ---
+      duration_ms: 0.551
+      type: 'test'
+      ...
+    # Subtest: additionne des flottants
+    not ok 11 - additionne des flottants
+      ---
+      duration_ms: 1.5019
+      type: 'test'
+      location: '<corpus>\\nodetest\\test\\calc.test.mjs:15:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        + actual - expected
+        
+        + 0.30000000000000004
+        - 0.3
+             ^
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 0.3
+      actual: 0.30000000000000004
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file://<corpus>/nodetest/test/calc.test.mjs:15:47)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    1..11
+not ok 1 - addition
+  ---
+  duration_ms: 7.7595
+  type: 'suite'
+  location: '<corpus>\\nodetest\\test\\calc.test.mjs:4:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: multiplication
+    # Subtest: multiplie 1 par 3
+    ok 1 - multiplie 1 par 3
+      ---
+      duration_ms: 0.3159
+      type: 'test'
+      ...
+    # Subtest: multiplie 2 par 3
+    ok 2 - multiplie 2 par 3
+      ---
+      duration_ms: 0.1434
+      type: 'test'
+      ...
+    # Subtest: multiplie 3 par 3
+    ok 3 - multiplie 3 par 3
+      ---
+      duration_ms: 0.1401
+      type: 'test'
+      ...
+    # Subtest: multiplie 4 par 3
+    ok 4 - multiplie 4 par 3
+      ---
+      duration_ms: 0.1488
+      type: 'test'
+      ...
+    # Subtest: multiplie 5 par 3
+    ok 5 - multiplie 5 par 3
+      ---
+      duration_ms: 0.1459
+      type: 'test'
+      ...
+    # Subtest: multiplie 6 par 3
+    ok 6 - multiplie 6 par 3
+      ---
+      duration_ms: 0.1277
+      type: 'test'
+      ...
+    # Subtest: multiplie 7 par 3
+    ok 7 - multiplie 7 par 3
+      ---
+      duration_ms: 0.1591
+      type: 'test'
+      ...
+    # Subtest: multiplie 8 par 3
+    ok 8 - multiplie 8 par 3
+      ---
+      duration_ms: 0.155
+      type: 'test'
+      ...
+    # Subtest: multiplie par zéro
+    not ok 9 - multiplie par zéro
+      ---
+      duration_ms: 1.7981
+      type: 'test'
+      location: '<corpus>\\nodetest\\test\\calc.test.mjs:26:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+          {
+            a: [
+              1,
+              2,
+        +     3
+        -     4
+            ],
+            b: 'x'
+          }
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        a:
+          0: 1
+          1: 2
+          2: 4
+        b: 'x'
+      actual:
+        a:
+          0: 1
+          1: 2
+          2: 3
+        b: 'x'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file://<corpus>/nodetest/test/calc.test.mjs:26:41)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    1..9
+not ok 2 - multiplication
+  ---
+  duration_ms: 4.7413
+  type: 'suite'
+  location: '<corpus>\\nodetest\\test\\calc.test.mjs:17:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: inversion
+    # Subtest: inverse abc
+    ok 1 - inverse abc
+      ---
+      duration_ms: 0.1755
+      type: 'test'
+      ...
+    # Subtest: inverse vide
+    ok 2 - inverse vide
+      ---
+      duration_ms: 0.0987
+      type: 'test'
+      ...
+    # Subtest: inverse accent
+    ok 3 - inverse accent
+      ---
+      duration_ms: 0.0888
+      type: 'test'
+      ...
+    # Subtest: lève
+    not ok 4 - lève
+      ---
+      duration_ms: 0.1054
+      type: 'test'
+      location: '<corpus>\\nodetest\\test\\calc.test.mjs:32:3'
+      failureType: 'testCodeFailure'
+      error: 'valeur inattendue'
+      code: 'ERR_TEST_FAILURE'
+      name: 'TypeError'
+      stack: |-
+        TestContext.<anonymous> (file://<corpus>/nodetest/test/calc.test.mjs:32:28)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    1..4
+not ok 3 - inversion
+  ---
+  duration_ms: 0.6457
+  type: 'suite'
+  location: '<corpus>\\nodetest\\test\\calc.test.mjs:28:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: doublement
+    # Subtest: cas 0
+    ok 1 - cas 0
+      ---
+      duration_ms: 1.4276
+      type: 'test'
+      ...
+    # Subtest: cas 1
+    ok 2 - cas 1
+      ---
+      duration_ms: 0.2633
+      type: 'test'
+      ...
+    # Subtest: cas 2
+    ok 3 - cas 2
+      ---
+      duration_ms: 0.2296
+      type: 'test'
+      ...
+    # Subtest: cas 3
+    ok 4 - cas 3
+      ---
+      duration_ms: 0.3041
+      type: 'test'
+      ...
+    # Subtest: cas 4
+    ok 5 - cas 4
+      ---
+      duration_ms: 0.1464
+      type: 'test'
+      ...
+    # Subtest: cas 5
+    ok 6 - cas 5
+      ---
+      duration_ms: 0.1294
+      type: 'test'
+      ...
+    # Subtest: cas 6
+    ok 7 - cas 6
+      ---
+      duration_ms: 0.227
+      type: 'test'
+      ...
+    # Subtest: cas 7
+    ok 8 - cas 7
+      ---
+      duration_ms: 0.2325
+      type: 'test'
+      ...
+    # Subtest: cas 8
+    ok 9 - cas 8
+      ---
+      duration_ms: 0.2983
+      type: 'test'
+      ...
+    # Subtest: cas 9
+    ok 10 - cas 9
+      ---
+      duration_ms: 0.4099
+      type: 'test'
+      ...
+    # Subtest: cas 10
+    ok 11 - cas 10
+      ---
+      duration_ms: 0.1563
+      type: 'test'
+      ...
+    # Subtest: cas 11
+    ok 12 - cas 11
+      ---
+      duration_ms: 0.1161
+      type: 'test'
+      ...
+    # Subtest: cas 12
+    ok 13 - cas 12
+      ---
+      duration_ms: 0.1255
+      type: 'test'
+      ...
+    # Subtest: cas 13
+    ok 14 - cas 13
+      ---
+      duration_ms: 0.1714
+      type: 'test'
+      ...
+    # Subtest: cas 14
+    ok 15 - cas 14
+      ---
+      duration_ms: 0.1216
+      type: 'test'
+      ...
+    # Subtest: cas 15
+    ok 16 - cas 15
+      ---
+      duration_ms: 0.0994
+      type: 'test'
+      ...
+    # Subtest: cas 16
+    ok 17 - cas 16
+      ---
+      duration_ms: 1.1207
+      type: 'test'
+      ...
+    # Subtest: cas 17
+    not ok 18 - cas 17
+      ---
+      duration_ms: 1.6153
+      type: 'test'
+      location: '<corpus>\\nodetest\\test\\many.test.mjs:22:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        34 !== 35
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 35
+      actual: 34
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file://<corpus>/nodetest/test/many.test.mjs:22:29)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: cas 18
+    ok 19 - cas 18
+      ---
+      duration_ms: 0.2019
+      type: 'test'
+      ...
+    # Subtest: cas 19
+    ok 20 - cas 19
+      ---
+      duration_ms: 0.1432
+      type: 'test'
+      ...
+    # Subtest: cas 20
+    ok 21 - cas 20
+      ---
+      duration_ms: 0.1387
+      type: 'test'
+      ...
+    # Subtest: cas 21
+    ok 22 - cas 21
+      ---
+      duration_ms: 0.1853
+      type: 'test'
+      ...
+    # Subtest: cas 22
+    ok 23 - cas 22
+      ---
+      duration_ms: 0.1423
+      type: 'test'
+      ...
+    # Subtest: cas 23
+    ok 24 - cas 23
+      ---
+      duration_ms: 0.0943
+      type: 'test'
+      ...
+    # Subtest: cas 24
+    ok 25 - cas 24
+      ---
+      duration_ms: 0.0852
+      type: 'test'
+      ...
+    # Subtest: cas 25
+    ok 26 - cas 25
+      ---
+      duration_ms: 0.1122
+      type: 'test'
+      ...
+    # Subtest: cas 26
+    ok 27 - cas 26
+      ---
+      duration_ms: 0.1135
+      type: 'test'
+      ...
+    # Subtest: cas 27
+    ok 28 - cas 27
+      ---
+      duration_ms: 0.1191
+      type: 'test'
+      ...
+    # Subtest: cas 28
+    ok 29 - cas 28
+      ---
+      duration_ms: 0.1882
+      type: 'test'
+      ...
+    # Subtest: cas 29
+    ok 30 - cas 29
+      ---
+      duration_ms: 0.1342
+      type: 'test'
+      ...
+    # Subtest: cas 30
+    ok 31 - cas 30
+      ---
+      duration_ms: 0.1337
+      type: 'test'
+      ...
+    # Subtest: cas 31
+    ok 32 - cas 31
+      ---
+      duration_ms: 0.1358
+      type: 'test'
+      ...
+    # Subtest: cas 32
+    ok 33 - cas 32
+      ---
+      duration_ms: 0.1275
+      type: 'test'
+      ...
+    # Subtest: cas 33
+    ok 34 - cas 33
+      ---
+      duration_ms: 0.1257
+      type: 'test'
+      ...
+    # Subtest: cas 34
+    ok 35 - cas 34
+      ---
+      duration_ms: 0.2383
+      type: 'test'
+      ...
+    # Subtest: cas 35
+    ok 36 - cas 35
+      ---
+      duration_ms: 0.1468
+      type: 'test'
+      ...
+    # Subtest: cas 36
+    ok 37 - cas 36
+      ---
+      duration_ms: 0.1987
+      type: 'test'
+      ...
+    # Subtest: cas 37
+    ok 38 - cas 37
+      ---
+      duration_ms: 0.1539
+      type: 'test'
+      ...
+    # Subtest: cas 38
+    ok 39 - cas 38
+      ---
+      duration_ms: 0.1331
+      type: 'test'
+      ...
+    # Subtest: cas 39
+    ok 40 - cas 39
+      ---
+      duration_ms: 0.1372
+      type: 'test'
+      ...
+    # Subtest: cas 40
+    ok 41 - cas 40
+      ---
+      duration_ms: 0.1286
+      type: 'test'
+      ...
+    # Subtest: cas 41
+    not ok 42 - cas 41
+      ---
+      duration_ms: 0.3657
+      type: 'test'
+      location: '<corpus>\\nodetest\\test\\many.test.mjs:46:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        82 !== 83
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 83
+      actual: 82
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file://<corpus>/nodetest/test/many.test.mjs:46:29)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: cas 42
+    ok 43 - cas 42
+      ---
+      duration_ms: 0.1324
+      type: 'test'
+      ...
+    # Subtest: cas 43
+    ok 44 - cas 43
+      ---
+      duration_ms: 0.1312
+      type: 'test'
+      ...
+    # Subtest: cas 44
+    ok 45 - cas 44
+      ---
+      duration_ms: 0.1287
+      type: 'test'
+      ...
+    # Subtest: cas 45
+    ok 46 - cas 45
+      ---
+      duration_ms: 0.1244
+      type: 'test'
+      ...
+    # Subtest: cas 46
+    ok 47 - cas 46
+      ---
+      duration_ms: 0.1239
+      type: 'test'
+      ...
+    # Subtest: cas 47
+    ok 48 - cas 47
+      ---
+      duration_ms: 0.1422
+      type: 'test'
+      ...
+    # Subtest: cas 48
+    ok 49 - cas 48
+      ---
+      duration_ms: 0.1234
+      type: 'test'
+      ...
+    # Subtest: cas 49
+    ok 50 - cas 49
+      ---
+      duration_ms: 0.1244
+      type: 'test'
+      ...
+    # Subtest: cas 50
+    ok 51 - cas 50
+      ---
+      duration_ms: 0.1321
+      type: 'test'
+      ...
+    # Subtest: cas 51
+    ok 52 - cas 51
+      ---
+      duration_ms: 0.2469
+      type: 'test'
+      ...
+    # Subtest: cas 52
+    ok 53 - cas 52
+      ---
+      duration_ms: 0.1405
+      type: 'test'
+      ...
+    # Subtest: cas 53
+    ok 54 - cas 53
+      ---
+      duration_ms: 0.1331
+      type: 'test'
+      ...
+    # Subtest: cas 54
+    ok 55 - cas 54
+      ---
+      duration_ms: 0.1349
+      type: 'test'
+      ...
+    # Subtest: cas 55
+    ok 56 - cas 55
+      ---
+      duration_ms: 0.1215
+      type: 'test'
+      ...
+    # Subtest: cas 56
+    ok 57 - cas 56
+      ---
+      duration_ms: 0.1182
+      type: 'test'
+      ...
+    # Subtest: cas 57
+    ok 58 - cas 57
+      ---
+      duration_ms: 0.1337
+      type: 'test'
+      ...
+    # Subtest: cas 58
+    ok 59 - cas 58
+      ---
+      duration_ms: 0.1202
+      type: 'test'
+      ...
+    # Subtest: cas 59
+    ok 60 - cas 59
+      ---
+      duration_ms: 0.1474
+      type: 'test'
+      ...
+    1..60
+not ok 4 - doublement
+  ---
+  duration_ms: 16.7898
+  type: 'suite'
+  location: '<corpus>\\nodetest\\test\\many.test.mjs:4:1'
+  failureType: 'subtestsFailed'
+  error: '2 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: majuscules
+    # Subtest: cas 0
+    ok 1 - cas 0
+      ---
+      duration_ms: 0.852
+      type: 'test'
+      ...
+    # Subtest: cas 1
+    ok 2 - cas 1
+      ---
+      duration_ms: 0.1356
+      type: 'test'
+      ...
+    # Subtest: cas 2
+    ok 3 - cas 2
+      ---
+      duration_ms: 0.1281
+      type: 'test'
+      ...
+    # Subtest: cas 3
+    ok 4 - cas 3
+      ---
+      duration_ms: 0.1904
+      type: 'test'
+      ...
+    # Subtest: cas 4
+    ok 5 - cas 4
+      ---
+      duration_ms: 0.1285
+      type: 'test'
+      ...
+    # Subtest: cas 5
+    ok 6 - cas 5
+      ---
+      duration_ms: 0.1477
+      type: 'test'
+      ...
+    # Subtest: cas 6
+    ok 7 - cas 6
+      ---
+      duration_ms: 0.1393
+      type: 'test'
+      ...
+    # Subtest: cas 7
+    ok 8 - cas 7
+      ---
+      duration_ms: 0.1365
+      type: 'test'
+      ...
+    # Subtest: cas 8
+    ok 9 - cas 8
+      ---
+      duration_ms: 0.1441
+      type: 'test'
+      ...
+    # Subtest: cas 9
+    ok 10 - cas 9
+      ---
+      duration_ms: 0.1377
+      type: 'test'
+      ...
+    # Subtest: cas 10
+    ok 11 - cas 10
+      ---
+      duration_ms: 0.1219
+      type: 'test'
+      ...
+    # Subtest: cas 11
+    ok 12 - cas 11
+      ---
+      duration_ms: 0.1187
+      type: 'test'
+      ...
+    # Subtest: cas 12
+    ok 13 - cas 12
+      ---
+      duration_ms: 0.1669
+      type: 'test'
+      ...
+    # Subtest: cas 13
+    ok 14 - cas 13
+      ---
+      duration_ms: 0.135
+      type: 'test'
+      ...
+    # Subtest: cas 14
+    ok 15 - cas 14
+      ---
+      duration_ms: 0.1367
+      type: 'test'
+      ...
+    # Subtest: cas 15
+    ok 16 - cas 15
+      ---
+      duration_ms: 0.1075
+      type: 'test'
+      ...
+    # Subtest: cas 16
+    ok 17 - cas 16
+      ---
+      duration_ms: 0.0945
+      type: 'test'
+      ...
+    # Subtest: cas 17
+    ok 18 - cas 17
+      ---
+      duration_ms: 0.1322
+      type: 'test'
+      ...
+    # Subtest: cas 18
+    ok 19 - cas 18
+      ---
+      duration_ms: 0.1106
+      type: 'test'
+      ...
+    # Subtest: cas 19
+    ok 20 - cas 19
+      ---
+      duration_ms: 0.0998
+      type: 'test'
+      ...
+    # Subtest: cas 20
+    ok 21 - cas 20
+      ---
+      duration_ms: 0.2273
+      type: 'test'
+      ...
+    # Subtest: cas 21
+    ok 22 - cas 21
+      ---
+      duration_ms: 0.1079
+      type: 'test'
+      ...
+    # Subtest: cas 22
+    ok 23 - cas 22
+      ---
+      duration_ms: 0.0877
+      type: 'test'
+      ...
+    # Subtest: cas 23
+    ok 24 - cas 23
+      ---
+      duration_ms: 0.0871
+      type: 'test'
+      ...
+    # Subtest: cas 24
+    ok 25 - cas 24
+      ---
+      duration_ms: 0.103
+      type: 'test'
+      ...
+    # Subtest: cas 25
+    ok 26 - cas 25
+      ---
+      duration_ms: 0.166
+      type: 'test'
+      ...
+    # Subtest: cas 26
+    ok 27 - cas 26
+      ---
+      duration_ms: 0.0972
+      type: 'test'
+      ...
+    # Subtest: cas 27
+    ok 28 - cas 27
+      ---
+      duration_ms: 0.0918
+      type: 'test'
+      ...
+    # Subtest: cas 28
+    ok 29 - cas 28
+      ---
+      duration_ms: 0.087
+      type: 'test'
+      ...
+    # Subtest: cas 29
+    ok 30 - cas 29
+      ---
+      duration_ms: 0.0822
+      type: 'test'
+      ...
+    # Subtest: cas 30
+    ok 31 - cas 30
+      ---
+      duration_ms: 1.4882
+      type: 'test'
+      ...
+    # Subtest: cas 31
+    ok 32 - cas 31
+      ---
+      duration_ms: 0.1402
+      type: 'test'
+      ...
+    # Subtest: cas 32
+    ok 33 - cas 32
+      ---
+      duration_ms: 0.0912
+      type: 'test'
+      ...
+    # Subtest: cas 33
+    ok 34 - cas 33
+      ---
+      duration_ms: 0.0818
+      type: 'test'
+      ...
+    # Subtest: cas 34
+    ok 35 - cas 34
+      ---
+      duration_ms: 0.0869
+      type: 'test'
+      ...
+    # Subtest: cas 35
+    ok 36 - cas 35
+      ---
+      duration_ms: 0.0801
+      type: 'test'
+      ...
+    # Subtest: cas 36
+    ok 37 - cas 36
+      ---
+      duration_ms: 0.071
+      type: 'test'
+      ...
+    # Subtest: cas 37
+    ok 38 - cas 37
+      ---
+      duration_ms: 0.1077
+      type: 'test'
+      ...
+    # Subtest: cas 38
+    ok 39 - cas 38
+      ---
+      duration_ms: 0.1288
+      type: 'test'
+      ...
+    # Subtest: cas 39
+    ok 40 - cas 39
+      ---
+      duration_ms: 0.1098
+      type: 'test'
+      ...
+    # Subtest: cas 40
+    ok 41 - cas 40
+      ---
+      duration_ms: 0.1014
+      type: 'test'
+      ...
+    # Subtest: cas 41
+    ok 42 - cas 41
+      ---
+      duration_ms: 0.1014
+      type: 'test'
+      ...
+    # Subtest: cas 42
+    ok 43 - cas 42
+      ---
+      duration_ms: 0.1062
+      type: 'test'
+      ...
+    # Subtest: cas 43
+    ok 44 - cas 43
+      ---
+      duration_ms: 0.0936
+      type: 'test'
+      ...
+    # Subtest: cas 44
+    ok 45 - cas 44
+      ---
+      duration_ms: 0.1003
+      type: 'test'
+      ...
+    # Subtest: cas 45
+    ok 46 - cas 45
+      ---
+      duration_ms: 0.111
+      type: 'test'
+      ...
+    # Subtest: cas 46
+    ok 47 - cas 46
+      ---
+      duration_ms: 0.1057
+      type: 'test'
+      ...
+    # Subtest: cas 47
+    ok 48 - cas 47
+      ---
+      duration_ms: 0.0917
+      type: 'test'
+      ...
+    # Subtest: cas 48
+    ok 49 - cas 48
+      ---
+      duration_ms: 0.0908
+      type: 'test'
+      ...
+    # Subtest: cas 49
+    ok 50 - cas 49
+      ---
+      duration_ms: 0.0897
+      type: 'test'
+      ...
+    1..50
+ok 5 - majuscules
+  ---
+  duration_ms: 9.678
+  type: 'suite'
+  ...
+# Subtest: longueurs
+    # Subtest: cas 0
+    ok 1 - cas 0
+      ---
+      duration_ms: 0.4856
+      type: 'test'
+      ...
+    # Subtest: cas 1
+    ok 2 - cas 1
+      ---
+      duration_ms: 0.076
+      type: 'test'
+      ...
+    # Subtest: cas 2
+    ok 3 - cas 2
+      ---
+      duration_ms: 0.1992
+      type: 'test'
+      ...
+    # Subtest: cas 3
+    ok 4 - cas 3
+      ---
+      duration_ms: 0.133
+      type: 'test'
+      ...
+    # Subtest: cas 4
+    ok 5 - cas 4
+      ---
+      duration_ms: 0.1102
+      type: 'test'
+      ...
+    # Subtest: cas 5
+    ok 6 - cas 5
+      ---
+      duration_ms: 0.1079
+      type: 'test'
+      ...
+    # Subtest: cas 6
+    ok 7 - cas 6
+      ---
+      duration_ms: 0.1258
+      type: 'test'
+      ...
+    # Subtest: cas 7
+    ok 8 - cas 7
+      ---
+      duration_ms: 0.1232
+      type: 'test'
+      ...
+    # Subtest: cas 8
+    ok 9 - cas 8
+      ---
+      duration_ms: 0.118
+      type: 'test'
+      ...
+    # Subtest: cas 9
+    not ok 10 - cas 9
+      ---
+      duration_ms: 0.3575
+      type: 'test'
+      location: '<corpus>\\nodetest\\test\\many.test.mjs:128:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        9 !== 10
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 10
+      actual: 9
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file://<corpus>/nodetest/test/many.test.mjs:128:28)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+        Suite.processPendingSubtests (node:internal/test_runner/test:744:18)
+        Test.postRun (node:internal/test_runner/test:1173:19)
+        Test.run (node:internal/test_runner/test:1101:12)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: cas 10
+    ok 11 - cas 10
+      ---
+      duration_ms: 0.1102
+      type: 'test'
+      ...
+    # Subtest: cas 11
+    ok 12 - cas 11
+      ---
+      duration_ms: 0.1083
+      type: 'test'
+      ...
+    # Subtest: cas 12
+    ok 13 - cas 12
+      ---
+      duration_ms: 0.1199
+      type: 'test'
+      ...
+    # Subtest: cas 13
+    ok 14 - cas 13
+      ---
+      duration_ms: 0.1186
+      type: 'test'
+      ...
+    # Subtest: cas 14
+    ok 15 - cas 14
+      ---
+      duration_ms: 0.123
+      type: 'test'
+      ...
+    # Subtest: cas 15
+    ok 16 - cas 15
+      ---
+      duration_ms: 0.1272
+      type: 'test'
+      ...
+    # Subtest: cas 16
+    ok 17 - cas 16
+      ---
+      duration_ms: 0.0999
+      type: 'test'
+      ...
+    # Subtest: cas 17
+    ok 18 - cas 17
+      ---
+      duration_ms: 0.0966
+      type: 'test'
+      ...
+    # Subtest: cas 18
+    ok 19 - cas 18
+      ---
+      duration_ms: 0.128
+      type: 'test'
+      ...
+    # Subtest: cas 19
+    ok 20 - cas 19
+      ---
+      duration_ms: 0.1085
+      type: 'test'
+      ...
+    # Subtest: cas 20
+    ok 21 - cas 20
+      ---
+      duration_ms: 0.116
+      type: 'test'
+      ...
+    # Subtest: cas 21
+    ok 22 - cas 21
+      ---
+      duration_ms: 0.121
+      type: 'test'
+      ...
+    # Subtest: cas 22
+    ok 23 - cas 22
+      ---
+      duration_ms: 0.1294
+      type: 'test'
+      ...
+    # Subtest: cas 23
+    ok 24 - cas 23
+      ---
+      duration_ms: 0.0854
+      type: 'test'
+      ...
+    # Subtest: cas 24
+    ok 25 - cas 24
+      ---
+      duration_ms: 0.096
+      type: 'test'
+      ...
+    # Subtest: cas 25
+    ok 26 - cas 25
+      ---
+      duration_ms: 0.0989
+      type: 'test'
+      ...
+    # Subtest: cas 26
+    ok 27 - cas 26
+      ---
+      duration_ms: 0.0895
+      type: 'test'
+      ...
+    # Subtest: cas 27
+    ok 28 - cas 27
+      ---
+      duration_ms: 0.0961
+      type: 'test'
+      ...
+    # Subtest: cas 28
+    ok 29 - cas 28
+      ---
+      duration_ms: 0.0957
+      type: 'test'
+      ...
+    # Subtest: cas 29
+    ok 30 - cas 29
+      ---
+      duration_ms: 0.0845
+      type: 'test'
+      ...
+    # Subtest: cas 30
+    ok 31 - cas 30
+      ---
+      duration_ms: 0.0811
+      type: 'test'
+      ...
+    # Subtest: cas 31
+    ok 32 - cas 31
+      ---
+      duration_ms: 0.0887
+      type: 'test'
+      ...
+    # Subtest: cas 32
+    ok 33 - cas 32
+      ---
+      duration_ms: 0.085
+      type: 'test'
+      ...
+    # Subtest: cas 33
+    ok 34 - cas 33
+      ---
+      duration_ms: 0.0906
+      type: 'test'
+      ...
+    # Subtest: cas 34
+    ok 35 - cas 34
+      ---
+      duration_ms: 0.1031
+      type: 'test'
+      ...
+    # Subtest: cas 35
+    ok 36 - cas 35
+      ---
+      duration_ms: 0.1195
+      type: 'test'
+      ...
+    # Subtest: cas 36
+    ok 37 - cas 36
+      ---
+      duration_ms: 0.1224
+      type: 'test'
+      ...
+    # Subtest: cas 37
+    ok 38 - cas 37
+      ---
+      duration_ms: 0.075
+      type: 'test'
+      ...
+    # Subtest: cas 38
+    ok 39 - cas 38
+      ---
+      duration_ms: 0.1341
+      type: 'test'
+      ...
+    # Subtest: cas 39
+    ok 40 - cas 39
+      ---
+      duration_ms: 0.0987
+      type: 'test'
+      ...
+    # Subtest: cas 40
+    ok 41 - cas 40
+      ---
+      duration_ms: 0.1201
+      type: 'test'
+      ...
+    # Subtest: cas 41
+    ok 42 - cas 41
+      ---
+      duration_ms: 0.1191
+      type: 'test'
+      ...
+    # Subtest: cas 42
+    ok 43 - cas 42
+      ---
+      duration_ms: 0.1032
+      type: 'test'
+      ...
+    # Subtest: cas 43
+    ok 44 - cas 43
+      ---
+      duration_ms: 0.0965
+      type: 'test'
+      ...
+    # Subtest: cas 44
+    ok 45 - cas 44
+      ---
+      duration_ms: 0.1059
+      type: 'test'
+      ...
+    # Subtest: cas 45
+    ok 46 - cas 45
+      ---
+      duration_ms: 0.1032
+      type: 'test'
+      ...
+    # Subtest: cas 46
+    ok 47 - cas 46
+      ---
+      duration_ms: 0.1034
+      type: 'test'
+      ...
+    # Subtest: cas 47
+    ok 48 - cas 47
+      ---
+      duration_ms: 0.102
+      type: 'test'
+      ...
+    # Subtest: cas 48
+    ok 49 - cas 48
+      ---
+      duration_ms: 0.1033
+      type: 'test'
+      ...
+    # Subtest: cas 49
+    ok 50 - cas 49
+      ---
+      duration_ms: 0.0939
+      type: 'test'
+      ...
+    1..50
+not ok 6 - longueurs
+  ---
+  duration_ms: 7.7992
+  type: 'suite'
+  location: '<corpus>\\nodetest\\test\\many.test.mjs:118:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..6
+# tests 184
+# suites 6
+# pass 178
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224.8864

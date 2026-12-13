@@ -1,0 +1,45 @@
+465f9ed Ajoute une note dans stockage
+ee47c8f Ajoute une note dans pause
+67d1ebb Précise dans la compétence deleguer quand préférer lancer, resumer, relire et carte
+9df3914 Range Freebuff parmi les agents non retenus
+cecbdd2 Passe les faux serveurs des essais à un port éphémère
+db234f5 Fait suivre à meilleur l'ordre routé des agents
+5b292bc Documente dans l'exemple d'environnement les variables du crochet
+a873e26 Documente la pause, les décisions et le tableau dans le README et la compétence deleguer
+a624118 Ajoute au tableau les décisions, la pause et des écritures protégées par un jeton
+cfdb367 Empêche la relance d'une décision close pendant l'attente d'une pause
+36b619a Le crochet reçoit le fichier de réglages de l'agent par --reglages
+fd74d0d Ajoute la pause globale, la boîte de décisions et l'escalade
+d2af63d Documente le crochet dans le README et la compétence deleguer
+6df3c10 Lit les règles de permission des dossiers parents et vérifie le crochet avec le vrai programme
+51a812d Ajoute le crochet qui passe les commandes bruyantes par lancer
+50ee0c4 Précise dans le README l'effet d'une réussite et d'un échec sur le routage
+f05a943 Ajoute le banc et le routage par taux de réussite
+b5fff3b Ajoute sept fournisseurs gratuits et huit agents, dont Kilo et AI Horde sans clé
+b4a8485 Ajoute la commande lancer
+8d845e2 Ajoute le travailleur texte en ligne de commande et opencode-texte
+9eb4336 Détaille les jetons économisés dans le tableau : périodes, commandes, travailleurs, ratio
+d660c48 Renvoie au README pour le dossier des transcriptions du tableau
+9c8e8db Ajoute des modèles gratuits et la page de création de chaque clé
+49fb95c Ajoute le champ compte : limites et pauses partagées entre modèles
+1f84425 Refait l'interface du tableau : cartes, graphiques, thème, tiroir de sortie
+dc637c6 Désactive OVHcloud, refusé dès le premier appel anonyme
+748a5f3 Reprend les erreurs passagères, respecte Retry-After et valide les options
+70e192d Purge les sorties du journal de plus de journal_jours jours
+eb96e43 Ajoute la commande sonder pour valider les clés d'un coup
+18dc2b9 Ne cherche le quota d'un agent qu'à la fin de sa sortie
+9343e60 Purge le cache périmé à chaque nouvelle écriture
+a925e7e Note interrompue une tâche de file orpheline et ajoute file relancer
+bd15591 Rétablit les options vérifiées d'OpenCode et de Codex
+13ff469 Intègre les fournisseurs gratuits vérifiés et met à jour la doc
+7a1f4b0 Ajoute la file d'attente et le meilleur de N
+1f7e274 Ajoute le tableau de bord local
+b82e59b Ajoute au cœur jetons, limites, cache, resumer, relire, carte et brief
+3178ef1 Met à jour les options d'OpenCode et de Codex
+96a997e Retire le modèle local et le mode privé
+cf32b5c Renomme le projet en nissya
+397221c Reformule le message d'erreur du mode privé
+5d12d3c Rend le dossier d'installation de la compétence paramétrable
+cebf132 Ajoute le fichier NOTICE
+d3a3df2 Ajoute la documentation, la compétence agent Code et la licence
+f50efb5 Ajoute le relais de délégation vers des modèles gratuits

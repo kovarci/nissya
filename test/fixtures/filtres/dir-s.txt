@@ -1,0 +1,17 @@
+<corpus>\depot\lib\banc.mjs
+<corpus>\depot\lib\crochet.mjs
+<corpus>\depot\lib\decisions.mjs
+<corpus>\depot\lib\escalade.mjs
+<corpus>\depot\lib\file.mjs
+<corpus>\depot\lib\pause.mjs
+<corpus>\depot\lib\pilotage.mjs
+<corpus>\depot\lib\stockage.mjs
+<corpus>\depot\lib\tableau.html
+<corpus>\depot\lib\tableau.mjs
+<corpus>\depot\test\essai-banc.mjs
+<corpus>\depot\test\essai-crochet.mjs
+<corpus>\depot\test\essai-file.mjs
+<corpus>\depot\test\essai-pilotage.mjs
+<corpus>\depot\test\essai-tableau.mjs
+<corpus>\depot\test\essai.mjs
+<corpus>\depot\test\faux.mjs

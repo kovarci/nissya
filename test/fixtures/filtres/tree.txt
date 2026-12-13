@@ -1,0 +1,61 @@
+Folder PATH listing for volume DISQUE
+Volume serial number is XXXX-XXXX
+D:.
+�   .gitignore
+�   autre.mjs
+�   env.exemple
+�   nissya.config.json
+�   nissya.mjs
+�   NOTICE
+�   nouveau.mjs
+�   README.md
+�   
++---brouillon
+�       note-1.md
+�       note-10.md
+�       note-11.md
+�       note-12.md
+�       note-13.md
+�       note-14.md
+�       note-15.md
+�       note-16.md
+�       note-17.md
+�       note-18.md
+�       note-2.md
+�       note-3.md
+�       note-4.md
+�       note-5.md
+�       note-6.md
+�       note-7.md
+�       note-8.md
+�       note-9.md
+�       
++---lib
+�       banc.mjs
+�       crochet.mjs
+�       decisions.mjs
+�       escalade.mjs
+�       file.mjs
+�       pause.mjs
+�       pilotage.mjs
+�       stockage.mjs
+�       tableau.html
+�       tableau.mjs
+�       
++---skill
+�   +---deleguer
+�           SKILL.md
+�           
++---test
+�       essai-banc.mjs
+�       essai-crochet.mjs
+�       essai-file.mjs
+�       essai-pilotage.mjs
+�       essai-tableau.mjs
+�       essai.mjs
+�       faux.mjs
+�       
++---tmp
+        a.log
+        b.log
+        

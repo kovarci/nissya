@@ -1,0 +1,123 @@
+..................................FF.F.................................. [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+........................................FFFFF                            [100%]
+================================== FAILURES ===================================
+____________________________ TestListes.test_egal _____________________________
+
+self = <test_demo.TestListes object at 0x00000146A2175190>
+
+    def test_egal(self):
+>       assert [1, 2, 3, 4] == [1, 2, 4, 4]
+E       assert [1, 2, 3, 4] == [1, 2, 4, 4]
+E         
+E         At index 2 diff: 3 != 4
+E         Use -v to get more diff
+
+test_demo.py:19: AssertionError
+____________________________ TestListes.test_dict _____________________________
+
+self = <test_demo.TestListes object at 0x00000146A2174210>
+
+    def test_dict(self):
+>       assert {"a": 1, "b": 2} == {"a": 1, "b": 3}
+E       AssertionError: assert {'a': 1, 'b': 2} == {'a': 1, 'b': 3}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'b': 2} != {'b': 3}
+E         Use -v to get more diff
+
+test_demo.py:21: AssertionError
+____________________________ TestListes.test_leve _____________________________
+
+self = <test_demo.TestListes object at 0x00000146A2175910>
+
+    def test_leve(self):
+>       raise ValueError("valeur inattendue")
+E       ValueError: valeur inattendue
+
+test_demo.py:25: ValueError
+_____________________________ test_carre_faux[3] ______________________________
+
+x = 3
+
+    @pytest.mark.parametrize('x', [3, 11, 25])
+    def test_carre_faux(x):
+>       assert carre(x) == x * x + 1
+E       assert 9 == ((3 * 3) + 1)
+E        +  where 9 = carre(3)
+
+test_many.py:19: AssertionError
+_____________________________ test_carre_faux[11] _____________________________
+
+x = 11
+
+    @pytest.mark.parametrize('x', [3, 11, 25])
+    def test_carre_faux(x):
+>       assert carre(x) == x * x + 1
+E       assert 121 == ((11 * 11) + 1)
+E        +  where 121 = carre(11)
+
+test_many.py:19: AssertionError
+_____________________________ test_carre_faux[25] _____________________________
+
+x = 25
+
+    @pytest.mark.parametrize('x', [3, 11, 25])
+    def test_carre_faux(x):
+>       assert carre(x) == x * x + 1
+E       assert 625 == ((25 * 25) + 1)
+E        +  where 625 = carre(25)
+
+test_many.py:19: AssertionError
+__________________________________ test_dict __________________________________
+
+    def test_dict():
+>       assert {'a': 1, 'b': [1, 2, 3]} == {'a': 1, 'b': [1, 2, 4]}
+E       AssertionError: assert {'a': 1, 'b': [1, 2, 3]} == {'a': 1, 'b': [1, 2, 4]}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'b': [1, 2, 3]} != {'b': [1, 2, 4]}
+E         Use -v to get more diff
+
+test_many.py:22: AssertionError
+__________________________________ test_leve __________________________________
+
+    def test_leve():
+>       {}['absent']
+E       KeyError: 'absent'
+
+test_many.py:25: KeyError
+============================== warnings summary ===============================
+<utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\anyio\pytest_plugin.py:14
+  <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+test_demo.py::test_parse[1]
+test_demo.py::test_parse[2]
+test_demo.py::test_parse[3]
+test_demo.py::test_parse[4]
+  <corpus>\pyt\test_demo.py:6: DeprecationWarning: parse() est obsol�te
+    warnings.warn("parse() est obsol�te", DeprecationWarning)
+
+test_many.py: 40 warnings
+  <corpus>\pyt\test_many.py:6: DeprecationWarning: vieux() est obsolete
+    warnings.warn('vieux() est obsolete', DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED test_demo.py::TestListes::test_egal - assert [1, 2, 3, 4] == [1, 2, 4, 4]
+FAILED test_demo.py::TestListes::test_dict - AssertionError: assert {'a': 1, ...
+FAILED test_demo.py::TestListes::test_leve - ValueError: valeur inattendue
+FAILED test_many.py::test_carre_faux[3] - assert 9 == ((3 * 3) + 1)
+FAILED test_many.py::test_carre_faux[11] - assert 121 == ((11 * 11) + 1)
+FAILED test_many.py::test_carre_faux[25] - assert 625 == ((25 * 25) + 1)
+FAILED test_many.py::test_dict - AssertionError: assert {'a': 1, 'b': [1, 2, ...
+FAILED test_many.py::test_leve - KeyError: 'absent'
+8 failed, 325 passed, 45 warnings in 0.49s

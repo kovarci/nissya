@@ -1,0 +1,473 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- <utilisateur>\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+rootdir: <corpus>\pyt
+plugins: anyio-4.13.0
+collecting ... collected 333 items
+
+test_demo.py::test_add[0-1-1] PASSED                                     [  0%]
+test_demo.py::test_add[1-2-3] PASSED                                     [  0%]
+test_demo.py::test_add[2-3-5] PASSED                                     [  0%]
+test_demo.py::test_add[3-4-7] PASSED                                     [  1%]
+test_demo.py::test_add[4-5-9] PASSED                                     [  1%]
+test_demo.py::test_add[5-6-11] PASSED                                    [  1%]
+test_demo.py::test_add[6-7-13] PASSED                                    [  2%]
+test_demo.py::test_add[7-8-15] PASSED                                    [  2%]
+test_demo.py::test_add[8-9-17] PASSED                                    [  2%]
+test_demo.py::test_add[9-10-19] PASSED                                   [  3%]
+test_demo.py::test_add[10-11-21] PASSED                                  [  3%]
+test_demo.py::test_add[11-12-23] PASSED                                  [  3%]
+test_demo.py::test_add[12-13-25] PASSED                                  [  3%]
+test_demo.py::test_add[13-14-27] PASSED                                  [  4%]
+test_demo.py::test_add[14-15-29] PASSED                                  [  4%]
+test_demo.py::test_add[15-16-31] PASSED                                  [  4%]
+test_demo.py::test_add[16-17-33] PASSED                                  [  5%]
+test_demo.py::test_add[17-18-35] PASSED                                  [  5%]
+test_demo.py::test_add[18-19-37] PASSED                                  [  5%]
+test_demo.py::test_add[19-20-39] PASSED                                  [  6%]
+test_demo.py::test_add[20-21-41] PASSED                                  [  6%]
+test_demo.py::test_add[21-22-43] PASSED                                  [  6%]
+test_demo.py::test_add[22-23-45] PASSED                                  [  6%]
+test_demo.py::test_add[23-24-47] PASSED                                  [  7%]
+test_demo.py::test_add[24-25-49] PASSED                                  [  7%]
+test_demo.py::test_add[25-26-51] PASSED                                  [  7%]
+test_demo.py::test_add[26-27-53] PASSED                                  [  8%]
+test_demo.py::test_add[27-28-55] PASSED                                  [  8%]
+test_demo.py::test_add[28-29-57] PASSED                                  [  8%]
+test_demo.py::test_add[29-30-59] PASSED                                  [  9%]
+test_demo.py::test_parse[1] PASSED                                       [  9%]
+test_demo.py::test_parse[2] PASSED                                       [  9%]
+test_demo.py::test_parse[3] PASSED                                       [  9%]
+test_demo.py::test_parse[4] PASSED                                       [ 10%]
+test_demo.py::TestListes::test_egal FAILED                               [ 10%]
+test_demo.py::TestListes::test_dict FAILED                               [ 10%]
+test_demo.py::TestListes::test_ok PASSED                                 [ 11%]
+test_demo.py::TestListes::test_leve FAILED                               [ 11%]
+test_many.py::test_carre[0] PASSED                                       [ 11%]
+test_many.py::test_carre[1] PASSED                                       [ 12%]
+test_many.py::test_carre[2] PASSED                                       [ 12%]
+test_many.py::test_carre[3] PASSED                                       [ 12%]
+test_many.py::test_carre[4] PASSED                                       [ 12%]
+test_many.py::test_carre[5] PASSED                                       [ 13%]
+test_many.py::test_carre[6] PASSED                                       [ 13%]
+test_many.py::test_carre[7] PASSED                                       [ 13%]
+test_many.py::test_carre[8] PASSED                                       [ 14%]
+test_many.py::test_carre[9] PASSED                                       [ 14%]
+test_many.py::test_carre[10] PASSED                                      [ 14%]
+test_many.py::test_carre[11] PASSED                                      [ 15%]
+test_many.py::test_carre[12] PASSED                                      [ 15%]
+test_many.py::test_carre[13] PASSED                                      [ 15%]
+test_many.py::test_carre[14] PASSED                                      [ 15%]
+test_many.py::test_carre[15] PASSED                                      [ 16%]
+test_many.py::test_carre[16] PASSED                                      [ 16%]
+test_many.py::test_carre[17] PASSED                                      [ 16%]
+test_many.py::test_carre[18] PASSED                                      [ 17%]
+test_many.py::test_carre[19] PASSED                                      [ 17%]
+test_many.py::test_carre[20] PASSED                                      [ 17%]
+test_many.py::test_carre[21] PASSED                                      [ 18%]
+test_many.py::test_carre[22] PASSED                                      [ 18%]
+test_many.py::test_carre[23] PASSED                                      [ 18%]
+test_many.py::test_carre[24] PASSED                                      [ 18%]
+test_many.py::test_carre[25] PASSED                                      [ 19%]
+test_many.py::test_carre[26] PASSED                                      [ 19%]
+test_many.py::test_carre[27] PASSED                                      [ 19%]
+test_many.py::test_carre[28] PASSED                                      [ 20%]
+test_many.py::test_carre[29] PASSED                                      [ 20%]
+test_many.py::test_carre[30] PASSED                                      [ 20%]
+test_many.py::test_carre[31] PASSED                                      [ 21%]
+test_many.py::test_carre[32] PASSED                                      [ 21%]
+test_many.py::test_carre[33] PASSED                                      [ 21%]
+test_many.py::test_carre[34] PASSED                                      [ 21%]
+test_many.py::test_carre[35] PASSED                                      [ 22%]
+test_many.py::test_carre[36] PASSED                                      [ 22%]
+test_many.py::test_carre[37] PASSED                                      [ 22%]
+test_many.py::test_carre[38] PASSED                                      [ 23%]
+test_many.py::test_carre[39] PASSED                                      [ 23%]
+test_many.py::test_carre[40] PASSED                                      [ 23%]
+test_many.py::test_carre[41] PASSED                                      [ 24%]
+test_many.py::test_carre[42] PASSED                                      [ 24%]
+test_many.py::test_carre[43] PASSED                                      [ 24%]
+test_many.py::test_carre[44] PASSED                                      [ 24%]
+test_many.py::test_carre[45] PASSED                                      [ 25%]
+test_many.py::test_carre[46] PASSED                                      [ 25%]
+test_many.py::test_carre[47] PASSED                                      [ 25%]
+test_many.py::test_carre[48] PASSED                                      [ 26%]
+test_many.py::test_carre[49] PASSED                                      [ 26%]
+test_many.py::test_carre[50] PASSED                                      [ 26%]
+test_many.py::test_carre[51] PASSED                                      [ 27%]
+test_many.py::test_carre[52] PASSED                                      [ 27%]
+test_many.py::test_carre[53] PASSED                                      [ 27%]
+test_many.py::test_carre[54] PASSED                                      [ 27%]
+test_many.py::test_carre[55] PASSED                                      [ 28%]
+test_many.py::test_carre[56] PASSED                                      [ 28%]
+test_many.py::test_carre[57] PASSED                                      [ 28%]
+test_many.py::test_carre[58] PASSED                                      [ 29%]
+test_many.py::test_carre[59] PASSED                                      [ 29%]
+test_many.py::test_carre[60] PASSED                                      [ 29%]
+test_many.py::test_carre[61] PASSED                                      [ 30%]
+test_many.py::test_carre[62] PASSED                                      [ 30%]
+test_many.py::test_carre[63] PASSED                                      [ 30%]
+test_many.py::test_carre[64] PASSED                                      [ 30%]
+test_many.py::test_carre[65] PASSED                                      [ 31%]
+test_many.py::test_carre[66] PASSED                                      [ 31%]
+test_many.py::test_carre[67] PASSED                                      [ 31%]
+test_many.py::test_carre[68] PASSED                                      [ 32%]
+test_many.py::test_carre[69] PASSED                                      [ 32%]
+test_many.py::test_carre[70] PASSED                                      [ 32%]
+test_many.py::test_carre[71] PASSED                                      [ 33%]
+test_many.py::test_carre[72] PASSED                                      [ 33%]
+test_many.py::test_carre[73] PASSED                                      [ 33%]
+test_many.py::test_carre[74] PASSED                                      [ 33%]
+test_many.py::test_carre[75] PASSED                                      [ 34%]
+test_many.py::test_carre[76] PASSED                                      [ 34%]
+test_many.py::test_carre[77] PASSED                                      [ 34%]
+test_many.py::test_carre[78] PASSED                                      [ 35%]
+test_many.py::test_carre[79] PASSED                                      [ 35%]
+test_many.py::test_carre[80] PASSED                                      [ 35%]
+test_many.py::test_carre[81] PASSED                                      [ 36%]
+test_many.py::test_carre[82] PASSED                                      [ 36%]
+test_many.py::test_carre[83] PASSED                                      [ 36%]
+test_many.py::test_carre[84] PASSED                                      [ 36%]
+test_many.py::test_carre[85] PASSED                                      [ 37%]
+test_many.py::test_carre[86] PASSED                                      [ 37%]
+test_many.py::test_carre[87] PASSED                                      [ 37%]
+test_many.py::test_carre[88] PASSED                                      [ 38%]
+test_many.py::test_carre[89] PASSED                                      [ 38%]
+test_many.py::test_carre[90] PASSED                                      [ 38%]
+test_many.py::test_carre[91] PASSED                                      [ 39%]
+test_many.py::test_carre[92] PASSED                                      [ 39%]
+test_many.py::test_carre[93] PASSED                                      [ 39%]
+test_many.py::test_carre[94] PASSED                                      [ 39%]
+test_many.py::test_carre[95] PASSED                                      [ 40%]
+test_many.py::test_carre[96] PASSED                                      [ 40%]
+test_many.py::test_carre[97] PASSED                                      [ 40%]
+test_many.py::test_carre[98] PASSED                                      [ 41%]
+test_many.py::test_carre[99] PASSED                                      [ 41%]
+test_many.py::test_carre[100] PASSED                                     [ 41%]
+test_many.py::test_carre[101] PASSED                                     [ 42%]
+test_many.py::test_carre[102] PASSED                                     [ 42%]
+test_many.py::test_carre[103] PASSED                                     [ 42%]
+test_many.py::test_carre[104] PASSED                                     [ 42%]
+test_many.py::test_carre[105] PASSED                                     [ 43%]
+test_many.py::test_carre[106] PASSED                                     [ 43%]
+test_many.py::test_carre[107] PASSED                                     [ 43%]
+test_many.py::test_carre[108] PASSED                                     [ 44%]
+test_many.py::test_carre[109] PASSED                                     [ 44%]
+test_many.py::test_carre[110] PASSED                                     [ 44%]
+test_many.py::test_carre[111] PASSED                                     [ 45%]
+test_many.py::test_carre[112] PASSED                                     [ 45%]
+test_many.py::test_carre[113] PASSED                                     [ 45%]
+test_many.py::test_carre[114] PASSED                                     [ 45%]
+test_many.py::test_carre[115] PASSED                                     [ 46%]
+test_many.py::test_carre[116] PASSED                                     [ 46%]
+test_many.py::test_carre[117] PASSED                                     [ 46%]
+test_many.py::test_carre[118] PASSED                                     [ 47%]
+test_many.py::test_carre[119] PASSED                                     [ 47%]
+test_many.py::test_carre[120] PASSED                                     [ 47%]
+test_many.py::test_carre[121] PASSED                                     [ 48%]
+test_many.py::test_carre[122] PASSED                                     [ 48%]
+test_many.py::test_carre[123] PASSED                                     [ 48%]
+test_many.py::test_carre[124] PASSED                                     [ 48%]
+test_many.py::test_carre[125] PASSED                                     [ 49%]
+test_many.py::test_carre[126] PASSED                                     [ 49%]
+test_many.py::test_carre[127] PASSED                                     [ 49%]
+test_many.py::test_carre[128] PASSED                                     [ 50%]
+test_many.py::test_carre[129] PASSED                                     [ 50%]
+test_many.py::test_carre[130] PASSED                                     [ 50%]
+test_many.py::test_carre[131] PASSED                                     [ 51%]
+test_many.py::test_carre[132] PASSED                                     [ 51%]
+test_many.py::test_carre[133] PASSED                                     [ 51%]
+test_many.py::test_carre[134] PASSED                                     [ 51%]
+test_many.py::test_carre[135] PASSED                                     [ 52%]
+test_many.py::test_carre[136] PASSED                                     [ 52%]
+test_many.py::test_carre[137] PASSED                                     [ 52%]
+test_many.py::test_carre[138] PASSED                                     [ 53%]
+test_many.py::test_carre[139] PASSED                                     [ 53%]
+test_many.py::test_carre[140] PASSED                                     [ 53%]
+test_many.py::test_carre[141] PASSED                                     [ 54%]
+test_many.py::test_carre[142] PASSED                                     [ 54%]
+test_many.py::test_carre[143] PASSED                                     [ 54%]
+test_many.py::test_carre[144] PASSED                                     [ 54%]
+test_many.py::test_carre[145] PASSED                                     [ 55%]
+test_many.py::test_carre[146] PASSED                                     [ 55%]
+test_many.py::test_carre[147] PASSED                                     [ 55%]
+test_many.py::test_carre[148] PASSED                                     [ 56%]
+test_many.py::test_carre[149] PASSED                                     [ 56%]
+test_many.py::test_carre[150] PASSED                                     [ 56%]
+test_many.py::test_carre[151] PASSED                                     [ 57%]
+test_many.py::test_carre[152] PASSED                                     [ 57%]
+test_many.py::test_carre[153] PASSED                                     [ 57%]
+test_many.py::test_carre[154] PASSED                                     [ 57%]
+test_many.py::test_carre[155] PASSED                                     [ 58%]
+test_many.py::test_carre[156] PASSED                                     [ 58%]
+test_many.py::test_carre[157] PASSED                                     [ 58%]
+test_many.py::test_carre[158] PASSED                                     [ 59%]
+test_many.py::test_carre[159] PASSED                                     [ 59%]
+test_many.py::test_carre[160] PASSED                                     [ 59%]
+test_many.py::test_carre[161] PASSED                                     [ 60%]
+test_many.py::test_carre[162] PASSED                                     [ 60%]
+test_many.py::test_carre[163] PASSED                                     [ 60%]
+test_many.py::test_carre[164] PASSED                                     [ 60%]
+test_many.py::test_carre[165] PASSED                                     [ 61%]
+test_many.py::test_carre[166] PASSED                                     [ 61%]
+test_many.py::test_carre[167] PASSED                                     [ 61%]
+test_many.py::test_carre[168] PASSED                                     [ 62%]
+test_many.py::test_carre[169] PASSED                                     [ 62%]
+test_many.py::test_carre[170] PASSED                                     [ 62%]
+test_many.py::test_carre[171] PASSED                                     [ 63%]
+test_many.py::test_carre[172] PASSED                                     [ 63%]
+test_many.py::test_carre[173] PASSED                                     [ 63%]
+test_many.py::test_carre[174] PASSED                                     [ 63%]
+test_many.py::test_carre[175] PASSED                                     [ 64%]
+test_many.py::test_carre[176] PASSED                                     [ 64%]
+test_many.py::test_carre[177] PASSED                                     [ 64%]
+test_many.py::test_carre[178] PASSED                                     [ 65%]
+test_many.py::test_carre[179] PASSED                                     [ 65%]
+test_many.py::test_carre[180] PASSED                                     [ 65%]
+test_many.py::test_carre[181] PASSED                                     [ 66%]
+test_many.py::test_carre[182] PASSED                                     [ 66%]
+test_many.py::test_carre[183] PASSED                                     [ 66%]
+test_many.py::test_carre[184] PASSED                                     [ 66%]
+test_many.py::test_carre[185] PASSED                                     [ 67%]
+test_many.py::test_carre[186] PASSED                                     [ 67%]
+test_many.py::test_carre[187] PASSED                                     [ 67%]
+test_many.py::test_carre[188] PASSED                                     [ 68%]
+test_many.py::test_carre[189] PASSED                                     [ 68%]
+test_many.py::test_carre[190] PASSED                                     [ 68%]
+test_many.py::test_carre[191] PASSED                                     [ 69%]
+test_many.py::test_carre[192] PASSED                                     [ 69%]
+test_many.py::test_carre[193] PASSED                                     [ 69%]
+test_many.py::test_carre[194] PASSED                                     [ 69%]
+test_many.py::test_carre[195] PASSED                                     [ 70%]
+test_many.py::test_carre[196] PASSED                                     [ 70%]
+test_many.py::test_carre[197] PASSED                                     [ 70%]
+test_many.py::test_carre[198] PASSED                                     [ 71%]
+test_many.py::test_carre[199] PASSED                                     [ 71%]
+test_many.py::test_carre[200] PASSED                                     [ 71%]
+test_many.py::test_carre[201] PASSED                                     [ 72%]
+test_many.py::test_carre[202] PASSED                                     [ 72%]
+test_many.py::test_carre[203] PASSED                                     [ 72%]
+test_many.py::test_carre[204] PASSED                                     [ 72%]
+test_many.py::test_carre[205] PASSED                                     [ 73%]
+test_many.py::test_carre[206] PASSED                                     [ 73%]
+test_many.py::test_carre[207] PASSED                                     [ 73%]
+test_many.py::test_carre[208] PASSED                                     [ 74%]
+test_many.py::test_carre[209] PASSED                                     [ 74%]
+test_many.py::test_carre[210] PASSED                                     [ 74%]
+test_many.py::test_carre[211] PASSED                                     [ 75%]
+test_many.py::test_carre[212] PASSED                                     [ 75%]
+test_many.py::test_carre[213] PASSED                                     [ 75%]
+test_many.py::test_carre[214] PASSED                                     [ 75%]
+test_many.py::test_carre[215] PASSED                                     [ 76%]
+test_many.py::test_carre[216] PASSED                                     [ 76%]
+test_many.py::test_carre[217] PASSED                                     [ 76%]
+test_many.py::test_carre[218] PASSED                                     [ 77%]
+test_many.py::test_carre[219] PASSED                                     [ 77%]
+test_many.py::test_carre[220] PASSED                                     [ 77%]
+test_many.py::test_carre[221] PASSED                                     [ 78%]
+test_many.py::test_carre[222] PASSED                                     [ 78%]
+test_many.py::test_carre[223] PASSED                                     [ 78%]
+test_many.py::test_carre[224] PASSED                                     [ 78%]
+test_many.py::test_carre[225] PASSED                                     [ 79%]
+test_many.py::test_carre[226] PASSED                                     [ 79%]
+test_many.py::test_carre[227] PASSED                                     [ 79%]
+test_many.py::test_carre[228] PASSED                                     [ 80%]
+test_many.py::test_carre[229] PASSED                                     [ 80%]
+test_many.py::test_carre[230] PASSED                                     [ 80%]
+test_many.py::test_carre[231] PASSED                                     [ 81%]
+test_many.py::test_carre[232] PASSED                                     [ 81%]
+test_many.py::test_carre[233] PASSED                                     [ 81%]
+test_many.py::test_carre[234] PASSED                                     [ 81%]
+test_many.py::test_carre[235] PASSED                                     [ 82%]
+test_many.py::test_carre[236] PASSED                                     [ 82%]
+test_many.py::test_carre[237] PASSED                                     [ 82%]
+test_many.py::test_carre[238] PASSED                                     [ 83%]
+test_many.py::test_carre[239] PASSED                                     [ 83%]
+test_many.py::test_carre[240] PASSED                                     [ 83%]
+test_many.py::test_carre[241] PASSED                                     [ 84%]
+test_many.py::test_carre[242] PASSED                                     [ 84%]
+test_many.py::test_carre[243] PASSED                                     [ 84%]
+test_many.py::test_carre[244] PASSED                                     [ 84%]
+test_many.py::test_carre[245] PASSED                                     [ 85%]
+test_many.py::test_carre[246] PASSED                                     [ 85%]
+test_many.py::test_carre[247] PASSED                                     [ 85%]
+test_many.py::test_carre[248] PASSED                                     [ 86%]
+test_many.py::test_carre[249] PASSED                                     [ 86%]
+test_many.py::test_vieux[0] PASSED                                       [ 86%]
+test_many.py::test_vieux[1] PASSED                                       [ 87%]
+test_many.py::test_vieux[2] PASSED                                       [ 87%]
+test_many.py::test_vieux[3] PASSED                                       [ 87%]
+test_many.py::test_vieux[4] PASSED                                       [ 87%]
+test_many.py::test_vieux[5] PASSED                                       [ 88%]
+test_many.py::test_vieux[6] PASSED                                       [ 88%]
+test_many.py::test_vieux[7] PASSED                                       [ 88%]
+test_many.py::test_vieux[8] PASSED                                       [ 89%]
+test_many.py::test_vieux[9] PASSED                                       [ 89%]
+test_many.py::test_vieux[10] PASSED                                      [ 89%]
+test_many.py::test_vieux[11] PASSED                                      [ 90%]
+test_many.py::test_vieux[12] PASSED                                      [ 90%]
+test_many.py::test_vieux[13] PASSED                                      [ 90%]
+test_many.py::test_vieux[14] PASSED                                      [ 90%]
+test_many.py::test_vieux[15] PASSED                                      [ 91%]
+test_many.py::test_vieux[16] PASSED                                      [ 91%]
+test_many.py::test_vieux[17] PASSED                                      [ 91%]
+test_many.py::test_vieux[18] PASSED                                      [ 92%]
+test_many.py::test_vieux[19] PASSED                                      [ 92%]
+test_many.py::test_vieux[20] PASSED                                      [ 92%]
+test_many.py::test_vieux[21] PASSED                                      [ 93%]
+test_many.py::test_vieux[22] PASSED                                      [ 93%]
+test_many.py::test_vieux[23] PASSED                                      [ 93%]
+test_many.py::test_vieux[24] PASSED                                      [ 93%]
+test_many.py::test_vieux[25] PASSED                                      [ 94%]
+test_many.py::test_vieux[26] PASSED                                      [ 94%]
+test_many.py::test_vieux[27] PASSED                                      [ 94%]
+test_many.py::test_vieux[28] PASSED                                      [ 95%]
+test_many.py::test_vieux[29] PASSED                                      [ 95%]
+test_many.py::test_vieux[30] PASSED                                      [ 95%]
+test_many.py::test_vieux[31] PASSED                                      [ 96%]
+test_many.py::test_vieux[32] PASSED                                      [ 96%]
+test_many.py::test_vieux[33] PASSED                                      [ 96%]
+test_many.py::test_vieux[34] PASSED                                      [ 96%]
+test_many.py::test_vieux[35] PASSED                                      [ 97%]
+test_many.py::test_vieux[36] PASSED                                      [ 97%]
+test_many.py::test_vieux[37] PASSED                                      [ 97%]
+test_many.py::test_vieux[38] PASSED                                      [ 98%]
+test_many.py::test_vieux[39] PASSED                                      [ 98%]
+test_many.py::test_carre_faux[3] FAILED                                  [ 98%]
+test_many.py::test_carre_faux[11] FAILED                                 [ 99%]
+test_many.py::test_carre_faux[25] FAILED                                 [ 99%]
+test_many.py::test_dict FAILED                                           [ 99%]
+test_many.py::test_leve FAILED                                           [100%]
+
+================================== FAILURES ===================================
+____________________________ TestListes.test_egal _____________________________
+
+self = <test_demo.TestListes object at 0x000001EABB7F2390>
+
+    def test_egal(self):
+>       assert [1, 2, 3, 4] == [1, 2, 4, 4]
+E       AssertionError: assert [1, 2, 3, 4] == [1, 2, 4, 4]
+E         
+E         At index 2 diff: 3 != 4
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           [
+E               1,
+E               2,...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+test_demo.py:19: AssertionError
+____________________________ TestListes.test_dict _____________________________
+
+self = <test_demo.TestListes object at 0x000001EABB7F21D0>
+
+    def test_dict(self):
+>       assert {"a": 1, "b": 2} == {"a": 1, "b": 3}
+E       AssertionError: assert {'a': 1, 'b': 2} == {'a': 1, 'b': 3}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'b': 2} != {'b': 3}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+test_demo.py:21: AssertionError
+____________________________ TestListes.test_leve _____________________________
+
+self = <test_demo.TestListes object at 0x000001EABB7F03D0>
+
+    def test_leve(self):
+>       raise ValueError("valeur inattendue")
+E       ValueError: valeur inattendue
+
+test_demo.py:25: ValueError
+_____________________________ test_carre_faux[3] ______________________________
+
+x = 3
+
+    @pytest.mark.parametrize('x', [3, 11, 25])
+    def test_carre_faux(x):
+>       assert carre(x) == x * x + 1
+E       assert 9 == ((3 * 3) + 1)
+E        +  where 9 = carre(3)
+
+test_many.py:19: AssertionError
+_____________________________ test_carre_faux[11] _____________________________
+
+x = 11
+
+    @pytest.mark.parametrize('x', [3, 11, 25])
+    def test_carre_faux(x):
+>       assert carre(x) == x * x + 1
+E       assert 121 == ((11 * 11) + 1)
+E        +  where 121 = carre(11)
+
+test_many.py:19: AssertionError
+_____________________________ test_carre_faux[25] _____________________________
+
+x = 25
+
+    @pytest.mark.parametrize('x', [3, 11, 25])
+    def test_carre_faux(x):
+>       assert carre(x) == x * x + 1
+E       assert 625 == ((25 * 25) + 1)
+E        +  where 625 = carre(25)
+
+test_many.py:19: AssertionError
+__________________________________ test_dict __________________________________
+
+    def test_dict():
+>       assert {'a': 1, 'b': [1, 2, 3]} == {'a': 1, 'b': [1, 2, 4]}
+E       AssertionError: assert {'a': 1, 'b': [1, 2, 3]} == {'a': 1, 'b': [1, 2, 4]}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'b': [1, 2, 3]} != {'b': [1, 2, 4]}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+test_many.py:22: AssertionError
+__________________________________ test_leve __________________________________
+
+    def test_leve():
+>       {}['absent']
+E       KeyError: 'absent'
+
+test_many.py:25: KeyError
+============================== warnings summary ===============================
+<utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\anyio\pytest_plugin.py:14
+  <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+test_demo.py::test_parse[1]
+test_demo.py::test_parse[2]
+test_demo.py::test_parse[3]
+test_demo.py::test_parse[4]
+  <corpus>\pyt\test_demo.py:6: DeprecationWarning: parse() est obsol�te
+    warnings.warn("parse() est obsol�te", DeprecationWarning)
+
+test_many.py: 40 warnings
+  <corpus>\pyt\test_many.py:6: DeprecationWarning: vieux() est obsolete
+    warnings.warn('vieux() est obsolete', DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED test_demo.py::TestListes::test_egal - AssertionError: assert [1, 2, 3,...
+FAILED test_demo.py::TestListes::test_dict - AssertionError: assert {'a': 1, ...
+FAILED test_demo.py::TestListes::test_leve - ValueError: valeur inattendue
+FAILED test_many.py::test_carre_faux[3] - assert 9 == ((3 * 3) + 1)
+FAILED test_many.py::test_carre_faux[11] - assert 121 == ((11 * 11) + 1)
+FAILED test_many.py::test_carre_faux[25] - assert 625 == ((25 * 25) + 1)
+FAILED test_many.py::test_dict - AssertionError: assert {'a': 1, 'b': [1, 2, ...
+FAILED test_many.py::test_leve - KeyError: 'absent'
+================= 8 failed, 325 passed, 45 warnings in 0.60s ==================

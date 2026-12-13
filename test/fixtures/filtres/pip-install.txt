@@ -1,0 +1,21 @@
+Requirement already satisfied: pytest in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (9.2.0)
+Requirement already satisfied: anyio in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (4.13.0)
+Requirement already satisfied: altair in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (6.1.0)
+Requirement already satisfied: attrs in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (26.1.0)
+Requirement already satisfied: colorama>=0.4 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from pytest) (0.4.6)
+Requirement already satisfied: iniconfig>=2 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from pytest) (2.3.1)
+Requirement already satisfied: packaging>=24 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from pytest) (26.2)
+Requirement already satisfied: pluggy<2,>=1.6 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from pytest) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from pytest) (2.20.0)
+Requirement already satisfied: idna>=2.8 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from anyio) (3.7)
+Requirement already satisfied: typing_extensions>=4.5 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from anyio) (4.15.0)
+Requirement already satisfied: jinja2 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from altair) (3.1.6)
+Requirement already satisfied: jsonschema>=3.0 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from altair) (4.26.0)
+Requirement already satisfied: narwhals>=2.4.0 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from altair) (2.22.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from jsonschema>=3.0->altair) (2025.9.1)
+Requirement already satisfied: referencing>=0.28.4 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from jsonschema>=3.0->altair) (0.37.0)
+Requirement already satisfied: rpds-py>=0.25.0 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from jsonschema>=3.0->altair) (2026.5.1)
+Requirement already satisfied: MarkupSafe>=2.0 in <utilisateur>\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages (from jinja2->altair) (3.0.3)
+
+[notice] A new release of pip is available: 26.1.1 -> 26.3.1
+[notice] To update, run: <utilisateur>\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe -m pip install --upgrade pip

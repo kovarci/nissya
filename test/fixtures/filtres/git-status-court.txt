@@ -1,0 +1,54 @@
+## main...origin/main [ahead 2]
+D  LICENSE
+ M README.md
+A  autre.mjs
+ M lib/banc.mjs
+ M lib/crochet.mjs
+ M lib/decisions.mjs
+ M lib/escalade.mjs
+ M lib/file.mjs
+ M lib/pause.mjs
+ M lib/pilotage.mjs
+ M lib/stockage.mjs
+ M lib/tableau.mjs
+ M nissya.mjs
+A  nouveau.mjs
+ M test/essai-banc.mjs
+ M test/essai-crochet.mjs
+ M test/essai-file.mjs
+ M test/essai-pilotage.mjs
+ M test/essai-tableau.mjs
+ M test/essai.mjs
+ M test/faux.mjs
+?? brouillon/
+?? note-1.md
+?? note-10.md
+?? note-11.md
+?? note-12.md
+?? note-13.md
+?? note-14.md
+?? note-15.md
+?? note-16.md
+?? note-17.md
+?? note-18.md
+?? note-19.md
+?? note-2.md
+?? note-20.md
+?? note-21.md
+?? note-22.md
+?? note-23.md
+?? note-24.md
+?? note-25.md
+?? note-26.md
+?? note-27.md
+?? note-28.md
+?? note-29.md
+?? note-3.md
+?? note-30.md
+?? note-4.md
+?? note-5.md
+?? note-6.md
+?? note-7.md
+?? note-8.md
+?? note-9.md
+?? tmp/
