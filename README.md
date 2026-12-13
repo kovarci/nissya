@@ -129,8 +129,12 @@ Les offres gratuites changent souvent et la plupart entraînent leurs modèles s
 | `plugsky`, `plugsky-micro` | modèles maison | 100 requêtes et 50 000 jetons par jour, une requête à la fois | ? |
 | `horde`, `horde-qwen38` | Qwen 4 35B, Qwen 3.8 Flash Next (selon les bénévoles) | réseau de bénévoles AI Horde, sans clé ; file d'attente | les bénévoles voient les demandes |
 | `spark` | Spark Lite | entrée de 8 000 jetons ; site chinois | ? |
+| `bazaarlink`, `bazaarlink-qwen`, `bazaarlink-nemo` | DeepSeek Flash, Qwen 3.7 Flash, Nemotron 3.5 Lightning | modèles `:free`, 10 requêtes par minute et 60 unités pondérées par jour pour le compte ; e-mail, sans carte | ? (éviter le modèle Beam Contributor) |
+| `naga-ac`, `naga-ac-gemma`, `naga-ac-muse` | Nemotron 3 Ultra, Gemma 4 31B, Muse Ember 1.1 | modèles `:free`, 10 requêtes par minute et 100 par jour pour le compte ; e-mail, sans carte | ? |
+| `kenari`, `kenari-laguna`, `kenari-lightning` | Nemotron 3 Ultra, Laguna XS 2.1, Nemotron 3.5 Lightning | modèles `:free`, 5 requêtes par minute et 50 par jour pour un compte neuf ; e-mail, sans carte | ? |
 | `llm7`, `pollinations` | sélecteur par défaut, GPT-5.4 nano | gratuité non confirmée ; désactivés | ? |
 | `ovhcloud` | gpt-oss-120b | sans clé ni compte, 2 requêtes par minute annoncées ; désactivé (429 dès le premier appel) | non (données non stockées) |
+| `free-ai`, `free-ai-raison` | alias auto-coding et auto-reasoning (moteur Qwen maison) | plan Free, 30 000 jetons par jour et 1 000 requêtes par mois ; clé sans achat à confirmer ; désactivé | non (CGU §6) |
 | `alibaba`, `cohere`, `cerebras` | Qwen Plus, Command A, Qwen 3.8 27B | crédits d'essai ; désactivés | ? |
 
 Les rechanges d'un fournisseur suivent son modèle principal dans les profils ; `or-toolcall`, `or-lfm`, `vercel-toolcall` et `sealion-llama` n'y figurent pas (à demander avec `--via`). Sans aucune clé, restent `kilo…`, `horde…`, `opencode-texte` et les agents `opencode` et `kilo-cli`. Sur les sites chinois, l'inscription peut exiger un numéro de téléphone local.
@@ -151,6 +155,8 @@ Non retenus faute d'offre gratuite durable vérifiée :
 - AIHubMix, Fireworks, MiniMax, StepFun, Infini-AI, Gitee AI : recharge, prépaiement ou aucun quota gratuit publié ; watsonx : API non compatible OpenAI.
 - DeepInfra : paiement au jeton, aucun quota gratuit publié (tarifs et documentation lus le 13/12/2026). Featherless : crédits prépayés dès 5 $, ou forfait de 25 $ par mois réservé au chat humain (trafic d'API exclu), aucun palier gratuit.
 - Baidu ERNIE : aucun modèle gratuit durable confirmé ; Tencent Hunyuan : forfait gratuit unique d'un an.
+- Onomeo : site officiel mort (404), seuls des annuaires tiers parlent d'un palier gratuit.
+- MegaNova AI : palier gratuit récurrent, mais ses conditions le limitent à l'évaluation et à l'usage interactif (appels par script interdits).
 - OpenCode Zen en API : réservé au client OpenCode, déjà couvert par `opencode`.
 - Agents : Kiro (mode non interactif réservé aux plans payants), Amp (gratuit en interactif seulement), Cursor CLI, Rovo Dev, Droid, Continue, Kimi, Junie, Auggie, Warp, Trae, OpenHands (aucun accès gratuit durable en mode non interactif), iFlow (fermé), Freebuff 0.2.39 (gratuit financé par la publicité, mais interface de terminal seulement : aucune option ni commande non interactive, connexion exigée ; ses conditions disent que certains modèles collectent des données pour la publicité et l'entraînement).
 
@@ -182,8 +188,12 @@ Non retenus faute d'offre gratuite durable vérifiée :
 | `MODELSCOPE_API_KEY` | https://modelscope.cn/my/myaccesstoken | `modelscope…` |
 | `SILICONFLOW_API_KEY` | https://cloud.siliconflow.cn/account/ak | `siliconflow…` |
 | `SPARK_API_KEY` | https://console.xfyun.cn/services/cbm (APIPassword de Spark Lite) | `spark` |
+| `BAZAARLINK_API_KEY` | https://bazaarlink.ai/keys | `bazaarlink`, `bazaarlink-qwen`, `bazaarlink-nemo` |
+| `NAGA_API_KEY` | https://naga.ac/dashboard/api-keys | `naga-ac`, `naga-ac-gemma`, `naga-ac-muse` |
+| `KENARI_API_KEY` | https://kenari.id/login | `kenari`, `kenari-laguna`, `kenari-lightning` |
 | `LLM7_API_KEY` | https://dash.llm7.io/ | `llm7` |
 | `POLLINATIONS_API_KEY` | https://enter.pollinations.ai/ | `pollinations` |
+| `FREEAI_API_KEY` | https://free.ai/account/?tab=api (création de la clé sans achat à confirmer) | `free-ai`, `free-ai-raison` |
 | `DASHSCOPE_API_KEY` | https://modelstudio.console.alibabacloud.com/ (crédit d'essai) | `alibaba` |
 | `COHERE_API_KEY` | https://dashboard.cohere.com/api-keys (clé d'essai) | `cohere` |
 | `CEREBRAS_API_KEY` | https://cloud.cerebras.ai/ (crédit d'essai) | `cerebras` |
