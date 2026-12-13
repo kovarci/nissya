@@ -418,6 +418,7 @@
       "dotnet build", "dotnet test", "dotnet restore", "dotnet pack", "dotnet format",
       "mvn test", "mvn verify", "mvn package", "mvn compile", "mvn install", "mvn clean", "gradle build", "gradle test", "gradle check", "gradle assemble", "gradle clean",
       "git status", "git diff", "git log", "ls", "tree",
+      "git status", "git diff", "git log", "ls", "tree",
       "make", "cmake --build", "ctest", "ninja", "lake build", "dune build", "dune test", "docker build", "docker compose build"
     ],
     "exclure": []

@@ -32,7 +32,7 @@ verifie('chemin de nissya avec un caractère spécial : entre guillemets simples
 const jamais = ['npm test | tail -5', 'npm test > out.log', 'npm test >> out.log', 'npm test 2> err.log', 'npm test < in.txt', 'npm run build && npm test', 'npm test || echo x', 'npm test; ls', 'npm test &',
   'cd a && cd b && npm test', 'cd a; npm test', 'cd a && npm test | tail', 'npm test $(whoami)', 'npm test `whoami`', 'npm test $HOME', "npm test 'a b'", 'npm test\nnpm test', 'npm test\\ x', 'npm test *.js', 'npm test ~/x',
   'npm test #x', 'npm test "a $B"', 'npm test "a`b`"', 'npm test "a\\b"', 'npm test "a !b"', 'npm test "50%"', 'npm test "non fermé', 'npm test é', 'CI=1 npm test', 'NISSYA_BRUT=1 npm test', './npm test', '/usr/bin/npm test',
-  '', '   ', 'git status', 'git log', 'rm -rf x', 'cp a b', 'mv a b', 'mkdir x', 'touch x', 'sed -i x f', 'tee f', 'curl http://x', 'sudo npm test', 'ssh h', 'find . -delete', 'bash -c x',
+  '', '   ', 'git commit -m x', 'git push', 'git add .', 'git checkout x', 'git reset --hard', 'git stash', 'git clean -fd', 'git branch -D x', 'git config user.name x', 'git -c core.pager=x status', 'git -C d log', 'git diff --output=x', 'git log --output x', 'git diff --ext-diff', 'git status | head', 'git ls-files', 'git', 'rm -rf x', 'cp a b', 'mv a b', 'mkdir x', 'touch x', 'sed -i x f', 'tee f', 'curl http://x', 'sudo npm test', 'ssh h', 'find . -delete', 'bash -c x',
   'npm test --watch', 'npm test --watch=true', 'npm test -- --watchAll', 'tsc -w', 'tsc --watch', 'pytest --pdb', 'npm test -- --inspect-brk', 'npm test --ui', 'npm run test:watch', 'npm run build:watch', 'dotnet watch test',
   'npm publish', 'cargo test publish', 'npm install login', 'npm run dev', 'npm start', 'cargo run', 'python script.py', 'node x.js', 'dotnet run',
   'node /opt/nissya/nissya.mjs lancer -- npm test', 'node "/opt/nissya/nissya.mjs" lancer --crochet -- \'npm test\'', 'nissya lancer -- npm test', 'npx nissya statut', 'node ../nissya.mjs journal'];
@@ -47,7 +47,10 @@ verifie('liste blanche vide ou absente : rien n\'est réécrit', !analyser('npm 
 verifie('crochet.actif false : rien n\'est réécrit', !a('npm test', { ...SEC, actif: false }).commande && /actif/.test(a('npm test', { ...SEC, actif: false }).raison));
 verifie('liste blanche personnalisée (mot, plusieurs mots, début de mot)', !!a('make check', { commandes: ['make check'] }).commande && !a('make all', { commandes: ['make check'] }).commande && !!a('lake build', { commandes: ['lake build'] }).commande && !!a('npm run test:unit', { commandes: ['npm run test*'] }).commande);
 verifie('une entrée plus longue que la commande ne la couvre pas', !a('npm', { commandes: ['npm test'] }).commande);
-verifie('git, rm et le reste de la liste noire restent exclus même listés', !a('git status', { commandes: ['git'] }).commande && !a('rm -rf x', { commandes: ['rm', '*'] }).commande && !a('curl http://x', { commandes: ['*'] }).commande);
+verifie('git (hors lecture), rm et le reste de la liste noire restent exclus même listés', !a('git commit -m x', { commandes: ['git'] }).commande && !a('git push', { commandes: ['*'] }).commande && !a('git reset --hard', { commandes: ['git reset'] }).commande && !a('rm -rf x', { commandes: ['rm', '*'] }).commande && !a('curl http://x', { commandes: ['*'] }).commande);
+const GIT = { commandes: ['git status', 'git diff', 'git log'] };
+verifie('git status, diff et log : réécrits quand la liste blanche les cite, arguments gardés', a('git status', GIT).commande === enveloppe('git status') && a('git diff --cached -- lib/x.mjs', GIT).commande === enveloppe('git diff --cached -- lib/x.mjs') && a('git log --oneline -20', GIT).commande === enveloppe('git log --oneline -20') && a('cd d && git status --short', GIT).commande === `cd d && ${enveloppe('git status --short')}` && !a('git show', GIT).commande && !a('git diff', { commandes: ['git status'] }).commande);
+verifie('git : une règle deny ou ask sur git laisse la commande telle quelle', !a('git diff', GIT, { refus: ['git diff:*'] }).commande && !a('git log', GIT, { refus: ['git *'] }).commande && !!a('git log', GIT, { refus: ['git push:*'] }).commande);
 verifie('crochet.exclure ajoute des options exclues', !a('npm test --maintenant', { ...SEC, exclure: ['--maintenant'] }).commande && !!a('npm test --maintenant', SEC).commande);
 // La configuration livrée : tests, builds, linters, installations ; et rien de ce qui doit rester brut.
 const vraie = JSON.parse(fs.readFileSync(path.join(RACINE, 'nissya.config.json'), 'utf8')).crochet;
@@ -56,7 +59,9 @@ if (vraie) {
   const v = c => !!analyser(c, vraie, { ICI: NI }).commande;
   verifie('configuration livrée : npm test, build, install, cargo, pytest, tsc, go test, dotnet', ['npm test', 'npm run build', 'npm install', 'npm ci', 'cargo test', 'cargo build', 'cargo clippy', 'pytest -x', 'python -m pytest', 'tsc --noEmit', 'npx tsc',
     'go test ./...', 'dotnet build', 'dotnet test', 'pnpm test', 'yarn build', 'pip install -r requirements.txt', 'mvn test', 'make', 'ruff check .'].every(v), ['npm test', 'cargo test', 'pytest', 'tsc', 'go test', 'dotnet build'].filter(c => !v(c)));
-  verifie('configuration livrée : ni serveur, ni exécution, ni surveillance, ni git', ['npm start', 'npm run dev', 'cargo run', 'dotnet run', 'dotnet watch', 'go run main.go', 'python app.py', 'node server.js', 'npx vite', 'git status', 'rm -rf x', 'npm publish', 'tsc --watch', 'vitest'].every(c => !v(c)),
+  verifie('configuration livrée : git status, diff, log, ls, tree réécrits (lecture seule) ; git hors lecture jamais', ['git status', 'git status --short', 'git diff', 'git diff --cached', 'git diff main..HEAD -- lib/x.mjs', 'git log', 'git log --oneline -20', 'ls', 'ls -la lib', 'tree', 'tree -L 2'].every(v)
+    && !['git commit', 'git push', 'git checkout main', 'git reset --hard', 'git stash', 'git -C x status', 'git diff --output=f', 'git log --output=f', 'git diff -w', 'git status | head'].some(v), ['git status', 'git diff', 'git log', 'ls', 'tree'].filter(c => !v(c)));
+  verifie('configuration livrée : ni serveur, ni exécution, ni surveillance, ni git hors lecture', ['npm start', 'npm run dev', 'cargo run', 'dotnet run', 'dotnet watch', 'go run main.go', 'python app.py', 'node server.js', 'npx vite', 'git commit -m x', 'git push', 'git add .', 'git checkout x', 'git ls-files', 'rm -rf x', 'find . -name x', 'npm publish', 'tsc --watch', 'vitest'].every(c => !v(c)),
     ['npm start', 'npm run dev', 'cargo run', 'dotnet run', 'go run main.go', 'node server.js', 'vitest'].filter(v));
 }
 
@@ -248,7 +253,7 @@ r = await lance('etat');
 verifie('état : installé, aucune règle de permission, économies du crochet seulement (total et jour)', r.code === 0 && /crochet : installé dans/.test(r.texte) && /règles de permission : 0 règle/.test(r.texte) && /3 commande\(s\), ~1250 jetons épargnés au chef \(aujourd'hui : 2, ~250\)/.test(r.texte), r.texte);
 r = await lance('etat', 'npm test -- --coverage');
 verifie('état « commande » : essai à blanc, réécrite', r.code === 0 && r.texte.includes(`serait réécrite : ${enveloppe('npm test -- --coverage')}`), r.texte);
-r = await lance('etat', 'git status');
+r = await lance('etat', 'git commit -m x');
 verifie('état « commande » : essai à blanc, laissée avec sa raison', r.code === 0 && /resterait telle quelle : exclue pour toujours/.test(r.texte), r.texte);
 ecrire(settings, { permissions: { deny: ['Bash(npm test:*)'] } });
 r = await lance('etat', 'npm test');
