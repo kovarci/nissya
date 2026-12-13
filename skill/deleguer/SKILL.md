@@ -25,6 +25,6 @@ Tu restes le chef : tu découpes, tu écris le brief, tu vérifies, tu décides.
    - `resumer`, `relire` et `carte` rendent 4 sans travailleur et 5 pendant une pause : lis alors toi-même (`tail -n 80`, recherche des lignes d'erreur), sans sous-agent payant.
    - Si le crochet est installé (`crochet etat`), les tests, builds et installations usuels passent déjà par `lancer` : l'en-tête « sortie complète : <fichier> » indique où lire le détail ; `NISSYA_BRUT=1 <commande>` la lance brute.
 7. Texte : `node <NISSYA>/nissya.mjs texte "question" --fichier a.md --fichier b.txt --sortie reponse.md`
-8. Vidéo : `node <NISSYA>/nissya.mjs video "https://www.youtube.com/watch?v=…" "Résume et liste les outils cités"`
+8. Vidéo : `node <NISSYA>/nissya.mjs video "https://www.youtube.com/watch?v=…" "Résume et liste les outils cités"` ; une vidéo locale marche aussi (`video fichier.mp4 "question"`, 2 Go au plus : au-delà de 18 Mo elle est envoyée à l'API de Gemini, puis supprimée).
 9. Longue série : `file ajouter <commande nissya…>` pour chaque tâche, puis `file executer` en arrière-plan ; `file etat` pour suivre. Une tâche `interrompue` (exécuteur arrêté en cours de route) n'est jamais relancée seule : vérifie son dossier, puis `file relancer <id>`.
 10. La sortie complète est dans le journal de nissya ; n'en lis que ce qu'il faut. `journal` montre l'usage du jour ; `tableau` sert le tableau de bord local.

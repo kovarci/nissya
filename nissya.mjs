@@ -332,7 +332,65 @@ async function avecReprise(f) {
 }
 const gemini = (w, parts) => avecReprise(() => geminiUne(w, parts));
 const openai = (w, contenu) => avecReprise(() => openaiUne(w, contenu));
-async function geminiUne(w, parts) {
+// ---------- API Files de Gemini : vidéo locale trop lourde pour la requête ----------
+// Un fichier envoyé appartient au projet de la clé : un envoi par clé et par fichier (reconnu par ses octets), puis supprimé en fin de commande.
+const televerses = new Map();
+const attendreMs = ms => new Promise(r => setTimeout(r, ms));
+const BASE_GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+async function televerser(w, f) {
+  const base = baseDe(w, BASE_GEMINI), cle = process.env[w.cle], k = sha([base, cle, f.empreinte]);
+  if (televerses.get(k)?.part) return televerses.get(k).part;
+  const delai = cfg.video_delai_s ?? 600, h = { 'x-goog-api-key': cle };
+  log(`${(f.taille / 1e6).toFixed(1)} Mo à envoyer par l'API Files (${f.chemin})`);
+  // Session d'envoi à reprise ; les morceaux partent sans la clé : l'adresse de session suffit.
+  const r = await fetchDelai(`${base.replace(/\/v1beta$/, '')}/upload/v1beta/files`, { method: 'POST',
+    headers: { ...h, 'content-type': 'application/json', 'x-goog-upload-protocol': 'resumable', 'x-goog-upload-command': 'start',
+      'x-goog-upload-header-content-length': String(f.taille), 'x-goog-upload-header-content-type': f.mime },
+    body: JSON.stringify({ file: { display_name: `nissya-${k.slice(0, 12)}` } }) }, delai);
+  verifier(r, await r.json().catch(() => null));
+  const url = r.headers.get('x-goog-upload-url');
+  if (!url) throw new Error("API Files : pas d'adresse d'envoi");
+  const gran = Number(r.headers.get('x-goog-upload-chunk-granularity')) || 8388608;
+  const morceau = gran * Math.max(1, Math.floor((cfg.video_morceau ?? 33554432) / gran));
+  const fd = fs.openSync(f.chemin, 'r');
+  let info;
+  try {
+    for (let off = 0; off < f.taille; off += morceau) {
+      const n = Math.min(morceau, f.taille - off), buf = Buffer.alloc(n), dernier = off + n >= f.taille;
+      for (let lu = 0; lu < n;) { const m = fs.readSync(fd, buf, lu, n - lu, off + lu); if (!m) throw new Error('fichier modifié pendant l\'envoi'); lu += m; }
+      const j = await avecReprise(async () => {
+        const x = await fetchDelai(url, { method: 'POST', body: buf, headers: { 'x-goog-upload-offset': String(off), 'x-goog-upload-command': dernier ? 'upload, finalize' : 'upload' } }, delai);
+        const y = await x.json().catch(() => null); verifier(x, y); return y;
+      });
+      if (dernier) info = j?.file;
+    }
+  } finally { fs.closeSync(fd); }
+  if (!info?.name || !info.uri) throw new Error("API Files : réponse sans fichier");
+  const e = { base, cle, name: info.name }; televerses.set(k, e);
+  try {
+    // Une vidéo reste PROCESSING le temps de son analyse : attendre ACTIVE.
+    const t0 = Date.now(), max = cfg.video_attente_s ?? 600;
+    while (info.state && info.state !== 'ACTIVE') {
+      if (info.state === 'FAILED') throw new Error('API Files : traitement de la vidéo refusé');
+      if (Date.now() - t0 > max * 1000) throw new Error(`API Files : vidéo encore en traitement après ${max} s`);
+      await attendreMs(cfg.video_sonde_ms ?? 3000);
+      const g = await fetchDelai(`${base}/${info.name}`, { headers: h }, 60);
+      const j = await g.json().catch(() => null); verifier(g, j);
+      info = { ...info, ...j };
+    }
+  } catch (err) { televerses.delete(k); await supprimerFichier(e); throw err; }
+  return (e.part = { file_data: { mime_type: info.mimeType || f.mime, file_uri: info.uri } });
+}
+async function supprimerFichier(e) {
+  try { await fetchDelai(`${e.base}/${e.name}`, { method: 'DELETE', headers: { 'x-goog-api-key': e.cle } }, 30); } catch {} // sinon l'API l'efface seule après 48 h
+}
+async function supprimerFichiers() {
+  const tous = [...televerses.values()]; televerses.clear();
+  for (const e of tous) await supprimerFichier(e);
+}
+async function geminiUne(w, parts0) {
+  const parts = [];
+  for (const p of parts0) parts.push(p.fichier ? await televerser(w, p.fichier) : p);
   const r = await fetchDelai(`${baseDe(w, 'https://generativelanguage.googleapis.com/v1beta')}/models/${w.modele}:generateContent`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env[w.cle] },
     body: JSON.stringify({ contents: [{ role: 'user', parts }] }) }, w.delai);
@@ -496,17 +554,31 @@ function brief(opts, pos) {
   log(`brief écrit : ${f}`);
   return 0;
 }
-function video(opts, src, question) {
+// Empreinte en flux : le fichier peut peser 2 Go.
+async function empreinteFichier(f) {
+  const h = crypto.createHash('sha256');
+  for await (const c of fs.createReadStream(f)) h.update(c);
+  return h.digest('hex');
+}
+// Jusqu'à video_en_ligne octets (18 Mo) : dans la requête. Au-delà, jusqu'à video_max (2 Go) : API Files, envoyée au premier travailleur Gemini qui la lit.
+async function video(opts, src, question) {
   if (!src || !question) throw new Error('usage : video <url YouTube publique | fichier> "question"');
   let part, id = src;
   if (/^https?:\/\//.test(src)) part = { file_data: { file_uri: src } };
   else {
-    const b = fs.readFileSync(src);
-    if (b.length > 18e6) throw new Error('fichier > 18 Mo : pas encore géré (découpe ou compresse la vidéo)');
-    part = { inline_data: { mime_type: MIME[path.extname(src).toLowerCase()] || 'application/octet-stream', data: b.toString('base64') } };
-    id = crypto.createHash('sha256').update(b).digest('hex');
+    const taille = fs.statSync(src).size, mime = MIME[path.extname(src).toLowerCase()] || 'application/octet-stream';
+    if (taille > (cfg.video_max ?? 2e9)) throw new Error(`fichier de ${(taille / 1e6).toFixed(0)} Mo : au plus ${((cfg.video_max ?? 2e9) / 1e6).toFixed(0)} Mo par l'API Files (découpe ou compresse la vidéo)`);
+    if (taille > (cfg.video_en_ligne ?? 18e6)) {
+      id = await empreinteFichier(src);
+      part = { fichier: { chemin: path.resolve(src), mime, taille, empreinte: id } };
+    } else {
+      const b = fs.readFileSync(src);
+      part = { inline_data: { mime_type: mime, data: b.toString('base64') } };
+      id = crypto.createHash('sha256').update(b).digest('hex');
+    }
   }
-  return repondre(opts, 'video', [part, { text: question }], null, 'video', [question, id]);
+  try { return await repondre(opts, 'video', [part, { text: question }], null, 'video', [question, id]); }
+  finally { await supprimerFichiers(); }
 }
 
 // ---------- statut, journal ----------
