@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as D from './lib/decisions.mjs';
+import * as H from './lib/hotes.mjs';
 import * as F from './lib/filtres.mjs';
 import * as J from './lib/json.mjs';
 import * as P from './lib/pause.mjs';
@@ -18,6 +19,7 @@ chargerEnv(path.join(ICI, '.env'));
 const CONFIG = process.env.NISSYA_CONFIG || path.join(ICI, 'nissya.config.json');
 const JOURNAL = process.env.NISSYA_JOURNAL || path.join(ICI, 'journal');
 const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
+H.fusionner(cfg, JOURNAL); // hôtes éphémères de journal/hotes.json (lib/hotes.mjs) : travailleurs « hote-<nom> », en dernier de leurs profils
 const BRIEF = '.nissya-brief.md', RAPPORT = '.nissya-rapport.md';
 const QUOTA = /rate.?limit|quota|\b429\b|too many requests|usage limit|limit reached|resource.?exhausted|insufficient.?(credit|balance|quota)/i;
 // Où chercher le quota d'un agent : ses 10 dernières lignes utiles (ni vides ni de pile), 2 000 caractères au plus.
@@ -406,7 +408,7 @@ async function geminiUne(w, parts0) {
 }
 async function openaiUne(w, contenu) {
   const h = { 'content-type': 'application/json' };
-  if (w.cle) h.authorization = `Bearer ${process.env[w.cle]}`;
+  if (w.cle || w.jeton) h.authorization = `Bearer ${w.jeton || process.env[w.cle]}`; // jeton : clé d'un hôte éphémère, jamais dans l'environnement
   const r = await fetchDelai(baseDe(w) + '/chat/completions', { method: 'POST', headers: h,
     body: JSON.stringify({ model: w.modele, messages: [{ role: 'user', content: contenu }] }) }, w.delai);
   const j = await r.json().catch(() => null); verifier(r, j);
@@ -447,7 +449,7 @@ const economie = (jetons, entree, rep, affiches) => Math.max(0, (jetons ? jetons
 // cle : éléments distinctifs de la demande (le contenu des fichiers ou l'URL).
 async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
   const noms0 = opts.via ? opts.via.split(',') : (cfg.profils[profil] || []);
-  const cleC = sha([cmd, noms0.map(n => `${n}:${cfg.workers[n]?.modele || ''}`), ...cle]), taille = brut ? brut.length : parts.reduce((n, p) => n + (p.text || '').length, 0);
+  const cleC = sha([cmd, noms0.filter(n => !cfg.workers[n]?.hote).map(n => `${n}:${cfg.workers[n]?.modele || ''}`), ...cle]), taille = brut ? brut.length : parts.reduce((n, p) => n + (p.text || '').length, 0);
   const c = lireCache(opts, cleC);
   if (c) {
     const a = montrer(opts, c.travailleur, c.reponse, null, complet);
@@ -464,8 +466,10 @@ async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
     if (!brut && w.type !== 'gemini') { log(`${nom} sauté : ne lit pas les vidéos`); continue; }
     if (w.type === 'cli' && w.mode !== 'texte') { log(`${nom} sauté : agent, pas un travailleur texte`); continue; }
     if (brut && w.contexte && taille / 3.5 > w.contexte) { log(`${nom} sauté : contexte trop petit (${w.contexte} tokens)`); continue; }
+    if (w.hote && !(await H.pret(JOURNAL, w, nom, log))) continue; // hôte éphémère : sondé avant usage, sauté s'il est injoignable
     try {
       const { t: rep, jetons } = w.type === 'gemini' ? await gemini(w, parts) : w.type === 'cli' ? await cliTexte(w, brut, base) : await openai(w, brut);
+      if (w.hote) H.succes(JOURNAL, w.hote);
       fs.writeFileSync(base + '.txt', rep);
       purgerCache();
       fs.mkdirSync(path.join(JOURNAL, 'cache'), { recursive: true });
@@ -476,6 +480,7 @@ async function repondre(opts, profil, parts, brut, cmd, cle, complet) {
     } catch (e) {
       const quota = e instanceof ErreurQuota, msg = e.cause?.code || e.message;
       if (quota) pauser(nom, msg, e.attente); else log(`${nom} : ${msg}`);
+      if (w.hote && !quota) H.echec(JOURNAL, w.hote, log, nom);
       noter({ cmd, travailleur: nom, resultat: quota ? 'quota' : 'echec', erreur: String(msg).slice(0, 200) });
     }
   }
@@ -728,6 +733,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   crochet installer | retirer | etat ["commande"] --reglages <fichier>   crochet PreToolUse : tests, builds, linters et installations passent par lancer ; fichier de réglages de l'agent (ou REGLAGES_AGENT, .env)
   relire [--dans dossier] [--base ref]       relecture du diff (RAS si rien)
   carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
+  hote ajouter <nom> <url> [--cle k] [--modele m] [--contexte n] | hote retirer <nom> | hote etat   hôte GPU éphémère (point d'accès compatible OpenAI, scripts/hote-cellule.sh), en dernier des profils texte, resumer et carte
   brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
   meilleur --brief b.md --dans dépôt --critere "cmd" [--via a,b,c] [--n 3]   N agents en parallèle, le premier qui passe gagne
   file ajouter <commande nissya…> | file executer | file etat | file relancer <id>   file d'attente
@@ -743,7 +749,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur, 5 pause globale (attendre reprendre).`;
 // Options sans valeur.
 const DRAPEAUX = new Set(['brut', 'discret', 'sans-cache', 'resumer', 'agents', 'crochet', 'attendre', 'tout', 'encore']);
-const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches', 'reglages', 'duree']);
+const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches', 'reglages', 'duree', 'cle', 'modele', 'contexte']);
 async function main() {
   let [cmd, ...r] = process.argv.slice(2), commande = [];
   if (cmd === 'lancer') { const i = r.indexOf('--'); if (i >= 0) { commande = r.slice(i + 1); r = r.slice(0, i); } }
@@ -759,7 +765,7 @@ async function main() {
     else opts[k] = r[++i];
   }
   // Modules de lib/ : chacun exporte par défaut async (cmd, pos, opts, ctx) => code de sortie.
-  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet', pause: 'pilotage', reprendre: 'pilotage', decisions: 'pilotage', repondre: 'pilotage', reveiller: 'pilotage' }[cmd];
+  const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet', hote: 'hotes', pause: 'pilotage', reprendre: 'pilotage', decisions: 'pilotage', repondre: 'pilotage', reveiller: 'pilotage' }[cmd];
   if (module) {
     const ctx = { cfg, CONFIG, JOURNAL, ICI, log, lire, jour, tete, queue, noter, fichierJournal, lireEtat, etat, pauser, appeler, agir, router, ErreurQuota };
     return (await import(`./lib/${module}.mjs`)).default(cmd, pos, opts, ctx);

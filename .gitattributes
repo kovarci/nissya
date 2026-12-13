@@ -1,0 +1,2 @@
+# Scripts à coller dans un notebook : toujours des fins de ligne LF.
+*.sh text eol=lf
