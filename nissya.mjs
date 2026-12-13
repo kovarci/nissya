@@ -632,7 +632,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   video <url YouTube publique | fichier> "question"
   resumer <fichier|-> [--consigne "…"] [--sortie f]   résumé d'un journal ou d'une sortie longue
   lancer [--delai s] [--lignes n] [--resumer] -- <commande…>   exécute, garde la sortie, montre erreurs et fin
-  crochet installer | retirer | etat ["commande"]   crochet PreToolUse : tests, builds, linters et installations passent par lancer
+  crochet installer | retirer | etat ["commande"] --reglages <fichier>   crochet PreToolUse : tests, builds, linters et installations passent par lancer ; fichier de réglages de l'agent (ou REGLAGES_AGENT, .env)
   relire [--dans dossier] [--base ref]       relecture du diff (RAS si rien)
   carte <dossier> [--sortie f]               carte du projet (200 lignes au plus)
   brief nouveau [code|doc|essais] [--sortie f]   gabarit de brief (brief.md, sans écraser)
@@ -650,7 +650,7 @@ const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
 Codes de sortie : 0 ok, 1 erreur, 2 échec du critère, 3 décision requise, 4 aucun travailleur, 5 pause globale (attendre reprendre).`;
 // Options sans valeur.
 const DRAPEAUX = new Set(['discret', 'sans-cache', 'resumer', 'agents', 'crochet', 'attendre', 'tout', 'encore']);
-const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches', 'duree']);
+const OPTIONS = new Set(['brief', 'dans', 'critere', 'essais', 'delai', 'delai-critere', 'via', 'fichier', 'sortie', 'base', 'consigne', 'n', 'port', 'lignes', 'taches', 'reglages', 'duree']);
 async function main() {
   let [cmd, ...r] = process.argv.slice(2), commande = [];
   if (cmd === 'lancer') { const i = r.indexOf('--'); if (i >= 0) { commande = r.slice(i + 1); r = r.slice(0, i); } }
