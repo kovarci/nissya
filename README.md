@@ -132,6 +132,7 @@ Les offres gratuites changent souvent et la plupart entraînent leurs modèles s
 | `bazaarlink`, `bazaarlink-qwen`, `bazaarlink-nemo` | DeepSeek Flash, Qwen 3.7 Flash, Nemotron 3.5 Lightning | modèles `:free`, 10 requêtes par minute et 60 unités pondérées par jour pour le compte ; e-mail, sans carte | ? (éviter le modèle Beam Contributor) |
 | `naga-ac`, `naga-ac-gemma`, `naga-ac-muse` | Nemotron 3 Ultra, Gemma 4 31B, Muse Ember 1.1 | modèles `:free`, 10 requêtes par minute et 100 par jour pour le compte ; e-mail, sans carte | ? |
 | `kenari`, `kenari-laguna`, `kenari-lightning` | Nemotron 3 Ultra, Laguna XS 2.1, Nemotron 3.5 Lightning | modèles `:free`, 5 requêtes par minute et 50 par jour pour un compte neuf ; e-mail, sans carte | ? |
+| `nara`, `nara-subq` | Muse Ember 1.1, SubQ Savant 1.4 (4 M de contexte) | plan Free permanent, 7 millions de jetons par jour et 15 requêtes par minute pour le compte ; e-mail ou Google, sans carte | ? |
 | `llm7`, `pollinations` | sélecteur par défaut, GPT-5.4 nano | gratuité non confirmée ; désactivés | ? |
 | `ovhcloud` | gpt-oss-120b | sans clé ni compte, 2 requêtes par minute annoncées ; désactivé (429 dès le premier appel) | non (données non stockées) |
 | `free-ai`, `free-ai-raison` | alias auto-coding et auto-reasoning (moteur Qwen maison) | plan Free, 30 000 jetons par jour et 1 000 requêtes par mois ; clé sans achat à confirmer ; désactivé | non (CGU §6) |
@@ -157,6 +158,8 @@ Non retenus faute d'offre gratuite durable vérifiée :
 - Baidu ERNIE : aucun modèle gratuit durable confirmé ; Tencent Hunyuan : forfait gratuit unique d'un an.
 - Onomeo : site officiel mort (404), seuls des annuaires tiers parlent d'un palier gratuit.
 - MegaNova AI : palier gratuit récurrent, mais ses conditions le limitent à l'évaluation et à l'usage interactif (appels par script interdits).
+- NavyAI : pages officielles inaccessibles (403), palier gratuit non vérifié, clé derrière une connexion Discord.
+- Logfare : service fermé le 17/12/2026 ; compte Discord obligatoire.
 - OpenCode Zen en API : réservé au client OpenCode, déjà couvert par `opencode`.
 - Agents : Kiro (mode non interactif réservé aux plans payants), Amp (gratuit en interactif seulement), Cursor CLI, Rovo Dev, Droid, Continue, Kimi, Junie, Auggie, Warp, Trae, OpenHands (aucun accès gratuit durable en mode non interactif), iFlow (fermé), Freebuff 0.2.39 (gratuit financé par la publicité, mais interface de terminal seulement : aucune option ni commande non interactive, connexion exigée ; ses conditions disent que certains modèles collectent des données pour la publicité et l'entraînement).
 
@@ -191,6 +194,7 @@ Non retenus faute d'offre gratuite durable vérifiée :
 | `BAZAARLINK_API_KEY` | https://bazaarlink.ai/keys | `bazaarlink`, `bazaarlink-qwen`, `bazaarlink-nemo` |
 | `NAGA_API_KEY` | https://naga.ac/dashboard/api-keys | `naga-ac`, `naga-ac-gemma`, `naga-ac-muse` |
 | `KENARI_API_KEY` | https://kenari.id/login | `kenari`, `kenari-laguna`, `kenari-lightning` |
+| `NARA_API_KEY` | https://router.bynara.id/register | `nara`, `nara-subq` |
 | `LLM7_API_KEY` | https://dash.llm7.io/ | `llm7` |
 | `POLLINATIONS_API_KEY` | https://enter.pollinations.ai/ | `pollinations` |
 | `FREEAI_API_KEY` | https://free.ai/account/?tab=api (création de la clé sans achat à confirmer) | `free-ai`, `free-ai-raison` |
