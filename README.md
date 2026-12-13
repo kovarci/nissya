@@ -22,7 +22,11 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 | `node nissya.mjs video <url YouTube publique \| fichier> "question"` | Gemini regarde la vidéo |
 | `node nissya.mjs brief nouveau [code\|doc\|essais]` | gabarit de brief dans `brief.md`, sans écraser |
 | `node nissya.mjs file ajouter <commande…>`, `file executer`, `file etat`, `file relancer <id>` | file d'attente de commandes nissya, exécutées une à une |
-| `node nissya.mjs tableau [--port 4321]` | tableau de bord local |
+| `node nissya.mjs pause [--duree 2h] [--via a,b]`, `reprendre` | suspend ou rétablit les appels aux travailleurs (tous, ou ceux de `--via`) ; code 5 pendant la pause |
+| `node nissya.mjs decisions [--tout]`, `decisions clore <id>` | décisions en attente : un agent s'est arrêté à sa question |
+| `node nissya.mjs repondre <id> <choix\|texte> [--attendre]` | relance l'agent avec la réponse |
+| `node nissya.mjs reveiller [--encore] [--dans dossier]` | ouvre l'agent de pilotage dans un terminal, seulement s'il y a des décisions en attente |
+| `node nissya.mjs tableau [--port 4321]` | tableau de bord local, décisions et pause comprises ; écritures protégées par un jeton |
 | `node nissya.mjs journal [n]` | dernières délégations, compte du jour |
 | `node nissya.mjs competence ~/.claude/skills` | installe la compétence `deleguer` pour Claude Code |
 
@@ -30,7 +34,7 @@ Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. D
 
 Options : `--via a,b` (travailleurs imposés), `--discret` (seulement ceux qui n'entraînent pas sur les données), `--sans-cache`, `--sortie f`.
 
-Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise, 4 aucun travailleur.
+Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise (voir Pause et décisions), 4 aucun travailleur, 5 pause globale (attendre `reprendre`, ne pas contourner).
 
 ## Fonctionnement
 
@@ -49,11 +53,22 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 - `journal/journal.jsonl` garde une ligne par appel (jetons, durée, économie estimée ; `journal` en donne le total du jour, et ignore une ligne corrompue) ; la console n'affiche que l'essentiel. Les sorties complètes vont dans `journal/AAAA-MM-JJ/` : un dossier de plus de `journal_jours` jours (30 par défaut, `0` : jamais) est supprimé à la sortie suivante ; `journal.jsonl` est gardé.
 - Économie estimée : jetons traités par le travailleur moins ceux affichés au chef (caractères / 4 quand le fournisseur ne renvoie pas `usage`).
 
+## Pause et décisions
+
+Principe repris d'Agent Autoloop (MIT) : l'agent s'arrête à sa question, aucun processus n'attend, la réponse relance sa conversation.
+
+**Pause.** `node nissya.mjs pause [--duree 2h] [--via a,b]` pose un drapeau dans `journal/etat.json` (clé `_pause`) ; `reprendre` le lève. Durées : `30m`, `2h`, `1h30`, `1j` (un nombre seul compte en minutes, 30 jours au plus) ; sans durée, la pause dure jusqu'à `reprendre`. Tant qu'elle dure, aucun appel ne part vers un travailleur (texte, vidéo, agent) : `agir`, `meilleur` et les commandes texte rendent le code 5, sans retomber sur un autre travailleur ; une réponse déjà en cache reste servie ; les appels en cours se terminent. Avec `--via`, seuls ces travailleurs sont sautés. `file executer` attend la reprise au lieu de sortir, puis continue. `statut` et le tableau montrent la pause. Les pauses de quota (`pause_quota_min`) sont distinctes et restent intactes.
+
+**Décisions.** Un agent qui écrit `## Décision requise` dans son rapport, puis sa question et `Options :` (une ligne `- libellé` par option), s'arrête. `agir`, `meilleur` ou une tâche de `file` rendent alors le code 3 et la question entre dans `journal/decisions.json` : identifiant, question, options, dossier, travailleur, tâche de la file, session de l'agent quand sa ligne de commande sait la lister. `node nissya.mjs decisions` les liste ; `repondre <id> <numéro | lettre | libellé d'une option | texte libre>` enregistre la réponse et relance l'agent. Si la configuration du travailleur a un champ `reprise` (OpenCode) et que la session est connue, sa conversation reprend (`reprise.args`, où `{session}` est remplacé ; `reprise.session` liste les sessions en JSON) ; sinon un nouveau brief reprend l'ancien et ajoute la question et la réponse. La relance garde les options de la commande d'origine (`--critere`, `--via`…) ; une tâche de `file` passe de `decision` à `fini`. Si la relance n'a pas pu avoir lieu (dossier absent, arbre non propre, aucun travailleur disponible), la réponse reste enregistrée : `repondre <id>` réessaie. `decisions clore <id>` abandonne une décision ; les décisions closes sont purgées après `journal_jours` jours. Pendant une pause, la réponse est enregistrée et la relance attend la reprise (`--attendre`) ou est refusée avec le code 5.
+
+**Escalade.** À la création d'une décision : notification de bureau (PowerShell sur Windows, `osascript` sur macOS, `notify-send` ailleurs ; `"notif_bureau": false` la coupe) et, si `NTFY_SUJET` (ou `ntfy_sujet`) est défini, un POST vers ntfy (`ntfy_serveur`, `https://ntfy.sh` par défaut). Les messages disent seulement « N décision(s) en attente », jamais la question ni un chemin, et au plus un par `notif_espacement_s` secondes (60). Le sujet ntfy fait office de mot de passe : le mettre dans `.env` plutôt que dans la configuration, que git suit. `node nissya.mjs reveiller` ouvre un terminal avec la commande `REVEIL_COMMANDE` (dans `.env` : la ligne de lancement de l'agent de pilotage) et un prompt qui résume les décisions en attente ; sans décision en attente, il ne fait rien ; pour les mêmes décisions, il ne rouvre pas avant `reveil_min` minutes (60), sauf avec `--encore`. Le texte des questions vient des agents : le prompt le donne comme données, pas comme instructions.
+
 ## Tableau
 
-`node nissya.mjs tableau` sert une page en lecture seule sur `http://127.0.0.1:4321/` (hôte local seulement), en un seul fichier sans ressource externe : thème clair ou sombre (suit le système, bouton pour changer), adaptée au téléphone.
+`node nissya.mjs tableau` sert une page sur `http://127.0.0.1:4321/` (hôte local seulement), en un seul fichier sans ressource externe : thème clair ou sombre (suit le système, bouton pour changer), adaptée au téléphone. Sans `TABLEAU_JETON` dans `.env`, elle reste en lecture seule.
 
 - Bandeau d'alerte si une décision attend, indicateurs du jour (appels, jetons, économie, fournisseurs disponibles).
+- Décisions en attente (question, options, dossier, agent) avec un champ de réponse : la réponse est enregistrée, puis l'agent est relancé en arrière-plan (sortie dans `journal/decisions/<id>.log`) ; une décision peut aussi être close sans relance. Pause (durée, travailleurs visés) et reprise ; la pause en cours est affichée.
 - Activité des 14 derniers jours par résultat (réussi, cache, quota, échec), économies estimées.
 - La carte Économies affiche les jetons économisés (aujourd'hui, 7 jours, 30 jours, total), leur répartition par commande et par travailleur et, si HISTORIQUE_AGENT est défini, leur part de la consommation de l'orchestrateur sur 7 jours. Estimation : jetons traités par le travailleur moins ceux affichés à l'orchestrateur.
 - Fournisseurs en cartes : état, pause et sa raison, jauges de requêtes et de jetons du jour, répartition des résultats, durée moyenne ; filtres (utilisables, disponibles, en pause, à configurer) et recherche.
@@ -61,6 +76,10 @@ Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise
 - Avec `HISTORIQUE_AGENT` (dans `.env`), consommation de l'orchestrateur par jour, par projet et par modèle (le cache lu n'est pas tracé, il écraserait l'échelle). Pour Claude Code : `HISTORIQUE_AGENT=~/.claude/projects`.
 
 Actualisation toutes les 30 s ; le bouton du haut force un rafraîchissement.
+
+**Écritures.** Pause, reprise, réponse et clôture exigent `TABLEAU_JETON` (16 caractères au moins, à inventer) dans l'en-tête `Authorization: Bearer`, comparé en temps constant ; la page le demande une fois et le garde dans le navigateur, jamais dans l'adresse. Une écriture doit aussi venir de la même origine, en JSON, 16 Ko au plus ; au plus dix jetons faux par minute, ensuite code 429. Qui détient le jeton peut faire exécuter des instructions par des agents qui approuvent tout : le garder secret et ne l'utiliser qu'en HTTPS.
+
+**Depuis le téléphone.** nissya n'écoute que sur `127.0.0.1` et n'embarque aucun tunnel : il faut en fournir un (Tailscale, Cloudflare Tunnel…) vers `127.0.0.1:4321`, qui garde le nom d'hôte d'origine (ne pas le remplacer par `localhost`), puis déclarer ce nom dans `TABLEAU_HOTES` (séparés par des virgules ; ignoré sans jeton valide). Une requête qui n'est pas locale (autre nom d'hôte, ou en-têtes de proxy) exige le jeton, lectures comprises ; la page elle-même ne contient aucune donnée.
 
 ## Crochet
 
@@ -169,6 +188,10 @@ Non retenus faute d'offre gratuite durable vérifiée :
 | `HISTORIQUE_AGENT` | facultatif : dossier lu par le tableau (voir Tableau) | — |
 | `REGLAGES_AGENT` | facultatif : fichier de réglages de l'agent, à la place de `--reglages` (voir Crochet) | — |
 | `REGLAGES_AGENT_AUTRES` | facultatif : autres fichiers de règles de permission, séparés par `;` sous Windows, `:` ailleurs (voir Crochet) | — |
+| `TABLEAU_JETON` | facultatif : 16 caractères au moins, à inventer ; active les écritures du tableau (voir Tableau) | — |
+| `TABLEAU_HOTES` | facultatif : noms d'hôte d'un tunnel, séparés par des virgules (voir Tableau) | — |
+| `NTFY_SUJET` | facultatif : sujet ntfy des alertes de décision (voir Pause et décisions) | — |
+| `REVEIL_COMMANDE` | facultatif : commande de l'agent de pilotage ouverte par `reveiller` (voir Pause et décisions) | — |
 
 ## Limites
 
