@@ -206,6 +206,15 @@ const envEx = fs.readFileSync(path.join(RACINE, 'env.exemple'), 'utf8'), lisez =
 const vars = [...new Set(Object.values(W).flatMap(w => [w.cle, ...[w.base, ...Object.values(w.env || {})].flatMap(s => [...String(s || '').matchAll(/\{([A-Z][A-Z0-9_]*)\}/g)].map(m => m[1]))]).filter(Boolean))];
 const nonDoc = vars.filter(v => !new RegExp(`^${v}=`, 'm').test(envEx) || !lisez.includes(`\`${v}\``));
 verifie('config : chaque variable dans env.exemple et le README', !nonDoc.length, nonDoc.join(', '));
+// Profils sans doublon ; un compte ne relie que des entrées du même hôte et de la même clé ; actif, s'il est écrit, est un booléen.
+const doubles = Object.entries(vraie.profils).flatMap(([p, l]) => l.filter((n, i) => l.indexOf(n) !== i).map(n => `${p}:${n}`));
+verifie('config : aucun nom en double dans un profil', !doubles.length, doubles.join(', '));
+const hoteDe = w => { try { return new URL(String(w.base).replace(/\{[A-Z0-9_]+\}/g, 'x')).hostname; } catch { return null; } };
+const parCompte = {}; for (const [n, w] of Object.entries(W)) if (w.compte && w.base) (parCompte[w.compte] ||= []).push(n);
+const meles = Object.entries(parCompte).filter(([, l]) => new Set(l.map(n => hoteDe(W[n]))).size > 1 || new Set(l.map(n => W[n].cle)).size > 1).map(([c]) => c);
+verifie('config : un compte relie des entrées du même hôte et de la même clé', !meles.length, meles.join(', '));
+const actifsFaux = Object.entries(W).filter(([, w]) => 'actif' in w && typeof w.actif !== 'boolean').map(([n]) => n);
+verifie('config : actif est un booléen', !actifsFaux.length, actifsFaux.join(', '));
 // Options, aide, entrée standard, journal tolérant, dossier absent.
 r = await lancer(['texte', 'q', '--vai', 'x']);
 verifie('option inconnue refusée', r.code === 1 && /option inconnue --vai/.test(r.out), r.out);
