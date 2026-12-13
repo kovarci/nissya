@@ -150,7 +150,7 @@ Non retenus faute d'offre gratuite durable vérifiée :
 - AIHubMix, Fireworks, MiniMax, StepFun, Featherless, Infini-AI, Gitee AI : recharge, prépaiement ou aucun quota gratuit publié ; watsonx : API non compatible OpenAI.
 - Baidu ERNIE : aucun modèle gratuit durable confirmé ; Tencent Hunyuan : forfait gratuit unique d'un an.
 - OpenCode Zen en API : réservé au client OpenCode, déjà couvert par `opencode`.
-- Agents : Kiro (mode non interactif réservé aux plans payants), Amp (gratuit en interactif seulement), Cursor CLI, Rovo Dev, Droid, Continue, Kimi, Junie, Auggie, Warp, Trae, OpenHands (aucun accès gratuit durable en mode non interactif), iFlow (fermé).
+- Agents : Kiro (mode non interactif réservé aux plans payants), Amp (gratuit en interactif seulement), Cursor CLI, Rovo Dev, Droid, Continue, Kimi, Junie, Auggie, Warp, Trae, OpenHands (aucun accès gratuit durable en mode non interactif), iFlow (fermé), Freebuff 0.2.39 (gratuit financé par la publicité, mais interface de terminal seulement : aucune option ni commande non interactive, connexion exigée ; ses conditions disent que certains modèles collectent des données pour la publicité et l'entraînement).
 
 ## Démarrage
 
