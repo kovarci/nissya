@@ -133,9 +133,15 @@ Les offres gratuites changent souvent et la plupart entraînent leurs modèles s
 | `naga-ac`, `naga-ac-gemma`, `naga-ac-muse` | Nemotron 3 Ultra, Gemma 4 31B, Muse Ember 1.1 | modèles `:free`, 10 requêtes par minute et 100 par jour pour le compte ; e-mail, sans carte | ? |
 | `kenari`, `kenari-laguna`, `kenari-lightning` | Nemotron 3 Ultra, Laguna XS 2.1, Nemotron 3.5 Lightning | modèles `:free`, 5 requêtes par minute et 50 par jour pour un compte neuf ; e-mail, sans carte | ? |
 | `nara`, `nara-subq` | Muse Ember 1.1, SubQ Savant 1.4 (4 M de contexte) | plan Free permanent, 7 millions de jetons par jour et 15 requêtes par minute pour le compte ; e-mail ou Google, sans carte | ? |
+| `kiosapi`, `kiosapi-sealion` | Gemma 4 26B, SEA-LION 27B | 50 requêtes par jour et 5 par minute pour le compte, sortie de 2 048 jetons au plus ; Google ou e-mail vérifié | ? |
+| `meldport`, `meldport-luna`, `meldport-minimax` | DeepSeek V4.1 Flash, GPT-6 Luna, MiniMax M3.1 Flash | modèles `:free`, 3 millions de jetons par mois pour le compte ; e-mail vérifié, sans téléphone | ? |
+| `anyapi` | Qwen 3.8 27B | 100 000 jetons maison par jour, usage d'évaluation à faible volume ; modèles `:free` à confirmer ; e-mail, sans carte | ? |
+| `mixlayer` | Qwen 3.5 4B | un modèle gratuit sans crédit prépayé, limites non publiées ; petit modèle | non par défaut |
+| `opper` | Gemma 4 31B | modèle gratuit sans plafond publié ; inscription sans carte | non (catalogue de l'API) |
 | `llm7`, `pollinations` | sélecteur par défaut, GPT-5.4 nano | gratuité non confirmée ; désactivés | ? |
 | `ovhcloud` | gpt-oss-120b | sans clé ni compte, 2 requêtes par minute annoncées ; désactivé (429 dès le premier appel) | non (données non stockées) |
 | `free-ai`, `free-ai-raison` | alias auto-coding et auto-reasoning (moteur Qwen maison) | plan Free, 30 000 jetons par jour et 1 000 requêtes par mois ; clé sans achat à confirmer ; désactivé | non (CGU §6) |
+| `llm-kiwi` | routeur auto | gratuit sans carte, aucun plafond publié ; hôte injoignable le 13/12 ; désactivé | ? |
 | `alibaba`, `cohere`, `cerebras` | Qwen Plus, Command A, Qwen 3.8 27B | crédits d'essai ; désactivés | ? |
 
 Les rechanges d'un fournisseur suivent son modèle principal dans les profils ; `or-toolcall`, `or-lfm`, `vercel-toolcall` et `sealion-llama` n'y figurent pas (à demander avec `--via`). Sans aucune clé, restent `kilo…`, `horde…`, `opencode-texte` et les agents `opencode` et `kilo-cli`. Sur les sites chinois, l'inscription peut exiger un numéro de téléphone local.
@@ -160,6 +166,8 @@ Non retenus faute d'offre gratuite durable vérifiée :
 - MegaNova AI : palier gratuit récurrent, mais ses conditions le limitent à l'évaluation et à l'usage interactif (appels par script interdits).
 - NavyAI : pages officielles inaccessibles (403), palier gratuit non vérifié, clé derrière une connexion Discord.
 - Logfare : service fermé le 17/12/2026 ; compte Discord obligatoire.
+- Lucidity : ses conditions (art. 4) interdisent l'usage avec un éditeur, un IDE ou un agent de code.
+- Empirio Labs : modèles affichés « Free » mais démarrage par crédits prépayés ou plan, aucun palier sans crédit publié.
 - OpenCode Zen en API : réservé au client OpenCode, déjà couvert par `opencode`.
 - Agents : Kiro (mode non interactif réservé aux plans payants), Amp (gratuit en interactif seulement), Cursor CLI, Rovo Dev, Droid, Continue, Kimi, Junie, Auggie, Warp, Trae, OpenHands (aucun accès gratuit durable en mode non interactif), iFlow (fermé), Freebuff 0.2.39 (gratuit financé par la publicité, mais interface de terminal seulement : aucune option ni commande non interactive, connexion exigée ; ses conditions disent que certains modèles collectent des données pour la publicité et l'entraînement).
 
@@ -195,9 +203,15 @@ Non retenus faute d'offre gratuite durable vérifiée :
 | `NAGA_API_KEY` | https://naga.ac/dashboard/api-keys | `naga-ac`, `naga-ac-gemma`, `naga-ac-muse` |
 | `KENARI_API_KEY` | https://kenari.id/login | `kenari`, `kenari-laguna`, `kenari-lightning` |
 | `NARA_API_KEY` | https://router.bynara.id/register | `nara`, `nara-subq` |
+| `KIOSAPI_API_KEY` | https://kiosapi.id/auth | `kiosapi`, `kiosapi-sealion` |
+| `MELDPORT_API_KEY` | https://console.meldport.com/dashboard | `meldport`, `meldport-luna`, `meldport-minimax` |
+| `ANYAPI_API_KEY` | https://dash.anyapi.ai/ | `anyapi` |
+| `MIXLAYER_API_KEY` | https://console.mixlayer.com/app/api-keys | `mixlayer` |
+| `OPPER_API_KEY` | https://platform.opper.ai | `opper` |
 | `LLM7_API_KEY` | https://dash.llm7.io/ | `llm7` |
 | `POLLINATIONS_API_KEY` | https://enter.pollinations.ai/ | `pollinations` |
 | `FREEAI_API_KEY` | https://free.ai/account/?tab=api (création de la clé sans achat à confirmer) | `free-ai`, `free-ai-raison` |
+| `LLM_KIWI_API_KEY` | https://llm.kiwi/login (connexion Google ou GitHub) | `llm-kiwi` |
 | `DASHSCOPE_API_KEY` | https://modelstudio.console.alibabacloud.com/ (crédit d'essai) | `alibaba` |
 | `COHERE_API_KEY` | https://dashboard.cohere.com/api-keys (clé d'essai) | `cohere` |
 | `CEREBRAS_API_KEY` | https://cloud.cerebras.ai/ (crédit d'essai) | `cerebras` |
