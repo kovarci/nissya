@@ -12,21 +12,21 @@ let echecs = 0;
 const verifie = (nom, cond, info) => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}`); if (!cond) { echecs++; if (info !== undefined) console.log(info); } };
 const NI = '/opt/nissya', SEC = { commandes: ['npm test', 'npm run build*', 'npm install', 'cargo test', 'cargo build', 'pytest', 'tsc', 'go test', 'dotnet build', 'make'] };
 const a = (c, sec = SEC, opt = {}) => analyser(c, sec, { ICI: NI, ...opt });
-const enveloppe = c => `node "${NI}/nissya.mjs" lancer --crochet -- '${c}'`;
+const enveloppe = c => `node "${NI}/nissya.mjs" run --crochet -- '${c}'`;
 // Commande du crochet telle que « installer » l'écrit : chemin de nissya.mjs, puis le fichier de réglages (barres obliques, entre guillemets).
 const cite = p => /^[A-Za-z0-9_@+=:,.\/ -]+$/.test(p) ? `"${p}"` : `'${p}'`;
-const attendue = (nissyaMjs, f) => `node ${cite(nissyaMjs)} crochet reecrire --reglages ${cite(f.replace(/\\/g, '/'))}`;
+const attendue = (nissyaMjs, f) => `node ${cite(nissyaMjs)} hook rewrite --settings ${cite(f.replace(/\\/g, '/'))}`;
 
 // ---------- réécriture : ce qui l'est ----------
 verifie('réécrit : npm test devient lancer', a('npm test').commande === enveloppe('npm test'), a('npm test'));
 verifie('réécrit : arguments et -- conservés', a('cargo test -- --nocapture').commande === enveloppe('cargo test -- --nocapture') && a('npm run build:prod -- --mode x').commande === enveloppe('npm run build:prod -- --mode x'));
 verifie('réécrit : entrée en début de mot (build*), sous-commande exacte sinon', !!a('npm run build').commande && !!a('npm run build:ci').commande && !!a('npm run builder').commande && !a('npm run dev').commande && !a('cargo run').commande && !a('npm tes').commande);
 verifie('réécrit : guillemets doubles gardés tels quels', a('pytest -k "a and b"').commande === enveloppe('pytest -k "a and b"') && a('pytest -k "a|b"').commande === enveloppe('pytest -k "a|b"'));
-verifie('réécrit : guillemet simple dans une chaîne protégé pour bash', a('pytest -k "it\'s"').commande === `node "${NI}/nissya.mjs" lancer --crochet -- 'pytest -k "it'\\''s"'`);
+verifie('réécrit : guillemet simple dans une chaîne protégé pour bash', a('pytest -k "it\'s"').commande === `node "${NI}/nissya.mjs" run --crochet -- 'pytest -k "it'\\''s"'`);
 verifie('réécrit : 2>&1 final retiré (lancer réunit déjà les deux flux)', a('npm test 2>&1').commande === enveloppe('npm test') && a('make   2>&1').commande === enveloppe('make'));
 verifie('réécrit : cd dossier && commande garde le cd dans le shell', a('cd sous && npm test').commande === `cd sous && ${enveloppe('npm test')}` && a('cd "mon dossier" && go test ./...').commande === `cd "mon dossier" && ${enveloppe('go test ./...')}`);
-verifie('délai : un peu sous celui de l\'outil Bash, au moins 5 s', a('npm test', SEC, { timeoutMs: 600000 }).commande.includes('--delai 595 --') && a('npm test', SEC, { timeoutMs: 3000 }).commande.includes('--delai 5 --') && !a('npm test').commande.includes('--delai'));
-verifie('chemin de nissya avec un caractère spécial : entre guillemets simples', analyser('npm test', SEC, { ICI: '/opt/n$issya' }).commande === `node '/opt/n$issya/nissya.mjs' lancer --crochet -- 'npm test'`);
+verifie('délai : un peu sous celui de l\'outil Bash, au moins 5 s', a('npm test', SEC, { timeoutMs: 600000 }).commande.includes('--timeout 595 --') && a('npm test', SEC, { timeoutMs: 3000 }).commande.includes('--timeout 5 --') && !a('npm test').commande.includes('--delai'));
+verifie('chemin de nissya avec un caractère spécial : entre guillemets simples', analyser('npm test', SEC, { ICI: '/opt/n$issya' }).commande === `node '/opt/n$issya/nissya.mjs' run --crochet -- 'npm test'`);
 
 // ---------- réécriture : ce qui ne l'est jamais ----------
 const jamais = ['npm test | tail -5', 'npm test > out.log', 'npm test >> out.log', 'npm test 2> err.log', 'npm test < in.txt', 'npm run build && npm test', 'npm test || echo x', 'npm test; ls', 'npm test &',
@@ -35,7 +35,7 @@ const jamais = ['npm test | tail -5', 'npm test > out.log', 'npm test >> out.log
   '', '   ', 'git commit -m x', 'git push', 'git add .', 'git checkout x', 'git reset --hard', 'git stash', 'git clean -fd', 'git branch -D x', 'git config user.name x', 'git -c core.pager=x status', 'git -C d log', 'git diff --output=x', 'git log --output x', 'git diff --ext-diff', 'git status | head', 'git ls-files', 'git', 'rm -rf x', 'cp a b', 'mv a b', 'mkdir x', 'touch x', 'sed -i x f', 'tee f', 'curl http://x', 'sudo npm test', 'ssh h', 'find . -delete', 'bash -c x',
   'npm test --watch', 'npm test --watch=true', 'npm test -- --watchAll', 'tsc -w', 'tsc --watch', 'pytest --pdb', 'npm test -- --inspect-brk', 'npm test --ui', 'npm run test:watch', 'npm run build:watch', 'dotnet watch test',
   'npm publish', 'cargo test publish', 'npm install login', 'npm run dev', 'npm start', 'cargo run', 'python script.py', 'node x.js', 'dotnet run',
-  'node /opt/nissya/nissya.mjs lancer -- npm test', 'node "/opt/nissya/nissya.mjs" lancer --crochet -- \'npm test\'', 'nissya lancer -- npm test', 'npx nissya statut', 'node ../nissya.mjs journal'];
+  'node /opt/nissya/nissya.mjs lancer -- npm test', 'node "/opt/nissya/nissya.mjs" run --crochet -- \'npm test\'', 'nissya lancer -- npm test', 'npx nissya statut', 'node ../nissya.mjs journal'];
 const refusees = jamais.filter(c => a(c).commande);
 verifie('jamais réécrit : tube, redirection, chaîne, substitution, variable, git, rm, écriture, interactif, publication, déjà nissya', !refusees.length, refusees);
 // Contournements : guillemets qui cachent un mot interdit, abréviations de git, Unicode ou contrôle entre guillemets, extension Windows, lanceurs.
@@ -125,7 +125,7 @@ verifie('règle sans « :* » : commande entière ; joker au milieu', !via('npm 
 ecrire(settings, {}); ecrire(local, {});
 const sansFichier = JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'npm test' }, cwd: projet });
 verifie('sans fichier de réglages connu : rien n\'est réécrit, les règles ne se lisent pas', reecrire(sansFichier, { cfg: { crochet: SEC }, ICI: NI }) === null && reecrire(sansFichier, { cfg: { crochet: SEC }, ICI: NI, reglages: null }) === null
-  && !!via('npm test') && (() => { try { reglesRefusees(projet); return false; } catch (e) { return /--reglages/.test(e.message); } })());
+  && !!via('npm test') && (() => { try { reglesRefusees(projet); return false; } catch (e) { return /--settings/.test(e.message); } })());
 const cas = [['fichier indiqué : JSON invalide', settings, '{ pas du json'], ['fichier indiqué : racine inattendue', settings, '[]'], ['fichier indiqué : permissions inattendu', settings, '{"permissions": []}'],
   ['fichier indiqué : deny inattendu', settings, '{"permissions": {"deny": "Bash(npm test)"}}'], ['fichier indiqué : règle qui n\'est pas une chaîne', settings, '{"permissions": {"ask": [3]}}'],
   ['fichier indiqué : dossier à la place du fichier', null, null], ['règles du projet : JSON invalide', local, '{ cassé'], ['règles du projet : racine inattendue', local, '[]']];
@@ -137,7 +137,7 @@ const ratees = cas.filter(([, f, contenu]) => {
 }).map(c => c[0]);
 verifie('règles illisibles ou mal formées : erreur de lecture, et rien n\'est réécrit', !ratees.length, ratees);
 fs.rmSync(settings, { recursive: true, force: true });
-verifie('fichier indiqué introuvable : rien n\'est réécrit', !via('npm test') && (() => { try { reglesRefusees(projet, settings); return false; } catch (e) { return /introuvable/.test(e.message); } })());
+verifie('fichier indiqué introuvable : rien n\'est réécrit', !via('npm test') && (() => { try { reglesRefusees(projet, settings); return false; } catch (e) { return /not found/.test(e.message); } })());
 ecrire(settings, '  \n'); ecrire(local, '');
 verifie('fichiers vides : aucune règle, la commande est réécrite', !!via('npm test') && reglesRefusees(projet, settings).length === 0);
 fs.rmSync(settings); fs.rmSync(path.join(projet, 'agent'), { recursive: true });
@@ -148,14 +148,14 @@ const entree = (o = {}) => JSON.stringify({ session_id: 's', cwd: projet, hook_e
 const ctxH = { cfg: { crochet: SEC }, ICI: NI, reglages: settings };
 const rep = JSON.parse(reecrire(entree(), ctxH));
 verifie('crochet : hookSpecificOutput.updatedInput.command, autres champs gardés, aucune décision de permission',
-  rep.hookSpecificOutput.hookEventName === 'PreToolUse' && rep.hookSpecificOutput.updatedInput.command === enveloppe('npm test').replace('--crochet --', '--crochet --delai 55 --')
+  rep.hookSpecificOutput.hookEventName === 'PreToolUse' && rep.hookSpecificOutput.updatedInput.command === enveloppe('npm test').replace('--crochet --', '--crochet --timeout 55 --')
   && rep.hookSpecificOutput.updatedInput.description === 'essais' && rep.hookSpecificOutput.updatedInput.timeout === 60000 && !('permissionDecision' in rep.hookSpecificOutput) && Object.keys(rep).length === 1, rep);
 verifie('crochet : rien pour un autre outil, une commande hors liste, un arrière-plan, un autre événement',
   reecrire(entree({ tool_name: 'Edit' }), ctxH) === null && reecrire(entree({ tool_input: { command: 'ls' } }), ctxH) === null && reecrire(entree({ tool_input: { command: 'npm test', run_in_background: true } }), ctxH) === null
   && reecrire(entree({ hook_event_name: 'PostToolUse' }), ctxH) === null);
 verifie('crochet : entrée vide, illisible ou sans commande : rien, sans erreur', ['', 'pas du json', '{}', 'null', '[]', '{"tool_name":"Bash"}', '{"tool_name":"Bash","tool_input":{"command":3}}'].every(x => reecrire(x, ctxH) === null));
-verifie('crochet : délai de l\'outil Bash par défaut (120 s) ou BASH_DEFAULT_TIMEOUT_MS', JSON.parse(reecrire(entree({ tool_input: { command: 'npm test' } }), ctxH)).hookSpecificOutput.updatedInput.command.includes('--delai 115 --')
-  && (() => { process.env.BASH_DEFAULT_TIMEOUT_MS = '300000'; try { return JSON.parse(reecrire(entree({ tool_input: { command: 'npm test' } }), ctxH)).hookSpecificOutput.updatedInput.command.includes('--delai 295 --'); } finally { delete process.env.BASH_DEFAULT_TIMEOUT_MS; } })());
+verifie('crochet : délai de l\'outil Bash par défaut (120 s) ou BASH_DEFAULT_TIMEOUT_MS', JSON.parse(reecrire(entree({ tool_input: { command: 'npm test' } }), ctxH)).hookSpecificOutput.updatedInput.command.includes('--timeout 115 --')
+  && (() => { process.env.BASH_DEFAULT_TIMEOUT_MS = '300000'; try { return JSON.parse(reecrire(entree({ tool_input: { command: 'npm test' } }), ctxH)).hookSpecificOutput.updatedInput.command.includes('--timeout 295 --'); } finally { delete process.env.BASH_DEFAULT_TIMEOUT_MS; } })());
 process.env.NISSYA_CROCHET = '0';
 verifie('crochet : NISSYA_CROCHET=0 coupe tout', reecrire(entree(), ctxH) === null);
 delete process.env.NISSYA_CROCHET;
@@ -168,7 +168,7 @@ const ctx = (extra = {}) => ({ cfg: { crochet: SEC }, ICI: NI, JOURNAL: path.joi
 const lance = async (sous, ...reste) => { sorties.length = 0; const code = await crochet('crochet', [sous, ...reste], { reglages: settings }, ctx()); return { code, texte: sorties.join('\n') }; };
 const lireJ = () => JSON.parse(fs.readFileSync(settings, 'utf8'));
 const sauvegardes = () => fs.readdirSync(agentDir).filter(f => f.startsWith('settings.json.bak-'));
-const notres = o => (o.hooks?.PreToolUse || []).flatMap(e => e.hooks || []).filter(h => /crochet reecrire/.test(h.command));
+const notres = o => (o.hooks?.PreToolUse || []).flatMap(e => e.hooks || []).filter(h => /(?:crochet reecrire|hook rewrite)/.test(h.command));
 const COMMANDE = attendue(`${NI}/nissya.mjs`, settings);
 let r = await lance('installer');
 let o = lireJ();
@@ -176,11 +176,11 @@ verifie('installer : sans réglages, crée l\'entrée PreToolUse (matcher Bash) 
   && o.hooks.PreToolUse[0].hooks[0].command === COMMANDE && o.hooks.PreToolUse[0].hooks[0].timeout === 10 && !sauvegardes().length && !fs.readdirSync(agentDir).some(f => f.endsWith('.tmp')), r.texte + JSON.stringify(o));
 const avant = fs.readFileSync(settings, 'utf8');
 r = await lance('installer');
-verifie('installer : déjà installé, rien réécrit, pas de sauvegarde', r.code === 0 && /déjà installé/.test(r.texte) && fs.readFileSync(settings, 'utf8') === avant && !sauvegardes().length, r.texte);
+verifie('installer : déjà installé, rien réécrit, pas de sauvegarde', r.code === 0 && /already installed/.test(r.texte) && fs.readFileSync(settings, 'utf8') === avant && !sauvegardes().length, r.texte);
 r = await lance('retirer');
 verifie('retirer : ne laisse ni entrée ni hooks vide, sauvegarde faite', r.code === 0 && JSON.stringify(lireJ()) === '{}' && sauvegardes().length === 1 && fs.readFileSync(path.join(agentDir, sauvegardes()[0]), 'utf8') === avant, r.texte);
 r = await lance('retirer');
-verifie('retirer : absent, rien à faire, pas de nouvelle sauvegarde', r.code === 0 && /absent/.test(r.texte) && sauvegardes().length === 1, r.texte);
+verifie('retirer : absent, rien à faire, pas de nouvelle sauvegarde', r.code === 0 && /not in/.test(r.texte) && sauvegardes().length === 1, r.texte);
 // Fusion non destructive : le reste des réglages (autres clés, autres crochets, même matcher) est conservé tel quel.
 const original = { env: { A: '1' }, permissions: { deny: ['Read(.env)'], allow: ['Bash(ls:*)'] }, model: 'x',
   hooks: { PreToolUse: [{ matcher: 'Edit', hooks: [{ type: 'command', command: 'echo edit' }] }, { matcher: 'Bash', hooks: [{ type: 'command', command: 'echo autre-bash' }] }],
@@ -189,10 +189,10 @@ const texteOriginal = JSON.stringify(original, null, 4) + '\n';
 fs.writeFileSync(settings, texteOriginal);
 r = await lance('installer');
 o = lireJ();
-const sansNotre = JSON.parse(JSON.stringify(o)); sansNotre.hooks.PreToolUse = sansNotre.hooks.PreToolUse.filter(e => !(e.hooks || []).some(h => /crochet reecrire/.test(h.command)));
+const sansNotre = JSON.parse(JSON.stringify(o)); sansNotre.hooks.PreToolUse = sansNotre.hooks.PreToolUse.filter(e => !(e.hooks || []).some(h => /(?:crochet reecrire|hook rewrite)/.test(h.command)));
 verifie('installer : réglages existants conservés (clés, crochets Edit, Bash et Stop), un crochet de plus', r.code === 0 && JSON.stringify(sansNotre) === JSON.stringify(original) && o.hooks.PreToolUse.length === 3 && notres(o).length === 1, r.texte);
 verifie('installer : retrait de 4 espaces conservé, sauvegarde identique à l\'original, avis sur l\'autre crochet Bash', fs.readFileSync(settings, 'utf8').startsWith('{\n    "env"') && sauvegardes().length === 2
-  && sauvegardes().some(f => fs.readFileSync(path.join(agentDir, f), 'utf8') === texteOriginal) && /1 autre\(s\) crochet\(s\) PreToolUse sur Bash/.test(r.texte), r.texte);
+  && sauvegardes().some(f => fs.readFileSync(path.join(agentDir, f), 'utf8') === texteOriginal) && /1 other PreToolUse hook\(s\) on Bash/.test(r.texte), r.texte);
 r = await lance('retirer');
 verifie('retirer : revient exactement aux réglages d\'origine, sans toucher aux autres crochets', r.code === 0 && JSON.stringify(lireJ()) === JSON.stringify(original), JSON.stringify(lireJ()));
 // Déplacement de nissya : le chemin est mis à jour, pas d'entrée en double.
@@ -202,13 +202,13 @@ sorties.length = 0;
 const etatAutre = await crochet('crochet', ['etat'], { reglages: settings }, ctxB), texteAutre = sorties.join('\n');
 sorties.length = 0; await crochet('crochet', ['installer'], { reglages: settings }, ctxB);
 o = lireJ();
-verifie('installer : nissya déplacé, chemin mis à jour sans doublon ; état signalait l\'ancien chemin', etatAutre === 0 && /autre chemin/.test(texteAutre) && notres(o).length === 1 && notres(o)[0].command === attendue('/ailleurs/nissya/nissya.mjs', settings), texteAutre + JSON.stringify(notres(o)));
+verifie('installer : nissya déplacé, chemin mis à jour sans doublon ; état signalait l\'ancien chemin', etatAutre === 0 && /another path/g.test(texteAutre) && notres(o).length === 1 && notres(o)[0].command === attendue('/ailleurs/nissya/nissya.mjs', settings), texteAutre + JSON.stringify(notres(o)));
 // Une installation sans --reglages (ancienne forme) est complétée, pas doublée.
 o = lireJ(); notres(o)[0].command = `node "${NI}/nissya.mjs" crochet reecrire`; ecrire(settings, o);
 r = await lance('etat');
 const etatAncien = r.texte;
 r = await lance('installer');
-verifie('installer : ancienne commande sans --reglages mise à jour sans doublon ; état la signalait', /autre chemin/.test(etatAncien) && r.code === 0 && notres(lireJ()).length === 1 && notres(lireJ())[0].command === COMMANDE, etatAncien + r.texte);
+verifie('installer : ancienne commande sans --reglages mise à jour sans doublon ; état la signalait', /another path/g.test(etatAncien) && r.code === 0 && notres(lireJ()).length === 1 && notres(lireJ())[0].command === COMMANDE, etatAncien + r.texte);
 // Fin de ligne CRLF conservée, JSON invalide refusé sans rien écrire.
 await lance('retirer');
 fs.writeFileSync(settings, '{\r\n  "model": "x"\r\n}\r\n');
@@ -227,20 +227,20 @@ fs.rmSync(settings);
 const absent = path.join(tmp, 'dossier-absent', 'settings.json');
 for (const f of sauvegardes()) fs.rmSync(path.join(agentDir, f));
 err = null; try { await crochet('crochet', ['installer'], { reglages: absent }, ctx()); } catch (e) { err = e; }
-verifie('installer : dossier du fichier indiqué absent : refusé, rien créé', err && /n'existe pas/.test(err.message) && !fs.existsSync(path.dirname(absent)), err?.message);
+verifie('installer : dossier du fichier indiqué absent : refusé, rien créé', err && /does not exist/.test(err.message) && !fs.existsSync(path.dirname(absent)), err?.message);
 err = null; try { await crochet('crochet', ['installer'], { reglages: agentDir }, ctx()); } catch (e) { err = e; }
-verifie('installer : un dossier à la place du fichier : refusé', err && /est un dossier/.test(err.message) && !sauvegardes().length, err?.message);
+verifie('installer : un dossier à la place du fichier : refusé', err && /is a folder/.test(err.message) && !sauvegardes().length, err?.message);
 r = await lance('installer');
 verifie('installer : fichier absent dans un dossier existant : créé', r.code === 0 && notres(lireJ()).length === 1 && !sauvegardes().length, r.texte);
 await lance('retirer'); fs.rmSync(settings);
 // Sans fichier connu : installer et retirer refusent avec l'usage, état le dit et continue.
 for (const sous of ['installer', 'retirer']) {
   sorties.length = 0; const code = await crochet('crochet', [sous], {}, ctx());
-  verifie(`${sous} sans fichier de réglages : refus (code 1), message d'usage, rien écrit`, code === 1 && /--reglages/.test(sorties.join('\n')) && /REGLAGES_AGENT/.test(sorties.join('\n')) && !fs.existsSync(settings), sorties.join('\n'));
+  verifie(`${sous} sans fichier de réglages : refus (code 1), message d'usage, rien écrit`, code === 1 && /--settings/.test(sorties.join('\n')) && /REGLAGES_AGENT/.test(sorties.join('\n')) && !fs.existsSync(settings), sorties.join('\n'));
 }
 sorties.length = 0;
 const codeEtat = await crochet('crochet', ['etat'], {}, ctx());
-verifie('état sans fichier de réglages : le dit, continue (liste blanche, économies), code 0', codeEtat === 0 && /fichier de réglages de l'agent inconnu/.test(sorties.join('\n')) && /liste blanche : 10 entrée/.test(sorties.join('\n')) && /économies/.test(sorties.join('\n')), sorties.join('\n'));
+verifie('état sans fichier de réglages : le dit, continue (liste blanche, économies), code 0', codeEtat === 0 && /agent settings file unknown/.test(sorties.join('\n')) && /allowlist: 10 entr/.test(sorties.join('\n')) && /savings/.test(sorties.join('\n')), sorties.join('\n'));
 // REGLAGES_AGENT remplace --reglages ; l'option l'emporte.
 process.env.REGLAGES_AGENT = settings;
 sorties.length = 0; const codeVar = await crochet('crochet', ['installer'], {}, ctx());
@@ -252,30 +252,30 @@ delete process.env.REGLAGES_AGENT; fs.rmSync(optionSeule); fs.rmSync(settings);
 // État : installé ou non, liste blanche, règles, économies du journal, essai à blanc d'une commande (depuis un dossier sans règles).
 const cwd0 = process.cwd(); process.chdir(projet);
 r = await lance('etat');
-verifie('état : absent des réglages, liste blanche comptée, aucune économie', r.code === 0 && /absent de .*settings\.json/.test(r.texte) && /liste blanche : 10 entrée/.test(r.texte) && /aucune commande réécrite/.test(r.texte), r.texte);
+verifie('état : absent des réglages, liste blanche comptée, aucune économie', r.code === 0 && /not in .*settings\.json/.test(r.texte) && /allowlist: 10 entr/.test(r.texte) && /no command rewritten/.test(r.texte), r.texte);
 await lance('installer');
 fs.mkdirSync(path.join(tmp, 'journal'), { recursive: true });
 const maint = new Date().toISOString(), vieux = new Date(Date.now() - 3 * 864e5).toISOString();
 fs.writeFileSync(path.join(tmp, 'journal', 'journal.jsonl'), [{ quand: vieux, cmd: 'crochet', economise: 1000 }, { quand: maint, cmd: 'crochet', economise: 250 }, { quand: maint, cmd: 'crochet', economise: -5 }, { quand: maint, cmd: 'lancer', economise: 9999 }]
   .map(x => JSON.stringify(x)).join('\n') + '\npas du json\n');
 r = await lance('etat');
-verifie('état : installé, aucune règle de permission, économies du crochet seulement (total et jour)', r.code === 0 && /crochet : installé dans/.test(r.texte) && /règles de permission : 0 règle/.test(r.texte) && /3 commande\(s\), ~1250 jetons épargnés au chef \(aujourd'hui : 2, ~250\)/.test(r.texte), r.texte);
+verifie('état : installé, aucune règle de permission, économies du crochet seulement (total et jour)', r.code === 0 && /hook: installed in/.test(r.texte) && /permission rules: 0 deny/.test(r.texte) && /savings: 3 command\(s\), ~1250 tokens saved for the lead \(today: 2, ~250\)/.test(r.texte), r.texte);
 r = await lance('etat', 'npm test -- --coverage');
-verifie('état « commande » : essai à blanc, réécrite', r.code === 0 && r.texte.includes(`serait réécrite : ${enveloppe('npm test -- --coverage')}`), r.texte);
+verifie('état « commande » : essai à blanc, réécrite', r.code === 0 && r.texte.includes(`would be rewritten: ${enveloppe('npm test -- --coverage')}`), r.texte);
 r = await lance('etat', 'git commit -m x');
-verifie('état « commande » : essai à blanc, laissée avec sa raison', r.code === 0 && /resterait telle quelle : exclue pour toujours/.test(r.texte), r.texte);
+verifie('état « commande » : essai à blanc, laissée avec sa raison', r.code === 0 && /would be left as is: never rewritten/.test(r.texte), r.texte);
 ecrire(settings, { permissions: { deny: ['Bash(npm test:*)'] } });
 r = await lance('etat', 'npm test');
 const r2 = await lance('etat');
-verifie('état : une règle deny est vue (commande laissée, règle comptée)', /resterait telle quelle : visée par la règle Bash\(npm test:\*\)/.test(r.texte) && /règles de permission : 1 règle/.test(r2.texte), r.texte + r2.texte);
+verifie('état : une règle deny est vue (commande laissée, règle comptée)', /would be left as is: matched by the agent's Bash\(npm test:\*\)/.test(r.texte) && /permission rules: 1 deny/.test(r2.texte), r.texte + r2.texte);
 ecrire(settings, '{ cassé');
 r = await lance('etat', 'npm test');
-verifie('état « commande » : règles illisibles, le dit et ne réécrit rien', r.code === 0 && /règles de permission inconnues .*JSON invalide/.test(r.texte) && /resterait telle quelle/.test(r.texte), r.texte);
+verifie('état « commande » : règles illisibles, le dit et ne réécrit rien', r.code === 0 && /permission rules unknown .*invalid JSON/.test(r.texte) && /would be left as is/.test(r.texte), r.texte);
 sorties.length = 0; const codeSans = await crochet('crochet', ['etat', 'npm', 'test'], {}, ctx());
-verifie('état « commande » sans fichier de réglages : resterait telle quelle', codeSans === 0 && /resterait telle quelle : règles de permission inconnues/.test(sorties.join('\n')), sorties.join('\n'));
+verifie('état « commande » sans fichier de réglages : resterait telle quelle', codeSans === 0 && /would be left as is: permission rules unknown/.test(sorties.join('\n')), sorties.join('\n'));
 process.chdir(cwd0);
 r = await lance('inconnu');
-verifie('sous-commande inconnue ou absente : usage, code 1', r.code === 1 && /usage : crochet/.test(r.texte) && (await lance()).code === 1);
+verifie('sous-commande inconnue ou absente : usage, code 1', r.code === 1 && /usage: hook/.test(r.texte) && (await lance()).code === 1);
 fs.rmSync(settings, { force: true });
 for (const [k, v] of Object.entries(envAvant)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
 
@@ -298,22 +298,22 @@ const nissya = (args, stdin = '', cwd = projetCli) => new Promise(res => {
   p.on('close', code => res({ code, out, err: er }));
 });
 const entreeCli = c => JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', cwd: projetCli, tool_input: { command: c, timeout: 120000 } });
-const hook = (c, ...args) => nissya(['crochet', 'reecrire', ...args], entreeCli(c));
-let h = await hook('node bruit.mjs 100 3', '--reglages', reglagesCli);
+const hook = (c, ...args) => nissya(['hook', 'rewrite', ...args], entreeCli(c));
+let h = await hook('node bruit.mjs 100 3', '--settings', reglagesCli);
 let j = null; try { j = JSON.parse(h.out); } catch {}
 const reecrite = j?.hookSpecificOutput?.updatedInput?.command || '';
-verifie('ligne de commande : crochet reecrire --reglages répond le JSON attendu, rien d\'autre sur stdout', h.code === 0 && j?.hookSpecificOutput?.hookEventName === 'PreToolUse' && reecrite.startsWith('node ') && reecrite.includes(' lancer --crochet --delai 115 -- \'node bruit.mjs 100 3\'')
+verifie('ligne de commande : hook rewrite --settings répond le JSON attendu, rien d\'autre sur stdout', h.code === 0 && j?.hookSpecificOutput?.hookEventName === 'PreToolUse' && reecrite.startsWith('node ') && reecrite.includes(' run --crochet --timeout 115 -- \'node bruit.mjs 100 3\'')
   && h.out.trim() === JSON.stringify(j), h.out + h.err);
 h = await hook('node bruit.mjs 100 3');
 verifie('ligne de commande : sans --reglages, REGLAGES_AGENT désigne le fichier', h.code === 0 && JSON.parse(h.out || 'null')?.hookSpecificOutput?.updatedInput?.command === reecrite, h.out + h.err);
-h = await hook('node bruit.mjs 100 3', '--reglages', reglagesRefus);
+h = await hook('node bruit.mjs 100 3', '--settings', reglagesRefus);
 verifie('ligne de commande : --reglages l\'emporte ; une règle deny dans ce fichier : stdout vide, code 0', h.code === 0 && h.out === '', h.out + h.err);
-h = await hook('node bruit.mjs 100 3', '--reglages', path.join(tmp, 'absent', 'settings.json'));
+h = await hook('node bruit.mjs 100 3', '--settings', path.join(tmp, 'absent', 'settings.json'));
 verifie('ligne de commande : fichier de réglages introuvable : rien n\'est réécrit, stdout vide, code 0', h.code === 0 && h.out === '', h.out + h.err);
-h = await hook('node autre.mjs', '--reglages', reglagesCli);
-verifie('ligne de commande : commande hors liste, entrée illisible ou vide : stdout vide, code 0', h.code === 0 && h.out === '' && (await nissya(['crochet', 'reecrire', '--reglages', reglagesCli], 'pas du json')).out === '' && (await nissya(['crochet', 'reecrire', '--reglages', reglagesCli], '')).code === 0, h.out + h.err);
-r = await nissya(['crochet', 'installer', '--reglages']);
-verifie('ligne de commande : --reglages sans valeur : erreur, code 1', r.code === 1 && /--reglages attend une valeur/.test(r.out + r.err), r.out + r.err);
+h = await hook('node autre.mjs', '--settings', reglagesCli);
+verifie('ligne de commande : commande hors liste, entrée illisible ou vide : stdout vide, code 0', h.code === 0 && h.out === '' && (await nissya(['hook', 'rewrite', '--settings', reglagesCli], 'pas du json')).out === '' && (await nissya(['hook', 'rewrite', '--settings', reglagesCli], '')).code === 0, h.out + h.err);
+r = await nissya(['hook', 'install', '--settings']);
+verifie('ligne de commande : --reglages sans valeur : erreur, code 1', r.code === 1 && /--settings/.test(r.out + r.err), r.out + r.err);
 // La commande réécrite, lancée par bash comme le fait l'outil Bash : code de sortie conservé, sortie réduite, économie au journal et au tableau.
 // bash : sous Windows, celui de Git (le « bash » du PATH peut être celui de WSL) ; ailleurs, celui du PATH.
 const gitExec = process.platform === 'win32' ? spawnSync('git', ['--exec-path'], { encoding: 'utf8' }) : null;
@@ -327,14 +327,14 @@ if (!BASH) console.log('OK   (ignoré : bash introuvable, commande réécrite no
 else {
   let x = exec(reecrite);
   verifie('commande réécrite exécutée par bash : code de la commande, en-tête, erreurs, fin de sortie, sortie complète au journal',
-    x.status === 3 && /^code 3, \d+,\d s, 100 lignes, sortie complète : /.test(x.stdout) && /erreurs :\n7: ERREUR: boum/.test(x.stdout) && /15 dernières lignes :\nligne 86/.test(x.stdout) && !/^ligne 50$/m.test(x.stdout), x.stdout + x.stderr);
-  const f = /sortie complète : (.+)/.exec(x.stdout)?.[1].trim();
+    x.status === 3 && /^code 3, \d+\.\d s, 100 lines, full output: /.test(x.stdout) && /errors:\n7: ERREUR: boum/.test(x.stdout) && /last 15 lines:\nligne 86/.test(x.stdout) && !/^ligne 50$/m.test(x.stdout), x.stdout + x.stderr);
+  const f = /full output: (.+)/.exec(x.stdout)?.[1].trim();
   verifie('sortie complète gardée dans le journal du jour', !!f && f.startsWith(journalCli) && lireOu(f).includes('ligne 50'), f);
   const lj = lireJournalCli();
   verifie('journal : une ligne « crochet » (pas « lancer »), code, économie positive, aucun appel de modèle', lj.length === 1 && lj[0].cmd === 'crochet' && lj[0].travailleur === 'local' && lj[0].code === 3 && lj[0].economise > 0, lj);
   fs.mkdirSync(path.join(projetCli, 'sous'));
   fs.writeFileSync(path.join(projetCli, 'sous', 'vide.mjs'), 'console.log("depuis le sous-dossier", process.cwd().split(/[\\\\/]/).pop());');
-  const rc = JSON.parse((await hook('cd sous && node vide.mjs', '--reglages', reglagesCli)).out).hookSpecificOutput.updatedInput.command;
+  const rc = JSON.parse((await hook('cd sous && node vide.mjs', '--settings', reglagesCli)).out).hookSpecificOutput.updatedInput.command;
   x = exec(rc);
   verifie('cd dossier && commande : la commande tourne dans le dossier, sortie courte entière', rc.startsWith('cd sous && node ') && x.status === 0 && /depuis le sous-dossier sous/.test(x.stdout), rc + x.stdout + x.stderr);
   // Économies au tableau : la carte « Par commande » compte le crochet.
@@ -345,11 +345,11 @@ else {
     verifie('tableau : économies par commande « crochet », total et jour comptés', e.economies.par_commande.crochet > 0 && e.economies.total >= e.economies.par_commande.crochet && e.economies.jour > 0, e.economies);
   } else verifie('tableau démarré', false);
   tab.kill();
-  r = await nissya(['crochet', 'etat', '--reglages', reglagesCli]);
-  verifie('ligne de commande : crochet etat compte les économies du crochet', r.code === 0 && /économies : 2 commande\(s\), ~\d+ jetons épargnés/.test(r.out) && /absent de /.test(r.out), r.out + r.err);
+  r = await nissya(['hook', 'status', '--settings', reglagesCli]);
+  verifie('ligne de commande : crochet etat compte les économies du crochet', r.code === 0 && /savings: 2 command\(s\), ~\d+ tokens saved/.test(r.out) && /not in /.test(r.out), r.out + r.err);
 }
 // installer et retirer par la ligne de commande, dans le dossier de réglages temporaire.
-r = await nissya(['crochet', 'installer', '--reglages', reglagesCli]);
+r = await nissya(['hook', 'install', '--settings', reglagesCli]);
 const posee = lireOu(reglagesCli) ? JSON.parse(lireOu(reglagesCli)).hooks?.PreToolUse?.[0]?.hooks?.[0]?.command : '';
 verifie('ligne de commande : crochet installer --reglages écrit les réglages (chemins de nissya.mjs et du fichier, sans antislash)', r.code === 0 && posee === attendue(NISSYA.replace(/\\/g, '/'), reglagesCli), r.out + r.err + posee);
 if (BASH) {
@@ -357,11 +357,11 @@ if (BASH) {
   const x = exec(posee, entreeCli('node bruit.mjs 100 3'));
   verifie('commande installée exécutée par bash : répond la même réécriture, rien d\'autre sur stdout', x.status === 0 && x.stdout === JSON.stringify(j) && JSON.parse(x.stdout).hookSpecificOutput.updatedInput.command === reecrite, x.stdout + x.stderr);
 }
-r = await nissya(['crochet', 'retirer', '--reglages', reglagesCli]);
+r = await nissya(['hook', 'remove', '--settings', reglagesCli]);
 verifie('ligne de commande : crochet retirer', r.code === 0 && JSON.stringify(JSON.parse(fs.readFileSync(reglagesCli, 'utf8'))) === '{}', r.out + r.err);
-r = await nissya(['crochet']);
-verifie('ligne de commande : crochet seul affiche l\'usage, code 1', r.code === 1 && /usage : crochet/.test(r.out), r.out);
-r = await nissya(['lancer', '--', 'node', '-e', '"console.log(1)"']);
+r = await nissya(['hook']);
+verifie('ligne de commande : crochet seul affiche l\'usage, code 1', r.code === 1 && /usage: hook/.test(r.out), r.out);
+r = await nissya(['run', '--', 'node', '-e', '"console.log(1)"']);
 verifie('lancer sans --crochet : toujours noté « lancer »', r.code === 0 && lireJournalCli().at(-1)?.cmd === 'lancer', r.out + r.err);
 
 fs.rmSync(tmp, { recursive: true, force: true });

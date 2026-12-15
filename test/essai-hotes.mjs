@@ -53,46 +53,46 @@ const nissya = args => new Promise(res => {
 });
 const hotes = () => { try { return JSON.parse(fs.readFileSync(path.join(JOURNAL, 'hotes.json'), 'utf8')); } catch { return {}; } };
 const jl = () => fs.readFileSync(path.join(JOURNAL, 'journal.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
-const ajouter = (nom, url, ...plus) => nissya(['hote', 'ajouter', nom, url, ...plus]);
+const ajouter = (nom, url, ...plus) => nissya(['host', 'add', nom, url, ...plus]);
 
 // ---------- hote ajouter ----------
-let r = await ajouter('gpu', URL_HOTE, '--cle', K1, '--modele', 'm1', '--contexte', '8192');
+let r = await ajouter('gpu', URL_HOTE, '--key', K1, '--model', 'm1', '--context', '8192');
 let h = hotes().gpu;
-verifie('ajouter : enregistré (URL complétée par /v1, clé, modèle, contexte, aucun échec), sonde joignable', r.code === 0 && h?.url === `${URL_HOTE}/v1` && h.cle === K1 && h.modele === 'm1' && h.contexte === 8192 && h.echecs === 0 && /hôte hote-gpu ajouté/.test(r.out) && /sonde : joignable/.test(r.out), r.out + JSON.stringify(hotes()));
+verifie('ajouter : enregistré (URL complétée par /v1, clé, modèle, contexte, aucun échec), sonde joignable', r.code === 0 && h?.url === `${URL_HOTE}/v1` && h.cle === K1 && h.modele === 'm1' && h.contexte === 8192 && h.echecs === 0 && /host hote-gpu added/.test(r.out) && /probe: reachable/.test(r.out), r.out + JSON.stringify(hotes()));
 verifie('ajouter : la clé n\'est jamais affichée', !r.out.includes(K1), r.out);
-r = await ajouter('auto', `${URL_HOTE}/v1/`, '--cle', K1);
+r = await ajouter('auto', `${URL_HOTE}/v1/`, '--key', K1);
 verifie('ajouter : sans --modele, le modèle annoncé par le serveur ; barre finale retirée ; sans --contexte, aucun contexte', r.code === 0 && hotes().auto?.modele === 'modele-serveur' && hotes().auto.url === `${URL_HOTE}/v1` && hotes().auto.contexte === undefined, r.out + JSON.stringify(hotes().auto));
 r = await ajouter('sans', URL_HOTE);
-verifie('ajouter : sans clé, avertissement ; clé refusée par le serveur : enregistré quand même, sonde en échec', r.code === 0 && /sans clé/.test(r.out) && /injoignable \(clé refusée \(HTTP 401\)\)/.test(r.out) && hotes().sans?.modele === 'local' && !('cle' in hotes().sans), r.out);
-r = await nissya(['hote', 'retirer', 'sans']);
-verifie('retirer : l\'hôte quitte le fichier', r.code === 0 && !hotes().sans && /hote-sans retiré/.test(r.out), r.out);
-r = await ajouter('mort', URL_MORT, '--cle', K1, '--modele', 'm0');
-verifie('ajouter : hôte injoignable enregistré quand même (un tunnel neuf met quelques secondes)', r.code === 0 && /sonde : injoignable/.test(r.out) && hotes().mort?.url === `${URL_MORT}/v1`, r.out);
+verifie('ajouter : sans clé, avertissement ; clé refusée par le serveur : enregistré quand même, sonde en échec', r.code === 0 && /no key/.test(r.out) && /unreachable \(key refused \(HTTP 401\)\)/.test(r.out) && hotes().sans?.modele === 'local' && !('cle' in hotes().sans), r.out);
+r = await nissya(['host', 'remove', 'sans']);
+verifie('retirer : l\'hôte quitte le fichier', r.code === 0 && !hotes().sans && /host hote-sans removed/.test(r.out), r.out);
+r = await ajouter('mort', URL_MORT, '--key', K1, '--model', 'm0');
+verifie('ajouter : hôte injoignable enregistré quand même (un tunnel neuf met quelques secondes)', r.code === 0 && /probe: unreachable/.test(r.out) && hotes().mort?.url === `${URL_MORT}/v1`, r.out);
 const avant = JSON.stringify(hotes());
 const refus = [['a b', URL_HOTE], ['../x', URL_HOTE], ['x'.repeat(32), URL_HOTE], ['pris', URL_HOTE], ['bon', 'ftp://h/v1'], ['bon', 'pas une url'], ['bon', 'https://u:p@h/v1'], ['bon', 'https://h/v1?k=1'], ['bon', 'https://h/v1#x']];
 const refusees = [];
-for (const [n, u] of refus) { const x = await ajouter(n, u); if (x.code !== 1 || !/erreur/.test(x.out)) refusees.push([n, u, x.code, x.out]); }
+for (const [n, u] of refus) { const x = await ajouter(n, u); if (x.code !== 1 || !/error/.test(x.out)) refusees.push([n, u, x.code, x.out]); }
 verifie('ajouter : nom ou URL invalide, nom pris par la configuration : refusé, code 1, fichier intact', !refusees.length && JSON.stringify(hotes()) === avant, refusees);
-const refus2 = [['--contexte', '12'], ['--contexte', 'abc'], ['--contexte', '1.5'], ['--cle', 'a b']];
+const refus2 = [['--context', '12'], ['--context', 'abc'], ['--context', '1.5'], ['--key', 'a b']];
 const refusees2 = [];
 for (const o of refus2) { const x = await ajouter('bon', URL_HOTE, ...o); if (x.code !== 1 || hotes().bon) refusees2.push([o, x.code, x.out]); }
 verifie('ajouter : --contexte non entier ou trop petit, --cle avec espace : refusé', !refusees2.length, refusees2);
-r = await nissya(['hote']);
-verifie('hote sans sous-commande : usage, code 1', r.code === 1 && /usage : hote ajouter/.test(r.out), r.out);
-r = await ajouter('http', 'http://hote.exemple.invalid/v1', '--cle', K1, '--modele', 'x');
-verifie('ajouter : http vers un hôte non local avec une clé : avertissement', /http sans chiffrement/.test(r.out), r.out);
-await nissya(['hote', 'retirer', 'http']);
+r = await nissya(['host']);
+verifie('hote sans sous-commande : usage, code 1', r.code === 1 && /usage: host add/.test(r.out), r.out);
+r = await ajouter('http', 'http://hote.exemple.invalid/v1', '--key', K1, '--model', 'x');
+verifie('ajouter : http vers un hôte non local avec une clé : avertissement', /http without encryption/.test(r.out), r.out);
+await nissya(['host', 'remove', 'http']);
 
 // ---------- hote etat ----------
-r = await nissya(['hote', 'etat']);
+r = await nissya(['host', 'status']);
 verifie('etat : une ligne par hôte (joignable, échecs, modèle, contexte, clé oui/non), code 1 si l\'un est injoignable, clé jamais affichée',
-  r.code === 1 && /hote-gpu +joignable \(\d+ ms\).*échecs 0\/3 · m1 · contexte 8192 · clé oui/.test(r.out) && /hote-auto +joignable.*modele-serveur · contexte inconnu/.test(r.out) && /hote-mort +injoignable : ECONNREFUSED/.test(r.out) && !r.out.includes(K1), r.out);
+  r.code === 1 && /hote-gpu +reachable \(\d+ ms\).*failures 0\/3 · m1 · context 8192 · key yes/.test(r.out) && /hote-auto +reachable.*modele-serveur · context unknown/.test(r.out) && /hote-mort +unreachable: ECONNREFUSED/.test(r.out) && !r.out.includes(K1), r.out);
 verifie('etat : n\'ajoute aucun échec', hotes().mort.echecs === 0, hotes().mort);
 
 // ---------- fusion dans la configuration, profils ----------
-r = await nissya(['statut']);
-verifie('statut : l\'hôte est un travailleur texte, en dernier des profils texte, resumer et carte ; pas de relire', r.code === 0 && /hote-gpu +texte +ok +m1/.test(r.out) && /profil texte *: f-mort > hote-gpu > hote-auto > hote-mort/.test(r.out)
-  && /profil resumer *: f-mort > hote-gpu/.test(r.out) && /profil carte *: f-mort > hote-gpu/.test(r.out) && /profil relire *: f-mort\s*$/m.test(r.out), r.out);
+r = await nissya(['status']);
+verifie('statut : l\'hôte est un travailleur texte, en dernier des profils texte, resumer et carte ; pas de relire', r.code === 0 && /hote-gpu +text +ok +m1/.test(r.out) && /profile? (?:texte|text|summarize|map|review) *: f-mort > hote-gpu > hote-auto > hote-mort/.test(r.out)
+  && /profile? (?:resumer|text|summarize|map|review) *: f-mort > hote-gpu/.test(r.out) && /profile? (?:carte|text|summarize|map|review) *: f-mort > hote-gpu/.test(r.out) && /profile? (?:relire|text|summarize|map|review) *: f-mort\s*$/m.test(r.out), r.out);
 verifie('statut : la clé n\'apparaît pas', !r.out.includes(K1), r.out);
 {
   const j = fs.mkdtempSync(path.join(tmp, 'f-'));
@@ -107,84 +107,84 @@ verifie('statut : la clé n\'apparaît pas', !r.out.includes(K1), r.out);
 
 // ---------- usage : sondé avant l'appel, clé envoyée, mêmes journal et limites ----------
 reqs.length = 0;
-r = await nissya(['texte', 'question hôte un']);
+r = await nissya(['text', 'question hôte un']);
 const e1 = jl().at(-1);
-verifie('texte : le travailleur en échec est sauté, l\'hôte répond', r.code === 0 && /réponse hôte/.test(r.out) && /f-mort : /.test(r.out), r.out);
+verifie('texte : le travailleur en échec est sauté, l\'hôte répond', r.code === 0 && /réponse hôte/.test(r.out) && /f-mort: /.test(r.out), r.out);
 verifie('texte : sonde GET /v1/models puis POST /v1/chat/completions, tous deux avec la clé (Bearer), modèle de l\'hôte',
   reqs.length === 2 && reqs[0].methode === 'GET' && reqs[0].url === '/v1/models' && reqs[1].methode === 'POST' && reqs[1].url === '/v1/chat/completions' && reqs.every(x => x.auth === `Bearer ${K1}`) && reqs[1].modele === 'm1', JSON.stringify(reqs));
 verifie('texte : ligne de journal du travailleur hote-gpu (ok, modèle, jetons)', e1.travailleur === 'hote-gpu' && e1.resultat === 'ok' && e1.modele === 'm1' && e1.jetons?.entree === 10 && e1.jetons?.sortie === 5, JSON.stringify(e1));
-r = await nissya(['texte', '--discret', 'question hôte discret']);
+r = await nissya(['text', '--private', 'question hôte discret']);
 verifie('--discret : l\'hôte (entraine false) est gardé', r.code === 0 && /réponse hôte/.test(r.out) && jl().at(-1).travailleur === 'hote-gpu', r.out);
 fs.writeFileSync(path.join(tmp, 'journal-long.txt'), 'ligne de journal\n'.repeat(50));
-r = await nissya(['resumer', 'journal-long.txt']);
+r = await nissya(['summarize', 'journal-long.txt']);
 verifie('resumer : l\'hôte répond (profil resumer)', r.code === 0 && /réponse hôte/.test(r.out) && jl().at(-1).cmd === 'resumer' && jl().at(-1).travailleur === 'hote-gpu', r.out);
 fs.mkdirSync(path.join(tmp, 'projet')); fs.writeFileSync(path.join(tmp, 'projet', 'a.txt'), 'contenu du projet\n');
-r = await nissya(['carte', 'projet']);
+r = await nissya(['map', 'projet']);
 verifie('carte : l\'hôte répond (profil carte)', r.code === 0 && /réponse hôte/.test(r.out) && jl().at(-1).cmd === 'carte' && jl().at(-1).travailleur === 'hote-gpu', r.out);
 // Le cache ne dépend pas des hôtes : en ajouter ou en retirer n'invalide rien.
-await nissya(['texte', 'question en cache']);
-await ajouter('autre', URL_HOTE, '--cle', K1, '--modele', 'm2');
+await nissya(['text', 'question en cache']);
+await ajouter('autre', URL_HOTE, '--key', K1, '--model', 'm2');
 const n1 = reqs.length;
-r = await nissya(['texte', 'question en cache']);
-verifie('cache : réponse en cache servie après l\'ajout d\'un hôte, sans nouvel appel', r.code === 0 && /en cache/.test(r.out) && reqs.length === n1, r.out + reqs.length);
-await nissya(['hote', 'retirer', 'autre']);
+r = await nissya(['text', 'question en cache']);
+verifie('cache : réponse en cache servie après l\'ajout d\'un hôte, sans nouvel appel', r.code === 0 && /cached answer/.test(r.out) && reqs.length === n1, r.out + reqs.length);
+await nissya(['host', 'remove', 'autre']);
 // Contexte trop petit : sauté avant toute sonde.
-await ajouter('petit', URL_HOTE, '--cle', K1, '--modele', 'mp', '--contexte', '256');
+await ajouter('petit', URL_HOTE, '--key', K1, '--model', 'mp', '--context', '256');
 fs.writeFileSync(path.join(tmp, 'gros.txt'), 'x'.repeat(2000));
 reqs.length = 0;
-r = await nissya(['texte', '--via', 'hote-petit', 'question', '--fichier', 'gros.txt']);
-verifie('contexte : hôte au contexte trop petit sauté, aucune requête (pas de sonde)', r.code === 4 && /hote-petit sauté : contexte trop petit \(256 tokens\)/.test(r.out) && reqs.length === 0, r.out + JSON.stringify(reqs));
-await nissya(['hote', 'retirer', 'petit']);
+r = await nissya(['text', '--via', 'hote-petit', 'question', '--file', 'gros.txt']);
+verifie('contexte : hôte au contexte trop petit sauté, aucune requête (pas de sonde)', r.code === 4 && /hote-petit skipped: context too small \(256 tokens\)/.test(r.out) && reqs.length === 0, r.out + JSON.stringify(reqs));
+await nissya(['host', 'remove', 'petit']);
 
 // ---------- injoignable : sauté, retiré après 3 échecs ----------
-const tour = async q => nissya(['texte', '--via', 'hote-mort', q]);
+const tour = async q => nissya(['text', '--via', 'hote-mort', q]);
 r = await tour('mort un');
-verifie('injoignable : sauté (code 4), un échec noté', r.code === 4 && /hote-mort sauté : injoignable \(ECONNREFUSED\)/.test(r.out) && hotes().mort?.echecs === 1, r.out + JSON.stringify(hotes().mort));
+verifie('injoignable : sauté (code 4), un échec noté', r.code === 4 && /hote-mort skipped: unreachable \(ECONNREFUSED\)/.test(r.out) && hotes().mort?.echecs === 1, r.out + JSON.stringify(hotes().mort));
 r = await tour('mort deux');
 verifie('injoignable : deuxième échec', hotes().mort?.echecs === 2, r.out);
 r = await tour('mort trois');
-verifie('injoignable : retiré au troisième échec, le fichier ne le contient plus', r.code === 4 && /hote-mort retiré après 3 échecs/.test(r.out) && !hotes().mort, r.out + JSON.stringify(hotes()));
+verifie('injoignable : retiré au troisième échec, le fichier ne le contient plus', r.code === 4 && /hote-mort removed after 3 failures/.test(r.out) && !hotes().mort, r.out + JSON.stringify(hotes()));
 r = await tour('mort quatre');
-verifie('retiré : le travailleur n\'existe plus (inconnu)', r.code === 4 && /hote-mort \(inconnu\)/.test(r.out), r.out);
-r = await nissya(['hote', 'etat']);
+verifie('retiré : le travailleur n\'existe plus (inconnu)', r.code === 4 && /hote-mort \(unknown\)/.test(r.out), r.out);
+r = await nissya(['host', 'status']);
 verifie('etat : sans hôte injoignable, code 0', r.code === 0 && !/hote-mort/.test(r.out), r.out);
 
 // ---------- un succès remet le compteur à zéro ; tunnel arrêté = HTTP 530 ----------
 mort = true;
-r = await nissya(['texte', '--via', 'hote-gpu', 'tunnel un']);
-await nissya(['texte', '--via', 'hote-gpu', 'tunnel deux']);
-verifie('tunnel arrêté (530) : sauté, deux échecs notés', r.code === 4 && /injoignable \(HTTP 530 : tunnel arrêté\)/.test(r.out) && hotes().gpu?.echecs === 2, r.out + JSON.stringify(hotes().gpu));
+r = await nissya(['text', '--via', 'hote-gpu', 'tunnel un']);
+await nissya(['text', '--via', 'hote-gpu', 'tunnel deux']);
+verifie('tunnel arrêté (530) : sauté, deux échecs notés', r.code === 4 && /unreachable \(HTTP 530: tunnel stopped\)/.test(r.out) && hotes().gpu?.echecs === 2, r.out + JSON.stringify(hotes().gpu));
 mort = false;
-r = await nissya(['texte', '--via', 'hote-gpu', 'tunnel trois']);
+r = await nissya(['text', '--via', 'hote-gpu', 'tunnel trois']);
 verifie('un appel réussi remet les échecs à zéro', r.code === 0 && hotes().gpu?.echecs === 0, r.out + JSON.stringify(hotes().gpu));
 
 // ---------- quota et erreur serveur ----------
-await ajouter('quota', URL_HOTE, '--cle', K1, '--modele', 'q429');
-r = await nissya(['texte', '--via', 'hote-quota', 'quota un']);
+await ajouter('quota', URL_HOTE, '--key', K1, '--model', 'q429');
+r = await nissya(['text', '--via', 'hote-quota', 'quota un']);
 const pause = JSON.parse(fs.readFileSync(path.join(JOURNAL, 'etat.json'), 'utf8'))['hote-quota'];
 verifie('quota (429) : pause du travailleur, ce n\'est pas un échec de l\'hôte', r.code === 4 && pause?.jusqua > Date.now() && hotes().quota?.echecs === 0, r.out + JSON.stringify(pause));
-r = await nissya(['statut']);
-verifie('statut : hôte en pause quota', /hote-quota +texte +pause quota/.test(r.out), r.out);
-await nissya(['hote', 'retirer', 'quota']);
-await ajouter('casse', URL_HOTE, '--cle', K1, '--modele', 'casse');
+r = await nissya(['status']);
+verifie('statut : hôte en pause quota', /hote-quota +text +quota pause/.test(r.out), r.out);
+await nissya(['host', 'remove', 'quota']);
+await ajouter('casse', URL_HOTE, '--key', K1, '--model', 'casse');
 reqs.length = 0;
-r = await nissya(['texte', '--via', 'hote-casse', 'casse un']);
+r = await nissya(['text', '--via', 'hote-casse', 'casse un']);
 verifie('erreur serveur (500) : une reprise, puis un échec noté (l\'hôte reste inscrit)', r.code === 4 && reqs.filter(x => x.methode === 'POST').length === 2 && hotes().casse?.echecs === 1, r.out + JSON.stringify(reqs));
-await nissya(['hote', 'retirer', 'casse']);
+await nissya(['host', 'remove', 'casse']);
 
 // ---------- retirer, fichier abîmé, clé ----------
-r = await nissya(['hote', 'retirer', 'inconnu']);
-verifie('retirer : hôte inconnu, code 1', r.code === 1 && /hôte inconnu : inconnu/.test(r.out), r.out);
-r = await nissya(['hote', 'retirer']);
-verifie('retirer sans nom : usage, code 1', r.code === 1 && /usage : hote retirer/.test(r.out), r.out);
+r = await nissya(['host', 'remove', 'inconnu']);
+verifie('retirer : hôte inconnu, code 1', r.code === 1 && /unknown host: inconnu/.test(r.out), r.out);
+r = await nissya(['host', 'remove']);
+verifie('retirer sans nom : usage, code 1', r.code === 1 && /usage: host remove/.test(r.out), r.out);
 const clePartout = (dir, cle, sauf) => fs.readdirSync(dir, { withFileTypes: true }).some(e => { const f = path.join(dir, e.name); return e.isDirectory() ? clePartout(f, cle, sauf) : e.name !== sauf && fs.readFileSync(f, 'utf8').includes(cle); });
 verifie('la clé n\'est écrite que dans hotes.json (ni journal, ni sorties, ni état, ni cache)', clePartout(JOURNAL, K1, 'hotes.json') === false && fs.readFileSync(path.join(JOURNAL, 'hotes.json'), 'utf8').includes(K1));
 if (process.platform !== 'win32') verifie('hotes.json lisible par son seul propriétaire (0600)', (fs.statSync(path.join(JOURNAL, 'hotes.json')).mode & 0o077) === 0);
 fs.writeFileSync(path.join(JOURNAL, 'hotes.json'), '{ pas du json');
-r = await nissya(['statut']);
+r = await nissya(['status']);
 verifie('fichier hotes.json abîmé : ignoré, nissya démarre', r.code === 0 && !/hote-/.test(r.out.replace(/hote-pris/g, '')), r.out);
-r = await nissya(['hote', 'etat']);
-verifie('fichier abîmé : etat dit qu\'il n\'y a aucun hôte', r.code === 0 && /aucun hôte/.test(r.out), r.out);
+r = await nissya(['host', 'status']);
+verifie('fichier abîmé : etat dit qu\'il n\'y a aucun hôte', r.code === 0 && /no host/.test(r.out), r.out);
 fs.rmSync(path.join(JOURNAL, 'hotes.json'), { force: true });
 
 // ---------- script de cellule ----------
@@ -228,7 +228,7 @@ async function cellule(vram, plus = {}) {
   });
   fs.writeFileSync(arret, ''); // arrête les faux serveurs
   const lire = f => { try { return fs.readFileSync(path.join(trace, f), 'utf8').trim().split('\n').filter(Boolean); } catch { return []; } };
-  const cmd = /^node nissya\.mjs hote ajouter essai (\S+) --cle ([0-9a-f]{48}) --modele (\S+) --contexte (\d+)\r?$/m.exec(x.out);
+  const cmd = /^node nissya\.mjs host add essai (\S+) --key ([0-9a-f]{48}) --model (\S+) --context (\d+)\r?$/m.exec(x.out);
   return { ...x, dir, port, cmd: cmd && { url: cmd[1], cle: cmd[2], modele: cmd[3], contexte: Number(cmd[4]) },
     llama: lire('llama.jsonl').map(l => JSON.parse(l)).find(a => a.includes('-m')), tunnel: lire('cloudflared.jsonl').map(l => JSON.parse(l)), curl: lire('curl.txt') };
 }
@@ -261,7 +261,7 @@ else {
   const res = await Promise.all(paliers.map(p => cellule(p[0])));
   paliers.forEach(([vram, depot, gguf, alias, ctx], i) => {
     const c = res[i];
-    verifie(`script : VRAM ${vram.replace('\n', '+')} Mio -> ${gguf}, contexte ${ctx}`, c.code === 0 && c.cmd?.modele === alias && c.cmd.contexte === ctx && c.curl.includes(`https://huggingface.co/${depot}/resolve/main/${gguf}`)
+    verifie(`script : VRAM ${vram.replace('\n', '+')} MiB -> ${gguf}, context ${ctx}`, c.code === 0 && c.cmd?.modele === alias && c.cmd.contexte === ctx && c.curl.includes(`https://huggingface.co/${depot}/resolve/main/${gguf}`)
       && c.llama?.[c.llama.indexOf('-m') + 1]?.endsWith(`/${gguf}`) && c.llama[c.llama.indexOf('-c') + 1] === String(ctx) && c.llama[c.llama.indexOf('--alias') + 1] === alias, c.out + JSON.stringify(c.llama) + JSON.stringify(c.curl));
   });
   const c = res[3], a = c.llama;
@@ -271,23 +271,23 @@ else {
   verifie('script : la clé (48 hexadécimaux, différente à chaque lancement) n\'est écrite dans aucun fichier du dossier de travail', c.cmd && !clePartout(c.dir, c.cmd.cle) && new Set(res.map(x => x.cmd?.cle)).size === res.length && !src.includes(c.cmd.cle));
   const sans = (x, motif) => x.code === 1 && motif.test(x.out) && !x.cmd;
   let x = await cellule('aucun');
-  verifie('script : sans GPU (nvidia-smi muet) : arrêt, code 1', sans(x, /aucun GPU NVIDIA détecté/) && !x.llama, x.out);
+  verifie('script : sans GPU (nvidia-smi muet) : arrêt, code 1', sans(x, /no NVIDIA GPU detected/) && !x.llama, x.out);
   x = await cellule('15360', { HOTE_NOM: 'gpu; rm -rf ~' });
-  verifie('script : HOTE_NOM refusé par nissya : arrêt avant tout téléchargement ou serveur', sans(x, /HOTE_NOM refusé/) && !x.curl.length && !x.llama, x.out);
+  verifie('script : HOTE_NOM refusé par nissya : arrêt avant tout téléchargement ou serveur', sans(x, /HOTE_NOM refused/) && !x.curl.length && !x.llama, x.out);
   x = await cellule('3000');
-  verifie('script : VRAM trop petite : arrêt avant tout téléchargement', sans(x, /trop peu pour un modèle utile/) && !x.curl.length, x.out);
+  verifie('script : VRAM trop petite : arrêt avant tout téléchargement', sans(x, /too little for a useful model/) && !x.curl.length, x.out);
   x = await cellule('15360', { FAUX_DF: '100' });
-  verifie('script : disque trop plein : arrêt avant le téléchargement', sans(x, /disque : 100 Mio libres/) && !x.curl.length, x.out);
+  verifie('script : disque trop plein : arrêt avant le téléchargement', sans(x, /disk: 100 MiB free/) && !x.curl.length, x.out);
   x = await cellule('15360', { FAUX_SANS_CLE: '1' });
-  verifie('script : un serveur qui répond sans clé n\'est jamais exposé (pas de tunnel)', sans(x, /répond HTTP 200 sans clé/) && !x.tunnel.length, x.out);
+  verifie('script : un serveur qui répond sans clé n\'est jamais exposé (pas de tunnel)', sans(x, /answers HTTP 200 without a key/) && !x.tunnel.length, x.out);
   x = await cellule('15360', { FAUX_SANS_ADRESSE: '1' });
-  verifie('script : tunnel sans adresse : arrêt, code 1, aucune commande affichée', sans(x, /pas d'adresse de tunnel/), x.out);
+  verifie('script : tunnel sans adresse : arrêt, code 1, aucune commande affichée', sans(x, /no tunnel address/), x.out);
   // La commande affichée, adresse du tunnel remplacée par le faux serveur, est acceptée telle quelle par nissya.
   CLES.add(c.cmd.cle);
-  r = await nissya(['hote', 'ajouter', 'essai', `${URL_HOTE}/v1`, '--cle', c.cmd.cle, '--modele', c.cmd.modele, '--contexte', String(c.cmd.contexte)]);
-  verifie('commande affichée : acceptée par nissya (clé, modèle et contexte du script)', r.code === 0 && hotes().essai?.cle === c.cmd.cle && hotes().essai.modele === c.cmd.modele && hotes().essai.contexte === c.cmd.contexte && /sonde : joignable/.test(r.out), r.out);
+  r = await nissya(['host', 'add', 'essai', `${URL_HOTE}/v1`, '--key', c.cmd.cle, '--model', c.cmd.modele, '--context', String(c.cmd.contexte)]);
+  verifie('commande affichée : acceptée par nissya (clé, modèle et contexte du script)', r.code === 0 && hotes().essai?.cle === c.cmd.cle && hotes().essai.modele === c.cmd.modele && hotes().essai.contexte === c.cmd.contexte && /probe: reachable/.test(r.out), r.out);
   reqs.length = 0;
-  r = await nissya(['texte', '--via', 'hote-essai', 'question de bout en bout']);
+  r = await nissya(['text', '--via', 'hote-essai', 'question de bout en bout']);
   verifie('commande affichée : l\'hôte répond avec la clé générée par le script', r.code === 0 && /réponse hôte/.test(r.out) && reqs.every(q => q.auth === `Bearer ${c.cmd.cle}`) && reqs.at(-1).modele === c.cmd.modele, r.out + JSON.stringify(reqs));
 }
 

@@ -33,12 +33,12 @@ fs.mkdirSync(depot);
 git('init', '-q'); git('config', 'user.email', 'essai@example.invalid'); git('config', 'user.name', 'essai'); git('config', 'commit.gpgsign', 'false');
 fs.writeFileSync(path.join(depot, 'a.txt'), 'a\n');
 git('add', '-A'); git('commit', '-q', '-m', 'init');
-const meilleur = extra => lancer(['meilleur', '--brief', path.join(tmp, 'brief.md'), '--dans', depot, '--critere', `node "${fw(path.join(tmp, 'verif.mjs'))}"`, ...extra], tmp);
+const meilleur = extra => lancer(['best', '--brief', path.join(tmp, 'brief.md'), '--in', depot, '--check', `node "${fw(path.join(tmp, 'verif.mjs'))}"`, ...extra], tmp);
 
 try {
   fs.writeFileSync(path.join(depot, 'sale.txt'), 'x');
   let r = await meilleur([]);
-  verifie('meilleur : arbre non propre refusé', r.code === 1 && /non propre/.test(r.out) && !fs.existsSync(path.join(depot, 'sortie.txt')), r.out);
+  verifie('meilleur : arbre non propre refusé', r.code === 1 && /not clean/.test(r.out) && !fs.existsSync(path.join(depot, 'sortie.txt')), r.out);
   fs.rmSync(path.join(depot, 'sale.txt'));
 
   r = await meilleur(['--via', 'inconnu']);
@@ -49,7 +49,7 @@ try {
 
   r = await meilleur(['--via', 'w-zero,w-42']);
   const lignes = fs.readFileSync(path.join(tmp, 'journal', 'journal.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
-  verifie('meilleur : le travailleur 42 gagne, code 0', r.code === 0 && /w-42 gagne/.test(r.out), r.out);
+  verifie('meilleur : le travailleur 42 gagne, code 0', r.code === 0 && /w-42 wins/.test(r.out), r.out);
   verifie('meilleur : fichier appliqué dans le dépôt', fs.existsSync(path.join(depot, 'sortie.txt')) && fs.readFileSync(path.join(depot, 'sortie.txt'), 'utf8') === '42');
   verifie('meilleur : worktrees retirés', git('worktree', 'list').stdout.trim().split('\n').length === 1 && fs.readdirSync(path.join(tmp, 't')).length === 0, git('worktree', 'list').stdout);
   verifie('meilleur : journalisé', lignes.some(l => l.cmd === 'meilleur' && l.travailleur === 'w-42' && l.resultat === 'ok'), JSON.stringify(lignes));
@@ -61,43 +61,43 @@ try {
   const avant = fs.readFileSync(jf, 'utf8');
   fs.appendFileSync(jf, (avant.endsWith('\n') ? '' : '\n') + Array.from({ length: 6 }, () => note('w-zero', 'echec') + note('w-42', 'ok')).join(''));
   r = await meilleur(['--n', '1']);
-  verifie('meilleur : sans --via, l\'ordre routé passe w-42 avant w-zero', r.code === 0 && /meilleur : w-42 en parallèle/.test(r.out) && /w-42 gagne/.test(r.out), r.out);
+  verifie('meilleur : sans --via, l\'ordre routé passe w-42 avant w-zero', r.code === 0 && /best: w-42 in parallel/.test(r.out) && /w-42 wins/.test(r.out), r.out);
 
   // file : deux tâches statut
   const dossierFile = path.join(tmp, 'journal', 'file');
-  await lancer(['file', 'ajouter', 'statut'], tmp);
-  await lancer(['file', 'ajouter', 'statut'], tmp);
+  await lancer(['queue', 'add', 'status'], tmp);
+  await lancer(['queue', 'add', 'status'], tmp);
   verifie('file : deux tâches en attente', fs.readdirSync(dossierFile).filter(f => f.endsWith('.json')).length === 2);
   fs.writeFileSync(path.join(dossierFile, '.verrou'), '99999999'); // verrou d'un pid mort : périmé
-  r = await lancer(['file', 'executer'], tmp);
+  r = await lancer(['queue', 'run'], tmp);
   const taches = fs.readdirSync(dossierFile).filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join(dossierFile, f), 'utf8')));
   verifie('file : deux tâches finies en code 0', r.code === 0 && taches.length === 2 && taches.every(t => t.statut === 'fini' && t.code === 0 && fs.existsSync(t.sortie)), r.out + JSON.stringify(taches));
   verifie('file : verrou retiré', !fs.existsSync(path.join(dossierFile, '.verrou')));
-  r = await lancer(['file', 'etat'], tmp);
-  verifie('file etat : une ligne par tâche', r.code === 0 && r.out.trim().split('\n').length === 2 && /fini/.test(r.out), r.out);
+  r = await lancer(['queue', 'status'], tmp);
+  verifie('file etat : une ligne par tâche', r.code === 0 && r.out.trim().split('\n').length === 2 && /done/.test(r.out), r.out);
 
   // Tâche restée « encours » (exécuteur mort) : vue et notée interrompue, jamais relancée seule ; file relancer la remet en attente.
   const lireT = id => JSON.parse(fs.readFileSync(path.join(dossierFile, `${id}.json`), 'utf8'));
   const orph = 'zzzz-orpheline';
-  fs.writeFileSync(path.join(dossierFile, `${orph}.json`), JSON.stringify({ id: orph, cree: new Date().toISOString(), args: ['statut'], cwd: tmp, statut: 'encours', debut: new Date().toISOString() }));
+  fs.writeFileSync(path.join(dossierFile, `${orph}.json`), JSON.stringify({ id: orph, cree: new Date().toISOString(), args: ['status'], cwd: tmp, statut: 'encours', debut: new Date().toISOString() }));
   fs.writeFileSync(path.join(dossierFile, '.verrou'), '99999999');
-  r = await lancer(['file', 'etat'], tmp);
-  verifie('file etat : tâche orpheline vue interrompue', new RegExp(`${orph}  interrompue`).test(r.out), r.out);
-  await lancer(['file', 'ajouter', 'statut'], tmp);
-  r = await lancer(['file', 'executer'], tmp);
+  r = await lancer(['queue', 'status'], tmp);
+  verifie('file etat : tâche orpheline vue interrompue', new RegExp(`${orph}  interrupted`).test(r.out), r.out);
+  await lancer(['queue', 'add', 'status'], tmp);
+  r = await lancer(['queue', 'run'], tmp);
   verifie('file executer : orpheline notée interrompue, pas relancée', lireT(orph).statut === 'interrompue' && lireT(orph).code == null
-    && !fs.existsSync(path.join(dossierFile, `${orph}.txt`)) && /1 tâche\(s\) traitée/.test(r.out), r.out);
-  r = await lancer(['file', 'relancer', orph], tmp);
-  const deja = await lancer(['file', 'relancer', orph], tmp), absente = await lancer(['file', 'relancer', 'absente'], tmp);
+    && !fs.existsSync(path.join(dossierFile, `${orph}.txt`)) && /1 task\(s\) handled/.test(r.out), r.out);
+  r = await lancer(['queue', 'retry', orph], tmp);
+  const deja = await lancer(['queue', 'retry', orph], tmp), absente = await lancer(['queue', 'retry', 'absente'], tmp);
   verifie('file relancer : remise en attente, refusée si déjà en attente ou introuvable', r.code === 0 && lireT(orph).statut === 'attente' && deja.code === 1 && absente.code === 1, r.out + deja.out + absente.out);
-  r = await lancer(['file', 'executer'], tmp);
+  r = await lancer(['queue', 'run'], tmp);
   verifie('file relancer puis executer : finie en code 0', r.code === 0 && lireT(orph).statut === 'fini' && lireT(orph).code === 0, r.out);
 
   // file ajouter garde les options de la commande mise en file, « -- » de lancer compris (option inconnue avant).
-  r = await lancer(['file', 'ajouter', 'lancer', '--lignes', '5', '--', 'node', '-e', 'console.log(7*6)'], tmp);
-  const id = (r.out.match(/file : (\S+) ajoutée/) || [])[1];
-  verifie('file ajouter lancer -- commande : acceptée telle quelle', r.code === 0 && id && lireT(id).args.join(' ') === 'lancer --lignes 5 -- node -e console.log(7*6)', r.out);
-  r = await lancer(['file', 'executer'], tmp);
+  r = await lancer(['queue', 'add', 'run', '--lines', '5', '--', 'node', '-e', 'console.log(7*6)'], tmp);
+  const id = (r.out.match(/queue: (\S+) added/) || [])[1];
+  verifie('file ajouter lancer -- commande : acceptée telle quelle', r.code === 0 && id && lireT(id).args.join(' ') === 'run --lines 5 -- node -e console.log(7*6)', r.out);
+  r = await lancer(['queue', 'run'], tmp);
   verifie('file executer : la commande lancer tourne, sortie gardée', r.code === 0 && lireT(id).code === 0 && /^42$/m.test(fs.readFileSync(lireT(id).sortie, 'utf8')), r.out);
 } finally {
   git('worktree', 'prune');

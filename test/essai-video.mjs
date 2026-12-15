@@ -102,7 +102,7 @@ try {
   // Même demande : réponse du cache, aucun nouvel envoi ni nouvel appel.
   const avant = { s: starts.length, g: gen.length };
   r = await lancer(['video', fGrosse, 'que vois-tu ?']);
-  verifie('même vidéo, même question : cache, aucun envoi ni appel', r.code === 0 && /en cache/.test(r.out) && starts.length === avant.s && gen.length === avant.g, r.out);
+  verifie('même vidéo, même question : cache, aucun envoi ni appel', r.code === 0 && /cached answer/.test(r.out) && starts.length === avant.s && gen.length === avant.g, r.out);
 
   // Question différente : nouvel envoi (le premier a été supprimé).
   r = await lancer(['video', fGrosse, 'combien de personnes ?']);
@@ -116,17 +116,17 @@ try {
   // Clé en quota à l'ouverture de l'envoi : travailleur mis en pause, le suivant (autre clé) reprend.
   const s1 = starts.length;
   r = await lancer(['video', fGrosse, 'une dernière ?', '--via', 'f-quota,f-bon']);
-  verifie('quota à l\'envoi : travailleur en pause, le suivant répond', r.code === 0 && starts.length === s1 + 2 && starts[s1].cle === CLE_QUOTA && /quota atteint/.test(r.out) && /fichier vu : 700000 octets/.test(r.out), r.out);
+  verifie('quota à l\'envoi : travailleur en pause, le suivant répond', r.code === 0 && starts.length === s1 + 2 && starts[s1].cle === CLE_QUOTA && /quota reached/.test(r.out) && /fichier vu : 700000 octets/.test(r.out), r.out);
 
   // Traitement refusé par l'API : échec net, fichier supprimé.
   r = await lancer(['video', fRefusee, 'que vois-tu ?']);
   const fr = [...fichiers.values()].find(f => f.contenu?.subarray(0, 4).toString() === 'FAIL');
-  verifie('traitement refusé (FAILED) : aucun travailleur ne répond, fichier supprimé', r.code === 4 && /traitement de la vidéo refusé/.test(r.out) && fr?.supprime === true, r.out);
+  verifie('traitement refusé (FAILED) : aucun travailleur ne répond, fichier supprimé', r.code === 4 && /video processing rejected/.test(r.out) && fr?.supprime === true, r.out);
 
   // Fichier au-delà de la limite : refusé avant tout envoi.
   const s2 = starts.length;
   r = await lancer(['video', fEnorme, 'que vois-tu ?']);
-  verifie('fichier au-delà de video_max : refusé avant tout envoi', r.code === 1 && /au plus 2 Mo/.test(r.out) && starts.length === s2, r.out);
+  verifie('fichier au-delà de video_max : refusé avant tout envoi', r.code === 1 && /at most 2 MB/.test(r.out) && starts.length === s2, r.out);
 
   // Fichier introuvable : erreur claire, aucun envoi.
   r = await lancer(['video', path.join(tmp, 'absente.mp4'), 'que vois-tu ?']);
