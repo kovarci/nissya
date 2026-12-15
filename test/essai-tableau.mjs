@@ -18,6 +18,8 @@ fs.writeFileSync(sortie1, 'sortie factice'); fs.writeFileSync(dehors, 'hors jour
 const t = min => new Date(Date.now() - min * 60000).toISOString();
 const jr = n => new Date(Date.now() - n * 86400000).toISOString();
 const L = [
+  { quand: 'pas une date', cmd: 'texte', travailleur: 'w1', resultat: 'ok', economise: 1000 }, // date illisible : ignorée (comptait dans « 7 jours »)
+  { quand: t(3), cmd: 'texte', travailleur: 'constructor', resultat: 'quota' }, // nom du prototype : /api/etat ne tombe pas
   { quand: jr(10), cmd: 'texte', travailleur: 'w1', resultat: 'ok', economise: 40, famille: 'testeur', allege: 300 },
   { quand: jr(10), cmd: 'meilleur', travailleur: 'w1', resultat: 'ok', economise: 500 }, // résumé : exclu des économies
   { quand: jr(10), cmd: 'texte', travailleur: 'w1', resultat: 'ok', economise: -9 }, // jamais négatif
@@ -110,7 +112,7 @@ try {
   verifie('décision répondue : réponse visible ; relance vivante : mode et début, sans pid', dec('drep').reponse.texte === 'Option 1 : A' && dec('drep').reponse.par === 'cli'
     && dec('drel').relance.mode === 'brief' && !!dec('drel').relance.debut && !('pid' in dec('drel').relance) && dec('dmort').statut === 'reponse', e.decisions);
   verifie('pause globale absente, écriture possible', e.pause === null && e.ecriture.possible === true, [e.pause, e.ecriture]);
-  verifie('dernières : plus récente d\'abord', e.dernieres.length === 10 && e.dernieres[0].resultat === 'echec', e.dernieres.map(x => x.resultat));
+  verifie('dernières : plus récente d\'abord', e.dernieres.length === 11 && e.dernieres[0].resultat === 'echec', e.dernieres.map(x => x.resultat));
   verifie('dernières : sortie purgée sans lien, sortie présente avec lien', e.dernieres[0].lien === null && e.dernieres[1].lien?.startsWith('/journal?f='), e.dernieres.map(x => x.lien));
   verifie('économies 132', e.economise.total === 675 && e.economise.jour <= 132 && e.economise.semaine === 132, e.economise);
   const ec = e.economies;

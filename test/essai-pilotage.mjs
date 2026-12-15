@@ -6,7 +6,8 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lireQuestion } from '../lib/decisions.mjs';
+import { lireQuestion, resoudre, sessionValide } from '../lib/decisions.mjs';
+import { specTerminal } from '../lib/escalade.mjs';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url)), NISSYA = path.join(ICI, '..', 'nissya.mjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nissya-pilotage-'));
@@ -71,11 +72,29 @@ try {
   const q5 = lireQuestion('## Décision requise\nQuel nom ?\n- une seule piste\n');
   verifie('question : une seule puce n\'est pas une liste d\'options, elle reste dans la question', q5.options.length === 0 && /une seule piste/.test(q5.question), JSON.stringify(q5));
 
+  // Texte d'agent : ni séquence d'échappement de terminal ni marque de sens d'écriture, sauts de ligne gardés.
+  const q6 = lireQuestion('## Décision requise\r\nQuel \x1b]52;c;cGlyYXRl\x07nom \x1b[2J?\u202e\r\n- al\x1b[31mpha\n- beta\x9b\n');
+  verifie('question : caractères de contrôle retirés', q6.question === 'Quel ]52;c;cGlyYXRlnom [2J?' && JSON.stringify(q6.options) === '["al[31mpha","beta"]', JSON.stringify(q6));
+  verifie('réponse : caractères de contrôle retirés, sauts de ligne gardés', resoudre({ options: [] }, 'oui\x1b[8m\ncache').texte === 'oui[8m\ncache');
+  verifie('session reprise : jamais une option', sessionValide('sess-essai-1') && !sessionValide('--dangerously-skip') && !sessionValide('-x12') && !sessionValide(null));
+  // Windows : une commande .cmd passe par cmd.exe ; le prompt arrive entier, sans %VARIABLE% développée.
+  const sw = specTerminal('win32', { commande: 'agent', fichier: "C:/j/it's/reveil.md", cwd: 'C:/j' }), lw = sw.args.at(-1);
+  verifie('reveiller (Windows) : ligne de commande sans %, prompt sur une ligne', sw.cmd === 'cmd.exe' && !sw.args.join(' ').includes('%') && lw.includes("'C:/j/it''s/reveil.md'") && /-replace/.test(lw), lw);
+  if (process.platform === 'win32') {
+    const shim = path.join(tmp, 'agent-essai.cmd'), pr = path.join(tmp, 'prompt-essai.md');
+    fs.writeFileSync(shim, '@echo off\r\necho [%*]\r\n'); fs.writeFileSync(pr, 'ligne1 %NISSYA_ESSAI_SECRET% a 50%\nligne2 fin');
+    const c = specTerminal('win32', { commande: `& '${shim}'`, fichier: pr, cwd: tmp }).args.at(-1);
+    const o = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', c], { encoding: 'utf8', env: { ...process.env, NISSYA_ESSAI_SECRET: 'fuite' } });
+    verifie('reveiller (Windows, .cmd) : prompt entier, variables non développées', /ligne1/.test(o.stdout) && /ligne2 fin/.test(o.stdout) && !/fuite/.test(o.stdout), o.stdout + o.stderr);
+  }
+
   // ---------- pause ----------
   let r = await lancer(['pause', '--duree', '3x']);
   verifie('pause : durée illisible refusée (code 1)', r.code === 1 && /durée illisible/.test(r.out) && !etat()._pause, r.out);
   r = await lancer(['pause', '--via', 'inconnu']);
   verifie('pause : travailleur inconnu refusé (code 1)', r.code === 1 && /inconnu/.test(r.out) && !etat()._pause, r.out);
+  r = await lancer(['pause', '--via', 'constructor']);
+  verifie('pause : nom du prototype refusé (code 1)', r.code === 1 && /inconnu/.test(r.out) && !etat()._pause, r.out);
 
   r = await lancer(['texte', 'question en cache', '--via', 'w-texte']);
   verifie('texte : première réponse, appel du travailleur', r.code === 0 && /réponse cli/.test(r.out), r.out);
@@ -285,6 +304,12 @@ try {
   r = await lancer(['reveiller', '--encore']);
   verifie('reveiller --encore : rouvre', r.code === 0 && lignes(reveilSpec).length === 2, r.out);
   delete env.REVEIL_COMMANDE;
+  // decisions : une entrée écrite à la main avec des séquences d'échappement ne les envoie pas au terminal.
+  const bx = lire(path.join(journal, 'decisions.json'), { version: 1, decisions: [] });
+  bx.decisions.push({ id: 'desc01', cree: new Date().toISOString(), statut: 'attente', cmd: 'agir', travailleur: 'w-dec\x1b]0;titre\x07', question: 'Q \x1b[2J?', options: ['a\x1b[31m', 'b'], dossier: plat, opts: {} });
+  fs.writeFileSync(path.join(journal, 'decisions.json'), JSON.stringify(bx));
+  r = await lancer(['decisions']);
+  verifie('decisions : aucune séquence d\'échappement affichée', r.code === 0 && r.out.includes('desc01') && !/[\x1b\x07]/.test(r.out), JSON.stringify(r.out));
 } finally {
   srv.close();
   fs.rmSync(tmp, { recursive: true, force: true });
