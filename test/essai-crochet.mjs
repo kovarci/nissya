@@ -38,6 +38,15 @@ const jamais = ['npm test | tail -5', 'npm test > out.log', 'npm test >> out.log
   'node /opt/nissya/nissya.mjs lancer -- npm test', 'node "/opt/nissya/nissya.mjs" lancer --crochet -- \'npm test\'', 'nissya lancer -- npm test', 'npx nissya statut', 'node ../nissya.mjs journal'];
 const refusees = jamais.filter(c => a(c).commande);
 verifie('jamais réécrit : tube, redirection, chaîne, substitution, variable, git, rm, écriture, interactif, publication, déjà nissya', !refusees.length, refusees);
+// Contournements : guillemets qui cachent un mot interdit, abréviations de git, Unicode ou contrôle entre guillemets, extension Windows, lanceurs.
+const GITL = { commandes: ['git status', 'git diff', 'git log', 'git*', 'npm test', 'npm run build*', 'npm install', 'tree', 'env', 'time', 'start', 'wsl'] };
+const contournes = ['git diff "--output=x"', 'git diff --outp=x', 'git diff --out=x', 'git log --o=x', 'git diff --ext', 'git diff --ex=x', 'git diff "--ext-diff"', 'git log --exe=x', 'git log --op',
+  'npm test "-w"', 'npm test "--watch"', 'npm run build -- "pu"blish', 'npm run build "deploy"', 'npm test "a”; calc; “b"', 'npm test "＂ x"', 'npm test "a\tb"', 'npm test "a b"', 'npm test "é"',
+  'git.exe commit -m x', 'GIT.EXE push', 'git.cmd add .', 'env rm -rf x', 'time npm test', 'start npm test', 'wsl rm -rf x', 'tree -o liste.txt', 'tree -L 2 -o x', 'tree -ao liste.txt', 'tree -fo x'];
+const passes = contournes.filter(c => a(c, GITL).commande);
+verifie('contournements refusés : guillemets, abréviations de git, Unicode et contrôle entre guillemets, extension Windows, lanceurs, tree -o', !passes.length, passes);
+verifie('règle de l\'agent : la commande lue sans guillemets est visée aussi', !a('npm "install" x', GITL, { refus: ['npm install:*'] }).commande && !a('npm in"stall" x', GITL, { refus: ['npm install x'] }).commande);
+verifie('git en lecture : options courantes toujours réécrites (--oneline, --exit-code, --stat)', ['git log --oneline', 'git diff --exit-code', 'git diff --stat', 'git log --no-ext-diff -p'].every(c => !!a(c, GITL).commande));
 verifie('toutes les commandes refusées disent pourquoi', jamais.every(c => typeof a(c).raison === 'string' && a(c).raison.length > 5));
 verifie('espaces autour : commande rognée', a('  npm test  ').commande === enveloppe('npm test'));
 verifie('commande trop longue laissée', !a('npm test ' + 'x'.repeat(2100)).commande);
