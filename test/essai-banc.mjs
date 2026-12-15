@@ -28,7 +28,7 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const PORT = srv.address().port;
 const API = `http://127.0.0.1:${PORT}/v1`, o = modele => ({ type: 'openai', base: API, modele, entraine: null });
 const cfg = { routage: 'ordre', profils: { texte: ['f-r1', 'f-r2', 'f-r3'], agir: ['f-somme'] },
-  workers: { 'f-banc': o('banc'), 'f-bancfaux': o('banc-faux'), 'f-boucle': o('banc-boucle'), 'f-off': { ...o('banc'), actif: false },
+  workers: { 'f-banc': o('banc'), 'f-bancfaux': o('banc-faux'), 'f-boucle': o('banc-boucle'), 'f-off': { ...o('banc'), actif: false }, 'f-horsbanc': { ...o('banc'), banc: false },
     'f-somme': { type: 'cli', cmd: 'node', args: [faux, 'somme'] }, 'f-ok': { type: 'cli', cmd: 'node', args: [faux, 'ok'] },
     'f-r1': o('x'), 'f-r2': o('x'), 'f-r3': o('x') } };
 const ecrireCfg = (nom, plus = {}) => { const f = path.join(tmp, nom); fs.writeFileSync(f, JSON.stringify({ ...cfg, ...plus })); return f; };
@@ -63,7 +63,7 @@ try {
   verifie('banc agents : agir dans un dossier temporaire, critère node -e', r.code === 1 && /f-somme +1\/1/.test(r.out) && /f-ok +0\/1/.test(r.out)
     && ja.length === 2 && ja.find(e => e.travailleur === 'f-somme').resultat === 'ok' && ja.find(e => e.travailleur === 'f-ok').resultat === 'echec', r.out + JSON.stringify(ja));
   r = await lancer(['banc']);
-  verifie('banc sans --via : travailleurs texte actifs seulement, pas les agents', /f-banc +5\/5/.test(r.out) && !/f-off/.test(r.out) && !/f-somme/.test(r.out), r.out);
+  verifie('banc sans --via : travailleurs texte actifs seulement, pas les agents ni ceux marqués banc: false', /f-banc +5\/5/.test(r.out) && !/f-off/.test(r.out) && !/f-horsbanc/.test(r.out) && !/f-somme/.test(r.out), r.out);
 
   // Routage : f-r1 échoue souvent, f-r3 réussit ; anciennes lignes, quotas et autre famille ignorés.
   const vieux = new Date(Date.now() - 40 * 864e5).toISOString(), now = new Date().toISOString();
