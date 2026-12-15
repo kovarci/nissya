@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1
+
+- `lancer` with several arguments quotes each one for the shell: single quotes on Linux and macOS, double quotes around spaces and cmd special characters on Windows (`node -e console.log(7*6)` used to break under bash).
+- `agir` finds the agent's session again when the work folder is reached through a symbolic link (always the case for temporary folders on macOS), so `repondre` resumes the right session.
+- CI runs on Linux, Windows and macOS with Node 18 and 22.
+
 ## v0.1.0 — first public release
 
 - Delegation commands: `texte`, `resumer`, `relire`, `carte`, `video`, `agir`, `meilleur`, `banc`, `sonder`, with routing learned from measured success rates.
