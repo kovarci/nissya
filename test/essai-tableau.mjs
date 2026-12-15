@@ -107,6 +107,7 @@ try {
   verifie('jetons et durée moyenne de w1', w1.jour.entree === 110 && w1.jour.sortie === 55 && w1.jour.duree_moy === 3, w1.jour);
   verifie('restant w1 (rpj 10-2, tpj 1000-165)', w1.restant.rpj === 8 && w1.restant.tpj === 835, w1.restant);
   verifie('restant nul sans limite', w2.restant.rpj === null && w2.restant.tpj === null);
+  verifie('restant du compte : égal au restant pour une entrée seule', JSON.stringify(w1.restant_compte) === JSON.stringify(w1.restant) && w2.restant_compte.rpj === null, [w1.restant_compte, w1.restant]);
   verifie('pause de w2 visible', w2.pause && w2.pause.raison === 'quota' && /pause/.test(w2.etat), w2);
   // Décisions : celles de la boîte qui ne sont pas closes ; celles qui attendent d'abord, la plus ancienne en tête.
   const ids = e.decisions.map(x => `${x.id}:${x.statut}`).join(' ');

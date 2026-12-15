@@ -46,6 +46,8 @@ a { color: inherit; }
 .nav { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .nav a { text-decoration: none; padding: 5px 12px; border-radius: 7px; color: var(--muted); font-size: 13px; }
 .nav a[aria-current] { background: var(--card-h); color: var(--text); box-shadow: inset 0 0 0 1px var(--line2); }
+.nav a:hover { color: var(--text); }
+.nav { flex: none; }
 .sp { flex: 1; }
 .livepill { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--full); box-shadow: 0 0 0 0 color-mix(in srgb, var(--full) 60%, transparent); animation: ping 2s infinite; }
@@ -163,14 +165,14 @@ h2 { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: -.005em; }
 .foot { margin-top: 40px; color: var(--faint); font-size: 12px; text-align: center; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .spark { display: none; } .tools { margin-left: 0; width: 100%; } .search { flex: 1; } }
-@media (max-width: 520px) { .wrap { padding: 0 14px 40px; } .grid > .m { width: calc(50% - 6px); } .fleet { grid-template-columns: 1fr; justify-items: center; } .nav { display: none; } }
+@media (max-width: 520px) { .wrap { padding: 0 14px 40px; } .grid > .m { width: calc(50% - 6px); } .fleet { grid-template-columns: 1fr; justify-items: center; } .brand span { display: none; } .livepill #maj { display: none; } .top .wrap { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#3b5bdb"/><path d="M9 23V9l14 14V9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>nissya</div>
-  <nav class="nav" aria-label="Views"><a href="/modeles" aria-current="page">Models</a><a href="/">Dashboard</a></nav>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#3b5bdb"/><path d="M9 23V9l14 14V9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>nissya</span></div>
+  <nav class="nav" aria-label="Views"><a href="/">Dashboard</a><a href="/modeles" aria-current="page">Models</a></nav>
   <div class="sp"></div>
   <div class="livepill" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="maj">Connecting…</span></div>
   <button class="ib" id="theme" title="Switch theme" aria-label="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
@@ -283,7 +285,7 @@ function logo(f, size) {
 /* ---------- state of one model ---------- */
 const CONFIG = /missing|not installed|disabled|not set|unknown/i;
 function classer(f, live, data) {
-  const now = Date.now(), L = f.limites || {}, r = f.restant || {};
+  const now = Date.now(), L = f.limites || {}, r = f.restant_compte || f.restant || {};
   let frac = null, info = null, etat = 'ok';
   const fr = [];
   if (L.rpj) fr.push({ v: r.rpj / L.rpj, t: () => [B(full(r.rpj)), ' / ' + full(L.rpj) + ' req left'] });
@@ -300,7 +302,7 @@ function classer(f, live, data) {
   else if (f.derniere && f.derniere.resultat === 'echec' && now - Date.parse(f.derniere.quand) < 864e5) etat = 'erreur';
   if (live) etat = 'live';
   const libre = frac === null && etat !== 'config';
-  if (frac === null) { frac = 1; if (!info) { const n = f.jour.appels; info = () => n ? [B(String(n)), ' call' + (n > 1 ? 's' : '') + ' today · no known cap'] : ['no known cap']; } }
+  if (frac === null) { frac = 1; if (!info) { const n = f.jour.appels; info = () => n ? [B(String(n)), ' call' + (n > 1 ? 's' : '') + ' today · no known cap'] : f.derniere ? ['no known cap'] : ['configured · never tried']; } }
   if (etat === 'erreur') info = () => [B('error'), ' · ' + ago(f.derniere.quand)];
   if (etat === 'live') info = () => [B('running'), ' · ' + live.cmd];
   const couleur = etat === 'config' ? 'var(--idle)' : etat === 'plein' && pause ? 'var(--refill)' : etat === 'erreur' ? 'var(--bad)' : etat === 'live' ? 'var(--live)' : etat === 'pause' ? 'var(--idle)'
@@ -318,7 +320,9 @@ const FILTRES = [['tous', 'All'], ['actifs', 'Usable'], ['plein', 'Full / refill
 const GROUPES = [['lab', 'By model'], ['etat', 'By state'], ['aucun', 'Flat']];
 const lireLS = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const ecrireLS = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-const S = { data: null, filtre: lireLS('nissya-m-filtre', 'actifs'), groupe: lireLS('nissya-m-groupe', 'lab'), q: '', ouverts: new Set(), ok: true, maj: 0 };
+const S = { data: null, filtre: lireLS('nissya-m-filtre', 'actifs'), groupe: lireLS('nissya-m-groupe', 'lab'), q: '', ouverts: new Set(), ok: true, maj: 0, tip: null };
+if (!FILTRES.some(([k]) => k === S.filtre)) S.filtre = 'actifs';
+if (!GROUPES.some(([k]) => k === S.groupe)) S.groupe = 'lab';
 const ORDRE = { live: 0, erreur: 1, plein: 2, ok: 3, pause: 4, config: 5 };
 const NOM_ETAT = { live: 'Running', erreur: 'Errors', plein: 'Full or refilling', ok: 'Available', pause: 'Paused', config: 'To set up' };
 const passe = (x, filtre) => filtre === 'tous' || (filtre === 'actifs' ? ['ok', 'live', 'erreur'].includes(x.c.etat) : filtre === 'plein' ? x.c.etat === 'plein' || x.c.etat === 'pause' : x.c.etat === filtre);
@@ -337,6 +341,12 @@ function carte(x) {
 
 function rendre() {
   const d = S.data; if (!d) return;
+  const a = document.activeElement, garde = a && a.dataset ? (a.dataset.nom ? '[data-nom="' + CSS.escape(a.dataset.nom) + '"]' : a.dataset.f ? '#filters [data-f="' + a.dataset.f + '"]' : a.dataset.g ? '[data-g="' + a.dataset.g + '"]' : null) : null;
+  rendreTout(d);
+  if (garde) { const n = document.querySelector(garde); if (n) n.focus({ preventScroll: true }); }
+  if (S.tip) { const n = document.querySelector('[data-nom="' + CSS.escape(S.tip) + '"]'); if (n) montrerTip(n); else cacherTip(); }
+}
+function rendreTout(d) {
   const live = new Map((d.en_cours || []).map(e => [e.travailleur, e]));
   const tout = d.fournisseurs.map(f => ({ f, c: classer(f, live.get(f.nom), d), lab: labOf(f) }));
   // hero
@@ -357,12 +367,13 @@ function rendre() {
   remplir($('donut'), sv('circle', { cx: 60, cy: 60, r: R, fill: 'none', stroke: 'var(--track)', 'stroke-width': 12 }), arcs,
     sv('text', { x: 60, y: 56, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: 'var(--text)', text: String(usables) }),
     sv('text', { x: 60, y: 76, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--muted)', text: 'usable / ' + tout.length }));
-  remplir($('legend'), parts.map(([k, col, nom]) => h('button', { class: 'lg', 'data-f': k === 'live' || k === 'ok' ? 'actifs' : k === 'pause' ? 'plein' : k },
+  remplir($('legend'), parts.map(([k, col, nom]) => h('button', { class: 'lg', 'data-f': k === 'live' || k === 'ok' ? 'actifs' : k === 'pause' ? 'plein' : k, 'aria-label': 'Show ' + nom + ': ' + (cnt[k] || 0) },
     h('i', { style: 'background:' + col }), h('span', { text: nom }), B(String(cnt[k] || 0)))));
   // live
-  const lv = tout.filter(x => x.c.etat === 'live');
+  const parNom = new Map(tout.map(x => [x.f.nom, x]));
+  const lv = (d.en_cours || []).map(l => ({ l, x: parNom.get(l.travailleur) || { f: { nom: l.travailleur, modele: l.modele, type: '' }, lab: labOf({ nom: l.travailleur, modele: l.modele }) } }));
   $('n-live').textContent = lv.length ? lv.length + ' call' + (lv.length > 1 ? 's' : '') : '';
-  remplir($('lives'), lv.length ? h('div', { class: 'lives' }, lv.map(x => { const l = live.get(x.f.nom); return h('div', { class: 'live', style: '--c:' + x.lab[3] },
+  remplir($('lives'), lv.length ? h('div', { class: 'lives' }, lv.map(({ l, x }) => { return h('div', { class: 'live', style: '--c:' + x.lab[3] },
       h('div', { class: 'orb' }, logo(x.f, 60)),
       h('div', { class: 'who' }, h('div', { class: 'nm', text: x.f.nom }), h('div', { class: 'md', text: l.modele || x.f.modele || '' }),
         h('div', { class: 'el', 'data-depuis': l.depuis, text: clock(Date.now() - Date.parse(l.depuis)) }), h('span', { class: 'tag', text: l.cmd }))); }))
@@ -396,6 +407,7 @@ function rendre() {
 /* animated total */
 let affiche = 0, cible = 0, raf = 0;
 function compter(el, v) {
+  if (v === cible && el.firstChild) return;
   cible = v; cancelAnimationFrame(raf);
   const de = affiche, t0 = performance.now(), D = affiche ? 900 : 1400;
   const pas = t => { const p = Math.min(1, (t - t0) / D), k = 1 - Math.pow(1 - p, 4); affiche = de + (cible - de) * k; remplir(el, full(affiche), h('small', { text: 'tokens' })); if (p < 1) raf = requestAnimationFrame(pas); };
@@ -409,8 +421,9 @@ function montrerTip(el) {
   const x = S.vus && S.vus.get(el.dataset.nom); if (!x) return;
   const f = x.f, L = f.limites || {}, j = f.jour, rows = [];
   rows.push(['Lab', x.lab[1]], ['State', NOM_ETAT[x.c.etat]], ['Worker state', f.etat]);
-  if (L.rpj) rows.push(['Requests left today', full(f.restant.rpj) + ' / ' + full(L.rpj)]);
-  if (L.tpj) rows.push(['Tokens left today', fmt(f.restant.tpj) + ' / ' + fmt(L.tpj)]);
+  const rc = f.restant_compte || f.restant;
+  if (L.rpj) rows.push(['Requests left today', full(rc.rpj) + ' / ' + full(L.rpj) + (f.compte && f.compte !== f.nom ? ' (account)' : '')]);
+  if (L.tpj) rows.push(['Tokens left today', fmt(rc.tpj) + ' / ' + fmt(L.tpj) + (f.compte && f.compte !== f.nom ? ' (account)' : '')]);
   if (L.rpm) rows.push(['Per minute', L.rpm + ' req']);
   if (f.compte && f.compte !== f.nom) rows.push(['Shared account', f.compte]);
   rows.push(['Today', j.appels + ' calls · ' + j.ok + ' ok · ' + j.echec + ' failed'], ['Tokens today', fmt((j.entree || 0) + (j.sortie || 0))]);
@@ -421,10 +434,13 @@ function montrerTip(el) {
   const r = el.getBoundingClientRect(), w = 320;
   tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
   tip.style.top = (r.bottom + 10 + 220 > innerHeight ? Math.max(8, r.top - tip.offsetHeight - 10) : r.bottom + 10) + 'px';
-  tip.classList.add('on');
+  tip.classList.add('on'); S.tip = f.nom;
 }
-document.addEventListener('mouseover', ev => { const el = ev.target.closest && ev.target.closest('.m'); if (el) montrerTip(el); else tip.classList.remove('on'); });
-document.addEventListener('focusin', ev => { const el = ev.target.closest && ev.target.closest('.m'); if (el) montrerTip(el); else tip.classList.remove('on'); });
+function cacherTip() { tip.classList.remove('on'); S.tip = null; }
+document.addEventListener('mouseover', ev => { const el = ev.target.closest && ev.target.closest('.m'); if (el) { if (S.tip !== el.dataset.nom) montrerTip(el); } else if (S.tip) cacherTip(); });
+document.addEventListener('focusin', ev => { const el = ev.target.closest && ev.target.closest('.m'); if (el) montrerTip(el); else if (S.tip) cacherTip(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cacherTip(); });
+addEventListener('scroll', () => { if (S.tip) cacherTip(); }, { passive: true });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.f) { S.filtre = b.dataset.f; ecrireLS('nissya-m-filtre', S.filtre); rendre(); }

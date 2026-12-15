@@ -51,6 +51,12 @@ button { cursor: pointer; }
 .marque svg { width: 28px; height: 28px; flex: none; }
 .marque small { font-weight: 450; color: var(--muted); font-size: .86rem; letter-spacing: 0; }
 .espace { flex: 1; }
+.vues { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); flex: none; }
+.vues a { text-decoration: none; color: var(--muted); padding: .3rem .7rem; border-radius: 7px; font-size: .86rem; line-height: 1.2; }
+.vues a:hover { color: var(--text); }
+.vues a[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+@media (max-width: 560px) { .top-in { gap: .5rem; padding: .6rem .75rem; } .vues a { padding: .3rem .5rem; } }
+@media (max-width: 440px) { .marque > span { display: none; } }
 .maj { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .85rem; }
 .point { width: .55rem; height: .55rem; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 var(--ok); animation: pouls 2.4s infinite; }
 .point.erreur { background: var(--bad); animation: none; }
@@ -240,7 +246,7 @@ h2 { font-size: .98rem; margin: 0; letter-spacing: -.005em; }
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#3b5bdb"/><path d="M9 23V9l14 14V9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>nissya <small>dashboard</small></span>
   </div>
-  <a class="bouton" href="/modeles" style="text-decoration:none" title="Live view of every model: quotas, running calls, errors">Models</a>
+  <nav class="vues" aria-label="Views"><a href="/" aria-current="page">Dashboard</a><a href="/modeles">Models</a></nav>
   <div class="espace"></div>
   <div class="maj" role="status" aria-live="polite"><span class="point" id="point"></span><span class="txt" id="maj">Loading…</span></div>
   <button class="bouton icone" id="actualiser" title="Refresh now" aria-label="Refresh now">

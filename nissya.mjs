@@ -111,7 +111,10 @@ function pauser(nom, raison, attenteS) {
   modifierJson(ETAT(), {}, e => { for (const n of noms) e[n] = { depuis: Date.now(), jusqua: Date.now() + ms, raison: String(raison).slice(0, 200) }; });
   log(`${noms.join(', ')}: quota reached, paused for ${ms < 120000 ? Math.round(ms / 1000) + ' s' : Math.round(ms / 60000) + ' min'}`);
 }
-const trouver = c => spawnSync(process.platform === 'win32' ? 'where' : 'which', [c], { stdio: 'ignore' }).status === 0;
+// PATH lookup, cached for 60 s: the dashboard asks for every CLI worker on each refresh.
+const TROUVES = new Map();
+const trouver = c => { const m = TROUVES.get(c); if (m && Date.now() - m.t < 60e3) return m.ok;
+  const ok = spawnSync(process.platform === 'win32' ? 'where' : 'which', [c], { stdio: 'ignore' }).status === 0; TROUVES.set(c, { ok, t: Date.now() }); return ok; };
 function etat(nom) {
   const w = cfg.workers[nom];
   if (!w) return 'unknown';
