@@ -319,7 +319,7 @@ verifie('lancer --lignes : sortie entière si elle tient', r.code === 0 && /lign
 fs.writeFileSync(path.join(tmp, 'beaucoup.mjs'), "for (let i = 0; i < 30; i++) console.log('error numero ' + i); for (let i = 0; i < 20; i++) console.log('fin ' + i);");
 r = await lancer(['lancer', '--', 'node', 'beaucoup.mjs']);
 verifie('lancer : 20 lignes d\'erreur au plus', (r.out.match(/^\d+: error numero/gm) || []).length === 20 && /10 autre/.test(r.out), r.out);
-r = await lancer(['lancer', '--delai', '1', '--', 'node', '-e', '"setTimeout(()=>{},20000)"']);
+r = await lancer(['lancer', '--delai', '1', '--', 'node', '-e', 'setTimeout(()=>{},20000)']);
 verifie('lancer : délai dépassé, code 124', r.code === 124 && /^code 124/.test(r.out), r.out);
 n = appels;
 r = await lancer(['lancer', '--resumer', '--via', 'f-resume', ...cmdl(100)]);
