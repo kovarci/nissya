@@ -16,6 +16,16 @@
 
 Refreshes every 30 s; the button at the top forces a refresh.
 
+## Models view
+
+`http://127.0.0.1:4321/modeles` (button « Models » at the top of the dashboard) shows every worker as a ring, live, refreshed every 5 s:
+
+- Ring: what is left of the daily quota (requests or tokens, the tighter one); green, then amber below 50 %, red below 20 %. A worker with no known limit has a dotted full ring.
+- Quota pause: the ring turns violet and refills as the pause runs out, with the time left. An error on the last call within 24 h (message in the tooltip), a worker to set up (missing key, agent not installed) greyed out.
+- Running now: each call in progress (`act`, `text`, `summarize`…) with its worker, model, command and a timer. A call writes a small file in `journal/en-cours/` and removes it when it ends; a file whose process is gone is ignored and deleted.
+- Tokens saved (total, today, 7 and 30 days, 14-day bars), fleet breakdown by state, filters, grouping by model family, state or none, search; the last 12 results of each worker as dots.
+- Each model family has its own colored monogram: original marks, not the vendors' logos.
+
 ## Write access
 
 Pause, resume, answer and close require `TABLEAU_JETON` (at least 16 characters, of your own choosing) in the `Authorization: Bearer` header, compared in constant time; the page asks for it once and keeps it in the browser, never in the address. A write must also come from the same origin, as JSON, 16 KB at most; at most ten wrong tokens per minute, then HTTP 429. Whoever holds the token can have instructions executed by agents that approve everything: keep it secret and use it only over HTTPS.

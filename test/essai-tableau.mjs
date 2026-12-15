@@ -92,6 +92,11 @@ const boite = () => JSON.parse(fs.readFileSync(path.join(journal, 'decisions.jso
 const memeChemin = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 const PROXYS = ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'cf-ray', 'tailscale-user-login', 'via'];
 
+// Appels en cours : un marqueur vivant (ce processus), un mort (pid introuvable), un illisible.
+fs.mkdirSync(path.join(journal, 'en-cours'), { recursive: true });
+fs.writeFileSync(path.join(journal, 'en-cours', 'vivant.json'), JSON.stringify({ pid: process.pid, depuis: t(2), travailleur: 'w1', modele: 'm-1', cmd: 'agir' }));
+fs.writeFileSync(path.join(journal, 'en-cours', 'mort.json'), JSON.stringify({ pid: 2147480000, depuis: t(1), travailleur: 'w2', cmd: 'texte' }));
+fs.writeFileSync(path.join(journal, 'en-cours', 'casse.json'), '{');
 const A = await demarrer(base0);
 try {
   const { bon, get, post } = client(A.base), hoteA = new URL(A.base).host;
@@ -138,6 +143,19 @@ try {
     && page.entetes['x-content-type-options'] === 'nosniff' && page.entetes['x-frame-options'] === 'DENY', page.entetes);
   const scripts = [...page.texte.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   verifie('page : les scripts se compilent', scripts.length === 2 && scripts.every(c => { try { new vm.Script(c); return true; } catch { return false; } }));
+  verifie('page : lien vers la vue des modèles', /href="\/modeles"/.test(page.texte));
+
+  // ---------- vue des modèles ----------
+  const pm = await get('/modeles');
+  verifie('modèles : page servie, CSP stricte', pm.code === 200 && /<html/.test(pm.texte) && /Running now/.test(pm.texte) && /default-src 'none'/.test(pm.entetes['content-security-policy'] || ''), pm.code);
+  verifie('modèles : aucune ressource externe, aucun balisage en chaîne', !/https?:\/\/(?!www\.w3\.org)/.test(pm.texte.replace(/<link rel="icon"[^>]*>/, '')) && !/<script src|<link[^>]+href="http/.test(pm.texte)
+    && !/innerHTML|insertAdjacentHTML|outerHTML|document\.write/.test(pm.texte));
+  const sm = [...pm.texte.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  verifie('modèles : les scripts se compilent', sm.length === 2 && sm.every(c => { try { new vm.Script(c); return true; } catch { return false; } }));
+  verifie('appels en cours : le vivant seulement, sans pid', e.en_cours.length === 1 && e.en_cours[0].travailleur === 'w1' && e.en_cours[0].modele === 'm-1' && e.en_cours[0].cmd === 'agir' && !('pid' in e.en_cours[0]), e.en_cours);
+  verifie('appels en cours : marqueurs mort et illisible supprimés', fs.readdirSync(path.join(journal, 'en-cours')).join() === 'vivant.json', fs.readdirSync(path.join(journal, 'en-cours')));
+  verifie('fournisseur : dernier appel compté et résultats récents', w1.derniere && ['ok', 'echec', 'quota', 'decision'].includes(w1.derniere.resultat) && Array.isArray(w1.recents) && w1.recents.length > 0 && w1.recents.length <= 12, [w1.derniere, w1.recents]);
+  verifie('durée de pause par défaut exposée', e.pause_quota_min === 60 || typeof e.pause_quota_min === 'number', e.pause_quota_min);
   verifie('journal hors dossier refusé (403)', (await get('/journal?f=' + encodeURIComponent(dehors))).code === 403);
   verifie('journal valide servi', await get('/journal?f=' + encodeURIComponent(sortie1)).then(r => r.code === 200 && r.texte === 'sortie factice'));
   verifie('traversée de chemin refusée', (await get('/journal?f=' + encodeURIComponent(path.join(journal, '..', 'dehors.txt')))).code === 403);
@@ -316,6 +334,14 @@ try {
 } catch (err) { echecs++; console.log('ÉCHEC exception', err); }
 r2.p.kill();
 verifie('le jeton n\'apparaît dans aucune sortie des serveurs', ![A, B, C, r2].some(x => x.sortie().includes(JETON)));
+// Marqueur d'appel en cours : posé au début, retiré à la fin (deux fois sans erreur).
+{
+  const EC = await import('../lib/encours.mjs'), j2 = path.join(tmp, 'j-ec');
+  const fin = EC.debut(j2, { travailleur: 'wx', modele: null, cmd: 'texte' });
+  const pendant = EC.lister(j2);
+  fin(); fin();
+  verifie('encours : visible pendant l\'appel, retiré après', pendant.length === 1 && pendant[0].travailleur === 'wx' && EC.lister(j2).length === 0, pendant);
+}
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(echecs ? `${echecs} échec(s)` : 'tout est vert');
 process.exit(echecs ? 1 : 0);
