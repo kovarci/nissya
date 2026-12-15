@@ -22,6 +22,7 @@ const w = outils('win32', {}, aucun), mac = outils('darwin', {}, aucun);
 const decode = a => Buffer.from(a.at(-1), 'base64').toString('utf16le');
 verifie('Windows : PowerShell, scripts en -EncodedCommand (lecture en base64, écriture depuis un fichier UTF-8)', w.nom === 'PowerShell' && w.lire.args.includes('-EncodedCommand') && /Get-Clipboard -Raw/.test(decode(w.lire.args)) && w.lire.base64 && /Set-Clipboard/.test(decode(w.ecrire.args)) && /ReadAllText\(\$env:NISSYA_PP/.test(decode(w.ecrire.args)) && w.ecrire.fichier, w);
 verifie('macOS : pbcopy et pbpaste', mac.ecrire.cmd === 'pbcopy' && mac.lire.cmd === 'pbpaste');
+verifie('hors Windows : lecture et écriture sous une locale UTF-8 (pbpaste rendrait les accents dans un autre codage)', [mac, outils('linux', { DISPLAY: ':0' }, () => true), outils('linux', { WAYLAND_DISPLAY: 'w' }, () => true)].every(o => o.lire.utf8 && o.ecrire.utf8) && !w.lire.utf8);
 const tous = () => true, seuls = (...l) => c => l.includes(c);
 verifie('Linux Wayland : wl-copy et wl-paste', outils('linux', { WAYLAND_DISPLAY: 'w' }, tous).ecrire.cmd === 'wl-copy' && outils('linux', { WAYLAND_DISPLAY: 'w' }, tous).lire.cmd === 'wl-paste');
 verifie('Linux X11 : xclip, sinon xsel', outils('linux', { DISPLAY: ':0' }, tous).ecrire.cmd === 'xclip' && outils('linux', { DISPLAY: ':0' }, seuls('xsel')).ecrire.cmd === 'xsel' && outils('linux', { DISPLAY: ':0' }, seuls('xsel')).lire.args.includes('--output'));
@@ -55,13 +56,14 @@ verifie('attendre : une valeur vue juste avant l\'échéance est confirmée avan
 
 // ---------- garde-fou : secrets (valeurs tirées au hasard à chaque essai : aucun secret écrit dans le code) ----------
 const alea = () => 'v' + crypto.randomBytes(14).toString('hex');
-const S = { env: alea(), autre: alea(), a: alea(), b: alea(), hote: alea(), nomme: alea() };
+const S = { comm: alea(), gc: alea(), env: alea(), autre: alea(), a: alea(), b: alea(), hote: alea(), nomme: alea() };
 const dossierEnv = path.join(tmp, 'projet'); fs.mkdirSync(dossierEnv);
-fs.writeFileSync(path.join(dossierEnv, '.env'), `MA_CLE=${S.env}\nCOURT=abc\nURL=https://exemple.org/x\nCHEMIN=/usr/local/bin/x\nAVEC_ESPACE=une valeur avec espaces\nexport AUTRE="${S.autre}"\n`);
+fs.writeFileSync(path.join(dossierEnv, '.env'), `MA_CLE=${S.env}\nCOURT=abc\nURL=https://exemple.org/x\nCHEMIN=/usr/local/bin/x\nAVEC_ESPACE=une valeur avec espaces\nexport AUTRE="${S.autre}"\nCOMMENTEE=${S.comm} # clé principale\nGUILLEMETS_COMM='${S.gc}' # autre\n`);
 const cfgSecret = { workers: { a: { cle: 'ESSAI_CLE_A' }, b: { env: { GOOGLE_API_KEY: '{ESSAI_CLE_B}' } }, h: { jeton: S.hote, hote: 'gpu' } } };
 const vals = valeursSecretes({ cfg: cfgSecret, ICI: path.join(tmp, 'vide'), cwd: dossierEnv, env: { ESSAI_CLE_A: S.a, ESSAI_CLE_B: S.b, MON_JETON_X: S.nomme, PATH: '/usr/bin:/bin:/usr/local/bin' } });
 const noms = new Set(vals.values());
 verifie('valeurs secrètes : .env du dossier (avec export et guillemets), clés des travailleurs, {VAR} de env, jeton d\'hôte, variables nommées jeton', ['MA_CLE', 'AUTRE', 'ESSAI_CLE_A', 'ESSAI_CLE_B', 'MON_JETON_X', "jeton de l'hôte gpu"].every(n => noms.has(n)), [...noms]);
+verifie('valeurs secrètes : valeur de .env suivie d\'un commentaire « # … » (nue ou entre guillemets)', vals.get(S.comm) === 'COMMENTEE' && vals.get(S.gc) === 'GUILLEMETS_COMM', [...noms]);
 verifie('valeurs secrètes : ni valeur courte, ni adresse, ni chemin, ni valeur avec espaces, ni PATH', !['COURT', 'URL', 'CHEMIN', 'AVEC_ESPACE', 'PATH'].some(n => noms.has(n)), [...noms]);
 let r = secretsDans(`ligne 1\nma clé : ${S.env} ici\nfin`, vals);
 verifie('secretsDans : valeur de .env trouvée avec sa ligne, jamais la valeur', r.length === 1 && r[0].quoi === 'valeur de MA_CLE' && r[0].ligne === 2 && !JSON.stringify(r).includes(S.env), r);
