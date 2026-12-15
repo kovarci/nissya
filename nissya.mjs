@@ -205,13 +205,18 @@ function tuer(pid) {
 }
 // Variables propres à un agent (champ env) : {VAR} lue dans l'environnement ; goose attend GOOGLE_API_KEY, par exemple.
 const envDe = w => Object.fromEntries(Object.entries(w.env || {}).map(([k, v]) => [k, String(v).replace(RE_VAR, (_, x) => process.env[x] || '')]));
+// Groupes d'agents en cours : sous Unix chaque agent a son propre groupe ; si ce processus reçoit SIGTERM
+// (course perdue de meilleur), il les tue avant de sortir pour ne laisser aucun orphelin.
+const agentsVivants = new Set();
+if (process.platform !== 'win32') process.on('SIGTERM', () => { for (const pid of agentsVivants) tuer(pid); process.exit(143); });
 function executer(ligne, cwd, delaiS, sortie, plus = {}) {
   return new Promise(res => {
     const fd = fs.openSync(sortie, 'a');
     const p = spawn(ligne, { cwd, env: { ...process.env, ...plus, PWD: cwd }, shell: true, stdio: ['ignore', fd, fd], windowsHide: true, detached: process.platform !== 'win32' });
     let delai = false, fini = false;
+    if (p.pid) agentsVivants.add(p.pid);
     const t = setTimeout(() => { delai = true; tuer(p.pid); }, delaiS * 1000);
-    const fin = code => { if (fini) return; fini = true; clearTimeout(t); fs.closeSync(fd); res(delai ? 124 : (code ?? 1)); };
+    const fin = code => { if (fini) return; fini = true; agentsVivants.delete(p.pid); clearTimeout(t); fs.closeSync(fd); res(delai ? 124 : (code ?? 1)); };
     p.on('error', () => fin(127));
     p.on('close', fin);
   });
@@ -542,7 +547,7 @@ function relire(opts) {
   const dans = path.resolve(opts.dans || '.'), d = git(dans, 'diff', opts.base || 'HEAD');
   if (d.status !== 0) throw new Error(`git diff a échoué : ${(d.stderr || '').trim().slice(0, 200)}`);
   let diff = d.stdout;
-  for (const f of git(dans, 'ls-files', '--others', '--exclude-standard').stdout.split(/\r?\n/).filter(Boolean)) {
+  for (const f of git(dans, 'ls-files', '-z', '--others', '--exclude-standard').stdout.split('\0').filter(Boolean)) { // -z : noms accentués non cités
     const t = texteDe(path.join(dans, f));
     diff += t == null ? `\n===== fichier non suivi (binaire ou gros) : ${f} =====\n` : `\n===== fichier non suivi : ${f} =====\n${t}\n`;
   }
@@ -559,7 +564,7 @@ function parcourir(dir, rel = '') {
 function carte(opts, dossier) {
   if (!dossier) throw new Error('usage : carte <dossier> [--sortie f]');
   const dir = path.resolve(dossier);
-  const g = git(dir, 'ls-files'), suivis = g.status === 0 ? g.stdout.split(/\r?\n/).filter(Boolean) : [], fichiers = suivis.length ? suivis : parcourir(dir);
+  const g = git(dir, 'ls-files', '-z'), suivis = g.status === 0 ? g.stdout.split('\0').filter(Boolean) : [], fichiers = suivis.length ? suivis : parcourir(dir);
   const lus = [], noms = [];
   for (const f of fichiers) { const t = texteDe(path.join(dir, f)); if (t == null) { if (fs.existsSync(path.join(dir, f)) && fs.statSync(path.join(dir, f)).size > 100e3) noms.push(f); } else lus.push([f, t]); }
   const consigne = 'Dresse la carte de ce projet en 200 lignes au plus : son but, comment le compiler et le tester, le rôle de chaque fichier en une ligne, les fonctions clés.';
@@ -729,7 +734,7 @@ function competence(dossier) {
 const AIDE = `nissya : délégation à des modèles gratuits (voir README.md)
   statut                                     qui est disponible
   sonder [--via a,b] [--delai 60]            une question neutre à chaque travailleur texte : valide les clés
-  banc [--via a,b] [--taches t1,t2] [--agents]   tâches vérifiées localement (calcul, json, code, erreur, relecture ; agents : agir)
+  banc [--via a,b] [--taches t1,t2] [--agents] [--delai s]   tâches vérifiées localement (calcul, json, code, erreur, relecture ; agents : agir)
   agir --brief b.md [--dans dossier] [--critere "cmd"] [--essais 2] [--via a,b] [--delai s]
   texte "question" [--fichier f|-]... [--sortie f] [--via a,b]
   video <url YouTube publique | fichier> "question"
@@ -761,6 +766,8 @@ async function main() {
   if (cmd === 'lancer') { const i = r.indexOf('--'); if (i >= 0) { commande = r.slice(i + 1); r = r.slice(0, i); } }
   if (['aide', 'help', '--help', '-h'].includes(cmd)) { console.log(AIDE); return 0; }
   const opts = { fichier: [] }, pos = [];
+  // file ajouter : la commande mise en file garde ses options (et son « -- ») ; elles seront lues à son exécution.
+  if (cmd === 'file' && r[0] === 'ajouter') { pos.push(...r); r = []; }
   for (let i = 0; i < r.length; i++) {
     if (!r[i].startsWith('--')) { pos.push(r[i]); continue; }
     const k = r[i].slice(2);
@@ -770,6 +777,8 @@ async function main() {
     else if (k === 'fichier') opts.fichier.push(r[++i]);
     else opts[k] = r[++i];
   }
+  // Nombres : « --delai 30s » donnerait NaN, et un délai NaN tue la commande aussitôt.
+  for (const k of ['essais', 'delai', 'delai-critere', 'lignes', 'n']) if (opts[k] !== undefined && !(Number(opts[k]) > 0)) throw new Error(`--${k} attend un nombre positif (reçu : ${opts[k]})`);
   // Modules de lib/ : chacun exporte par défaut async (cmd, pos, opts, ctx) => code de sortie.
   const module = { tableau: 'tableau', file: 'file', meilleur: 'file', banc: 'banc', crochet: 'crochet', manuel: 'manuel', hote: 'hotes', pause: 'pilotage', reprendre: 'pilotage', decisions: 'pilotage', repondre: 'pilotage', reveiller: 'pilotage' }[cmd];
   if (module) {

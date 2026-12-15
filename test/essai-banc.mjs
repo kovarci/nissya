@@ -14,7 +14,9 @@ const srv = http.createServer((q, r) => {
   let b = ''; q.on('data', d => b += d);
   q.on('end', () => {
     const m = JSON.parse(b).model, c = JSON.parse(b).messages[0].content, bon = m === 'banc';
+    if (m === 'banc-lent') return setTimeout(() => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify({ choices: [{ message: { content: '395' } }] })); }, 4000);
     const rep = m === 'banc-boucle' ? 'const inverse = s => { for (;;) {} };'
+      : m === 'banc-micro' ? "export function inverse(s) { return [...s].reverse().join(''); }\n(async () => { for (;;) await 0; })();"
       : c.includes('17 × 23') ? (bon ? '17 × 23 = 391, et 391 + 4 = 395' : '394')
       : c.includes("l'Italie") ? (bon ? '```json\n{"pays": "Italie", "capitale": "Rome"}\n```' : '{"pays": "Italie", "capitale": "Milan"}')
       : c.includes('inverse(s)') ? (bon ? "```js\nexport function inverse(s) { return [...s].reverse().join(''); }\n```" : "function inverse(s) { return this.constructor.constructor('return process')().exit(9); }")
@@ -28,16 +30,18 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r));
 const PORT = srv.address().port;
 const API = `http://127.0.0.1:${PORT}/v1`, o = modele => ({ type: 'openai', base: API, modele, entraine: null });
 const cfg = { routage: 'ordre', profils: { texte: ['f-r1', 'f-r2', 'f-r3'], agir: ['f-somme'] },
-  workers: { 'f-banc': o('banc'), 'f-bancfaux': o('banc-faux'), 'f-boucle': o('banc-boucle'), 'f-off': { ...o('banc'), actif: false }, 'f-horsbanc': { ...o('banc'), banc: false },
+  workers: { 'f-banc': o('banc'), 'f-bancfaux': o('banc-faux'), 'f-boucle': o('banc-boucle'), 'f-micro': { ...o('banc-micro'), banc: false }, 'f-lent': { ...o('banc-lent'), delai: 300, banc: false }, 'f-off': { ...o('banc'), actif: false }, 'f-horsbanc': { ...o('banc'), banc: false },
     'f-somme': { type: 'cli', cmd: 'node', args: [faux, 'somme'] }, 'f-ok': { type: 'cli', cmd: 'node', args: [faux, 'ok'] },
     'f-r1': o('x'), 'f-r2': o('x'), 'f-r3': o('x') } };
 const ecrireCfg = (nom, plus = {}) => { const f = path.join(tmp, nom); fs.writeFileSync(f, JSON.stringify({ ...cfg, ...plus })); return f; };
 const cfgOrdre = ecrireCfg('ordre.json'), cfgRoute = ecrireCfg('route.json', { routage: undefined });
 const journal = path.join(tmp, 'journal'), journalR = path.join(tmp, 'journal-routage');
+// Au-delà de 30 s, le processus est tué (code null) : un banc bloqué ne bloque pas l'essai.
 const lancer = (args, config = cfgOrdre, j = journal) => new Promise(res => {
   const p = spawn(process.execPath, [NISSYA, ...args], { env: { ...process.env, NISSYA_CONFIG: config, NISSYA_JOURNAL: j }, cwd: tmp });
+  const t = setTimeout(() => p.kill(), 30000);
   let out = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
-  p.on('close', code => res({ code, out }));
+  p.on('close', code => { clearTimeout(t); res({ code, out }); });
 });
 let echecs = 0;
 const verifie = (nom, cond, out) => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}`); if (!cond) { echecs++; console.log(out); } };
@@ -58,6 +62,11 @@ try {
   const t0 = Date.now();
   r = await lancer(['banc', '--via', 'f-boucle', '--taches', 'code']);
   verifie('banc : code qui boucle arrêté par le délai', r.code === 1 && /f-boucle +0\/1/.test(r.out) && Date.now() - t0 < 20000, r.out);
+  r = await lancer(['banc', '--via', 'f-micro', '--taches', 'code']);
+  verifie('banc : code aux microtâches sans fin arrêté par le délai (le banc ne reste pas bloqué)', r.code === 1 && /f-micro +0\/1/.test(r.out), r.out);
+  const t1 = Date.now();
+  r = await lancer(['banc', '--via', 'f-lent', '--taches', 'calcul', '--delai', '1']);
+  verifie('banc --delai : passe avant le délai du travailleur', r.code === 1 && /f-lent +0\/1/.test(r.out) && Date.now() - t1 < 3500, r.out);
   r = await lancer(['banc', '--via', 'f-somme,f-ok']);
   const ja = lignesJ().filter(e => e.cmd === 'banc' && e.tache === 'agent');
   verifie('banc agents : agir dans un dossier temporaire, critère node -e', r.code === 1 && /f-somme +1\/1/.test(r.out) && /f-ok +0\/1/.test(r.out)

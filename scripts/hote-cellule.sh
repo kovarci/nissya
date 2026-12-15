@@ -11,6 +11,8 @@ NOM="${HOTE_NOM:-gpu}"; DIR="${HOTE_DIR:-${HOME:-/tmp}/nissya-hote}"; PORT="${HO
 mkdir -p "$DIR"; cd "$DIR"
 dire() { printf '[hote] %s\n' "$*"; }
 die() { printf '[hote] erreur : %s\n' "$*" >&2; exit 1; }
+# Le nom finit dans la commande affichée à copier : celui qu'accepte « hote ajouter », rien d'autre.
+[[ "$NOM" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,30}$ ]] || die "HOTE_NOM refusé : $NOM (lettres, chiffres, - et _, 31 caractères au plus)"
 PIDS=""; OK=0
 trap '[ "$OK" = 1 ] || for p in $PIDS; do kill "$p" 2>/dev/null || true; done' EXIT
 

@@ -92,6 +92,13 @@ try {
   verifie('file relancer : remise en attente, refusée si déjà en attente ou introuvable', r.code === 0 && lireT(orph).statut === 'attente' && deja.code === 1 && absente.code === 1, r.out + deja.out + absente.out);
   r = await lancer(['file', 'executer'], tmp);
   verifie('file relancer puis executer : finie en code 0', r.code === 0 && lireT(orph).statut === 'fini' && lireT(orph).code === 0, r.out);
+
+  // file ajouter garde les options de la commande mise en file, « -- » de lancer compris (option inconnue avant).
+  r = await lancer(['file', 'ajouter', 'lancer', '--lignes', '5', '--', 'node', '-e', 'console.log(7*6)'], tmp);
+  const id = (r.out.match(/file : (\S+) ajoutée/) || [])[1];
+  verifie('file ajouter lancer -- commande : acceptée telle quelle', r.code === 0 && id && lireT(id).args.join(' ') === 'lancer --lignes 5 -- node -e console.log(7*6)', r.out);
+  r = await lancer(['file', 'executer'], tmp);
+  verifie('file executer : la commande lancer tourne, sortie gardée', r.code === 0 && lireT(id).code === 0 && /^42$/m.test(fs.readFileSync(lireT(id).sortie, 'utf8')), r.out);
 } finally {
   git('worktree', 'prune');
   fs.rmSync(tmp, { recursive: true, force: true });

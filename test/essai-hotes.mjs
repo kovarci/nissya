@@ -272,6 +272,8 @@ else {
   const sans = (x, motif) => x.code === 1 && motif.test(x.out) && !x.cmd;
   let x = await cellule('aucun');
   verifie('script : sans GPU (nvidia-smi muet) : arrêt, code 1', sans(x, /aucun GPU NVIDIA détecté/) && !x.llama, x.out);
+  x = await cellule('15360', { HOTE_NOM: 'gpu; rm -rf ~' });
+  verifie('script : HOTE_NOM refusé par nissya : arrêt avant tout téléchargement ou serveur', sans(x, /HOTE_NOM refusé/) && !x.curl.length && !x.llama, x.out);
   x = await cellule('3000');
   verifie('script : VRAM trop petite : arrêt avant tout téléchargement', sans(x, /trop peu pour un modèle utile/) && !x.curl.length, x.out);
   x = await cellule('15360', { FAUX_DF: '100' });

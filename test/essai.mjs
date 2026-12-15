@@ -155,6 +155,15 @@ r = await lancer(['carte', 'projet', '--sortie', 'carte.md']);
 const m8 = JSON.parse(dernier).messages[0].content;
 verifie('8 carte : exclusions, binaire, gros cité, affichage entier, --sortie', r.code === 0 && m8.includes('lisez.txt') && !m8.includes('EXCLU') && !m8.includes('bin.dat') && !m8.includes('GGGG')
   && m8.includes('enorme.txt') && /réponse factice 7/.test(r.out) && fs.existsSync(path.join(tmp, 'carte.md')), r.out + m8.slice(0, 600));
+// Noms accentués : git les cite ("caf\303\251.txt") sans -z ; relire et carte les tenaient pour illisibles.
+fs.writeFileSync(path.join(dep, 'été.txt'), 'contenu estival\n'); g('add', 'été.txt'); g('commit', '-q', '-m', 'ete');
+fs.writeFileSync(path.join(dep, 'café.txt'), 'contenu accentué\n');
+r = await lancer(['relire', '--dans', dep, '--sans-cache']);
+const m7b = JSON.parse(dernier).messages[0].content;
+verifie('relire : fichier non suivi au nom accentué lu', r.code === 0 && m7b.includes('fichier non suivi : café.txt') && m7b.includes('contenu accentué'), r.out + m7b);
+r = await lancer(['carte', dep, '--sans-cache']);
+const m8b = JSON.parse(dernier).messages[0].content;
+verifie('carte : fichier suivi au nom accentué lu', r.code === 0 && m8b.includes('===== été.txt') && m8b.includes('contenu estival'), r.out + m8b.slice(0, 600));
 // 9. brief nouveau
 fs.rmSync(path.join(tmp, 'brief.md'));
 r = await lancer(['brief', 'nouveau', 'essais']);
@@ -204,7 +213,7 @@ const sansLecture = Object.entries(W).filter(([, w]) => !/^https:\/\/\S+$/.test(
 verifie('config : chaque travailleur porte l\'URL des conditions lues et la date de lecture', !sansLecture.length, sansLecture.join(', '));
 const inconnus = Object.entries(vraie.profils).flatMap(([p, l]) => l.filter(n => !W[n]).map(n => `${p}:${n}`));
 verifie('config : chaque nom de profil existe, video seulement en type gemini', !inconnus.length && vraie.profils.video.every(n => W[n]?.type === 'gemini'), inconnus.join(', '));
-const envEx = fs.readFileSync(path.join(RACINE, 'env.exemple'), 'utf8'), lisez = fs.readFileSync(path.join(RACINE, 'README.md'), 'utf8');
+const envEx = fs.readFileSync(path.join(RACINE, 'env.exemple'), 'utf8'), lisez = ['README.md', ...fs.readdirSync(path.join(RACINE, 'docs')).filter(f => f.endsWith('.md')).map(f => path.join('docs', f))].map(f => fs.readFileSync(path.join(RACINE, f), 'utf8')).join('\n');
 const vars = [...new Set(Object.values(W).flatMap(w => [w.cle, ...[w.base, ...Object.values(w.env || {})].flatMap(s => [...String(s || '').matchAll(/\{([A-Z][A-Z0-9_]*)\}/g)].map(m => m[1]))]).filter(Boolean))];
 const nonDoc = vars.filter(v => !new RegExp(`^${v}=`, 'm').test(envEx) || !lisez.includes(`\`${v}\``));
 verifie('config : chaque variable dans env.exemple et le README', !nonDoc.length, nonDoc.join(', '));
@@ -319,6 +328,8 @@ verifie('lancer --resumer : résumé du travailleur à la place des erreurs, 15 
 const avant = nj();
 r = await lancer(['lancer', '--resumer', '--via', 'f-mort', ...cmdl(100, 2)]);
 verifie('lancer --resumer : sans travailleur, rapport local', r.code === 2 && /erreurs :/.test(r.out) && /15 dernières lignes/.test(r.out), r.out);
+r = await lancer(['lancer', '--delai', '30s', '--', 'node', '-e', '1']);
+verifie('lancer --delai illisible : refusé (code 1), la commande n\'est pas tuée aussitôt', r.code === 1 && /--delai attend un nombre positif \(reçu : 30s\)/.test(r.out) && !/code 124/.test(r.out), r.out);
 r = await lancer(['lancer']);
 verifie('lancer sans commande : erreur', r.code === 1 && /usage : lancer/.test(r.out), r.out);
 srv.close();
