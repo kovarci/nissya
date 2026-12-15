@@ -101,7 +101,7 @@ Actualisation toutes les 30 s ; le bouton du haut force un rafraîchissement.
 
 - Aucune erreur ne disparaît : un diagnostic est affiché ou compté avec ses lieux (« aussi : … »). Le code de sortie est celui de la commande ; la sortie complète reste dans le journal. Format inconnu ou commande hors famille : affichage par défaut (lignes d'erreur et 15 dernières lignes). `--brut` : sortie entière, aucun filtre. Les commandes git tournent avec `LC_ALL=C` (les filtres lisent la forme anglaise).
 - JSON (`lib/json.mjs`) : éléments identiques dédoublonnés (`{"×": n, "valeur": …}`), tableaux d'objets en `{colonnes, lignes}` (clé absente = `null`), tableaux de plus de 10 éléments réduits à 4 en tête, 2 en queue et leur nombre omis, chaînes de plus de 160 caractères coupées avec leur longueur, profondeur 7 au plus ; le résultat reste du JSON valide, précédé d'une légende. S'applique à la sortie de `lancer`, aux fichiers JSON ou JSONL de `texte --fichier` et `resumer` à partir de 4 000 caractères (`--brut` : envoyé tel quel ; le gain est noté au journal, champ `allege`) ; refusé si un entier dépasse 15 chiffres ou si le gain est inférieur à 15 %.
-- Mesure : `node test/mesure-filtres.mjs` (jetons estimés = caractères / 4), sorties réelles de projets d'essai (node:test, pytest, cargo) et de ce dépôt, anonymisées dans `test/fixtures/filtres` ; tsc, eslint, gcc et les traces Python suivent leurs formats documentés, essayés sur des exemples écrits à la main ; mvn, go et dotnet : analyseurs non vérifiés sur de vraies sorties. Mesuré le 13/12/2026 sur 28 sorties :
+- Mesure : `node test/mesure-filtres.mjs` (jetons estimés = caractères / 4), sorties réelles de projets d'essai (node:test, pytest, cargo) et de ce dépôt, anonymisées dans `test/fixtures/filtres` ; tsc, eslint, gcc, go test, dotnet test et build, mvn test et compile et les traces Python suivent leurs formats documentés, essayés sur des exemples écrits à la main, pas sur de vraies sorties. Mesuré le 13/12/2026 sur 28 sorties :
 
 | Famille | Cas | Avant | Après | Économie |
 |---|---:|---:|---:|---:|
@@ -329,7 +329,7 @@ Non retenus faute d'offre gratuite durable vérifiée :
 
 ## Conditions d'utilisation
 
-Lecture des conditions publiées à la date indiquée (13/12/2026), pas un avis juridique. Chaque travailleur de `nissya.config.json` porte l'URL lue (`conditions`) et la date (`verifie`). `conforme` : l'usage par API ou par l'agent officiel est prévu ; `zone grise` : la page ne le dit pas ou une clause pose question (reprise dans `note`) ; `interdit` : clause contraire, le travailleur est désactivé et absent des profils.
+Lecture des conditions publiées à la date indiquée (13/12/2026 ; 15/12/2026 pour les passerelles de la fin du tableau), pas un avis juridique. Chaque travailleur de `nissya.config.json` porte l'URL lue (`conditions`) et la date (`verifie`). `conforme` : l'usage par API ou par l'agent officiel est prévu ; `zone grise` : la page ne le dit pas ou une clause pose question (reprise dans `note`) ; `interdit` : clause contraire, le travailleur est désactivé et absent des profils.
 
 | Fournisseur | Verdict | Point d'attention |
 |---|---|---|
@@ -345,9 +345,11 @@ Lecture des conditions publiées à la date indiquée (13/12/2026), pas un avis 
 | ModelScope, SiliconFlow | zone grise | ModelScope : compte Alibaba Cloud vérifié, produit « non commercial » ; SiliconFlow : le `.cn` exige identité chinoise et Alipay |
 | Alibaba, Cohere | zone grise | crédit unique ; clé d'essai non commerciale (désactivés) |
 | Routeway, OpenTyphoon, SEA-LION, Plugsky, AI Horde, LLM7, Pollinations, OVHcloud | zone grise | gratuit pour le développement et les essais, conditions muettes ou illisibles, hébergeur amont non cadré ; AI Horde : des bénévoles peuvent lire les prompts |
+| BazaarLink, NagaAI, kenari, Kiosapi, Meldport, LLM.Kiwi, Zylo, Septor | conforme | passerelles à clé ; selon la page : comptes multiples, partage ou revente des clés, contournement des limites interdits ; aucune n'entraîne ou la page n'en dit rien, l'amont n'est pas garanti ; Zylo : comptes « liés » par usage corrélé ; LLM.Kiwi désactivé |
+| Free.ai, Mixlayer, Opper, Synap, Hanzo, nabh.cloud | conforme | la page dit ne pas entraîner sur les prompts (par défaut ou sans consentement) ; selon la page : partage de compte, comptes multiples ou contournement des limites interdits ; Free.ai désactivé |
+| Token Harbor, Heossi Bee, Zro, DGrid | conforme | entraînement possible : routes gratuites de Token Harbor, « Improve Bee » actif par défaut (désactivable), plan Free de Zro hors des clauses de non-entraînement, contenu traité par DGrid pour améliorer le service (désactivé) ; Bee : bancs d'essai interdits sans accord écrit, `banc` le saute |
+| AnyAPI, Twigpine (`gitlawb`), NaraRouter, Bytez, DreamPrompting | zone grise | AnyAPI : licence pour les besoins professionnels internes, plan Free pour l'évaluation et le faible volume ; Twigpine : page provisoire ; NaraRouter : seule la page de confidentialité lue, muette sur l'entraînement ; Bytez : aucune page de conditions chargée ; DreamPrompting : systèmes automatisés interdits sans permission (ces deux derniers désactivés) |
 | Spark | interdit | conditions limitées à la Chine continentale, l'Union européenne citée (désactivé) |
-
-Les fournisseurs ajoutés après cette lecture portent seulement l'URL de la page lue.
 
 Familles demandées : GLM par `zai`, `zai-45`, `cf-glm`, `nara-glm` et `zylo-glm` ; Mistral par `cf-mistral`, `nara-mistral`, `septor-mistral` et l'agent `vibe` ; Kimi par `zylo-kimi` seulement.
 
