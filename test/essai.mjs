@@ -200,6 +200,8 @@ const RACINE = path.join(ICI, '..'), vraie = JSON.parse(fs.readFileSync(path.joi
 const malMarques = Object.entries(W).filter(([n, w]) => ![true, false, null].includes(w.entraine) || !/^https:\/\//.test(w.source || '') || n.length > 16
   || (w.compte != null && typeof w.compte !== 'string') || (w.type !== 'cli' && !w.modele)).map(([n]) => n);
 verifie('config : chaque travailleur a entraine, source, modèle, un nom de 16 caractères au plus', !malMarques.length, malMarques.join(', '));
+const sansLecture = Object.entries(W).filter(([, w]) => !/^https:\/\/\S+$/.test(w.conditions || '') || !/^\d{4}-\d{2}-\d{2}$/.test(w.verifie || '')).map(([n]) => n);
+verifie('config : chaque travailleur porte l\'URL des conditions lues et la date de lecture', !sansLecture.length, sansLecture.join(', '));
 const inconnus = Object.entries(vraie.profils).flatMap(([p, l]) => l.filter(n => !W[n]).map(n => `${p}:${n}`));
 verifie('config : chaque nom de profil existe, video seulement en type gemini', !inconnus.length && vraie.profils.video.every(n => W[n]?.type === 'gemini'), inconnus.join(', '));
 const envEx = fs.readFileSync(path.join(RACINE, 'env.exemple'), 'utf8'), lisez = fs.readFileSync(path.join(RACINE, 'README.md'), 'utf8');
