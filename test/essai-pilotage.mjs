@@ -245,6 +245,15 @@ try {
   verifie('repondre : reprise de la session, arguments de reprise.args avec la session', r.code === 0 && rel3.relance.mode === 'reprise' && rel3.reponse.option === 2
     && appels.length === 2 && appels[0] === 'decision-options neuf' && /^decision-options reprise sess-essai-1 Ta question a recu une reponse/.test(appels[1]) && !/[^\x20-\x7e]/.test(appels[1]), r.out + appels.join('|'));
   fs.rmSync(path.join(plat, 'sortie.txt'), { force: true });
+  // Dossier donné par un lien (macOS : /var/folders -> /private/var/folders) : l'agent liste le chemin réel, la session est trouvée.
+  const lien = path.join(tmp, 'plat-lien');
+  fs.symlinkSync(plat, lien, 'junction');
+  r = await agir('w-rep', lien);
+  const d10 = dernier();
+  verifie('agir par un lien vers le dossier : session trouvée sous le chemin réel', r.code === 3 && d10.session === 'sess-essai-1', r.out + JSON.stringify(d10));
+  await lancer(['decisions', 'clore', d10.id]);
+  fs.unlinkSync(lien);
+  fs.rmSync(argsFaux, { force: true });
 
   // ---------- décision d'une tâche de la file ----------
   r = await lancer(['file', 'ajouter', 'agir', '--brief', brief, '--dans', plat, '--via', 'w-dec']);

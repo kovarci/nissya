@@ -26,9 +26,11 @@ if (mode === 'decision-options') {
   process.exit(0);
 }
 // Liste de sessions au format d'OpenCode (reprise.session) : une session du dossier courant, une d'un autre dossier, plus récente.
+// Le dossier est donné liens résolus, comme le fait getcwd sur Linux et macOS (/var/folders sous /private/var).
 if (mode === 'sessions') {
-  console.log(JSON.stringify([{ id: 'sess-essai-1', title: 'essai', created: 1, updated: 10, directory: process.cwd() },
-    { id: 'sess-ailleurs', title: 'autre', created: 1, updated: 20, directory: path.join(process.cwd(), 'ailleurs') }]));
+  const ici = fs.realpathSync(process.cwd());
+  console.log(JSON.stringify([{ id: 'sess-essai-1', title: 'essai', created: 1, updated: 10, directory: ici },
+    { id: 'sess-ailleurs', title: 'autre', created: 1, updated: 20, directory: path.join(ici, 'ailleurs') }]));
   process.exit(0);
 }
 if (mode === 'texte-env') { fs.writeFileSync('.nissya-reponse.md', 'env : ' + process.env.FAUX_ENV); process.exit(0); }

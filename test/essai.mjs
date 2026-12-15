@@ -274,7 +274,7 @@ n = appels;
 r = await lancer(['texte', 'question cli', '--via', 'f-ctexte', '--sans-cache']);
 const [cwdCli, ...argsCli] = fs.readFileSync(path.join(tmp, 'cwd.txt'), 'utf8').split('\n');
 e = dernierJ();
-verifie('cli texte : réponse lue dans .nissya-reponse.md, dossier temporaire supprimé', r.code === 0 && /réponse cli : question cli/.test(r.out) && cwdCli.startsWith(os.tmpdir()) && cwdCli !== tmp
+verifie('cli texte : réponse lue dans .nissya-reponse.md, dossier temporaire supprimé', r.code === 0 && /réponse cli : question cli/.test(r.out) && cwdCli.startsWith(fs.realpathSync(os.tmpdir())) && cwdCli !== tmp
   && !fs.existsSync(cwdCli) && /Lis \.nissya-demande\.md/.test(argsCli.join('')) && appels === n, r.out + cwdCli);
 verifie('cli texte : journal, jetons estimés (caractères / 4), économie', e.cmd === 'texte' && e.travailleur === 'f-ctexte' && e.resultat === 'ok' && e.jetons?.entree > 0 && e.jetons?.sortie > 0 && e.economise >= 0, JSON.stringify(e));
 r = await lancer(['texte', 'question cli', '--via', 'f-ctexte']);
