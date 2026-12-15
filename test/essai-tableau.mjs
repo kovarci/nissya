@@ -137,7 +137,7 @@ try {
 
   // ---------- la page ----------
   const page = await get('/');
-  verifie('page servie en 200', page.code === 200 && /<html/.test(page.texte) && /Orchestrateur/.test(page.texte) && /Fournisseurs/.test(page.texte) && /Pilotage/.test(page.texte) && !/<script src|<link[^>]+href="http/.test(page.texte));
+  verifie('page servie en 200', page.code === 200 && /<html/.test(page.texte) && /Orchestrator/.test(page.texte) && /Providers/.test(page.texte) && /Controls/.test(page.texte) && !/<script src|<link[^>]+href="http/.test(page.texte));
   verifie('page : aucune ressource externe, aucun balisage en chaîne', !/https?:\/\/(?!www\.w3\.org)/.test(page.texte.replace(/<link rel="icon"[^>]*>/, '')) && !/innerHTML|insertAdjacentHTML|outerHTML|document\.write/.test(page.texte));
   verifie('page : en-têtes de sécurité (CSP, nosniff)', /default-src 'none'/.test(page.entetes['content-security-policy'] || '') && /connect-src 'self'/.test(page.entetes['content-security-policy'] || '')
     && page.entetes['x-content-type-options'] === 'nosniff' && page.entetes['x-frame-options'] === 'DENY', page.entetes);
@@ -186,7 +186,7 @@ try {
   // ---------- écritures : refus ----------
   const avant = JSON.stringify(etatJson()), avantBoite = JSON.stringify(boite());
   let r = await requete(A.base, { methode: 'POST', chemin: '/api/pause', corps: '{}', entetes: { 'content-type': 'application/json' } });
-  verifie('écriture sans jeton : 401', r.code === 401 && /refusé|requis/.test(json(r)?.erreur || ''), r);
+  verifie('écriture sans jeton : 401', r.code === 401 && /rejected|required/.test(json(r)?.erreur || ''), r);
   r = await post('/api/pause', {}, { authorization: 'Bearer ' + 'z'.repeat(30) });
   verifie('écriture avec un jeton faux : 401', r.code === 401, r);
   r = await post('/api/pause', {}, { authorization: `Basic ${Buffer.from('a:b').toString('base64')}` });
@@ -217,11 +217,11 @@ try {
   verifie('pause 2 h : clé _pause de etat.json', r.code === 200 && json(r).ok === true && g && g.via === null && g.par === 'tableau' && Math.abs(g.jusqua - (Date.now() + 7200000)) < 60000, [r.texte, g]);
   verifie('pause : la pause de quota de w2 est préservée', etatJson().w2?.raison === 'quota');
   let e2 = json(await get('/api/etat'));
-  verifie('pause visible dans /api/etat : échéance, texte, travailleurs', e2.pause && e2.pause.jusqua === g.jusqua && e2.pause.via === null && e2.pause.par === 'tableau' && /^pause globale jusqu'à \d/.test(e2.pause.texte), e2.pause);
+  verifie('pause visible dans /api/etat : échéance, texte, travailleurs', e2.pause && e2.pause.jusqua === g.jusqua && e2.pause.via === null && e2.pause.par === 'tableau' && /^global pause until \d/.test(e2.pause.texte), e2.pause);
   verifie('pause : w2 garde sa pause de quota, aucun faux travailleur', e2.fournisseurs.find(f => f.nom === 'w2').pause?.raison === 'quota' && !e2.fournisseurs.some(f => f.nom === '_pause'));
   r = await post('/api/pause', { via: ['w1', 'w2', 'w1'] });
   g = etatJson()._pause;
-  verifie('pause partielle sans durée : via, sans échéance', r.code === 200 && g.via.join() === 'w1,w2' && g.jusqua === null && /^pause de w1, w2/.test(json(await get('/api/etat')).pause.texte), g);
+  verifie('pause partielle sans durée : via, sans échéance', r.code === 200 && g.via.join() === 'w1,w2' && g.jusqua === null && /^pause of w1, w2/.test(json(await get('/api/etat')).pause.texte), g);
   r = await post('/api/pause', { duree: 45, via: [] });
   g = etatJson()._pause;
   verifie('pause d\'un nombre de minutes, via vide : générale', r.code === 200 && g.via === null && Math.abs(g.jusqua - (Date.now() + 45 * 60000)) < 60000, g);
@@ -245,7 +245,7 @@ try {
   r = await post('/api/decisions/dtest1/repondre', { reponse: '2' });
   let d = boite().find(x => x.id === 'dtest1');
   verifie('réponse par numéro : statut reponse, option et texte enregistrés', r.code === 200 && json(r).statut === 'reponse' && json(r).relance === 'lancee' && json(r).attend_reprise === false
-    && d.statut === 'reponse' && d.reponse.option === 2 && d.reponse.texte === 'Option 2 : Postgres' && d.reponse.par === 'tableau' && Date.now() - Date.parse(d.reponse.quand) < 60000, [r.texte, d]);
+    && d.statut === 'reponse' && d.reponse.option === 2 && d.reponse.texte === 'Option 2: Postgres' && d.reponse.par === 'tableau' && Date.now() - Date.parse(d.reponse.quand) < 60000, [r.texte, d]);
   const cmd = JSON.parse(fs.readFileSync(relance, 'utf8'));
   verifie('relance : node nissya.mjs repondre <id> --attendre (fichier d\'essai)', cmd.programme === process.execPath && cmd.args.length === 4 && memeChemin(cmd.args[0], NISSYA)
     && cmd.args.slice(1).join(' ') === 'repondre dtest1 --attendre', cmd);
@@ -267,7 +267,7 @@ try {
   verifie('réponse sous pause générale : enregistrée, attend la reprise, texte libre', r.code === 200 && json(r).attend_reprise === true && d.statut === 'reponse' && d.reponse.option === null
     && d.reponse.texte === 'oui, garde-le' && JSON.parse(fs.readFileSync(relance, 'utf8')).args[2] === 'dtest2', [r.texte, d]);
   e2 = json(await get('/api/etat'));
-  verifie('/api/etat : réponses visibles, pause visible', e2.decisions.find(x => x.id === 'dtest1').reponse.texte === 'Option 2 : Postgres' && e2.decisions.find(x => x.id === 'dtest2').reponse.texte === 'oui, garde-le'
+  verifie('/api/etat : réponses visibles, pause visible', e2.decisions.find(x => x.id === 'dtest1').reponse.texte === 'Option 2: Postgres' && e2.decisions.find(x => x.id === 'dtest2').reponse.texte === 'oui, garde-le'
     && e2.decisions.find(x => x.id === 'dtest3').statut === 'reponse' && e2.pause && e2.pause.via === null, [e2.decisions.map(x => `${x.id}:${x.statut}`), e2.pause]);
   await post('/api/reprendre', {});
   // Clore : sans relance.
@@ -295,9 +295,9 @@ try {
   const { get, post } = client(B.base), avant = JSON.stringify(etatJson()), avantBoite = JSON.stringify(boite());
   const e = json(await get('/api/etat'));
   verifie('sans jeton valide : lecture locale permise, écriture non possible', e && e.ecriture.possible === false);
-  verifie('sans jeton valide : avertissement au démarrage, TABLEAU_HOTES ignoré', /TABLEAU_JETON trop court/.test(B.sortie()) && /TABLEAU_HOTES ignoré/.test(B.sortie()), B.sortie());
+  verifie('sans jeton valide : avertissement au démarrage, TABLEAU_HOTES ignored', /TABLEAU_JETON too short/.test(B.sortie()) && /TABLEAU_HOTES ignored/.test(B.sortie()), B.sortie());
   let r = await post('/api/pause', {}, { authorization: 'Bearer court' });
-  verifie('sans jeton valide : écriture refusée (403, écriture désactivée)', r.code === 403 && /Écriture désactivée/.test(json(r)?.erreur || ''), r);
+  verifie('sans jeton valide : écriture refusée (403, écriture désactivée)', r.code === 403 && /Writing disabled/.test(json(r)?.erreur || ''), r);
   r = await requete(B.base, { methode: 'POST', chemin: '/api/decisions/dtest3/clore', corps: '{}', entetes: { 'content-type': 'application/json' } });
   verifie('sans jeton valide : écriture refusée même sans en-tête', r.code === 403, r);
   verifie('sans jeton valide : rien n\'est écrit', JSON.stringify(etatJson()) === avant && JSON.stringify(boite()) === avantBoite);

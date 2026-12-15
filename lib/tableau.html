@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>nissya · tableau de bord</title>
+<title>nissya · dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b5bdb'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
 // Thème choisi avant le premier affichage : pas de flash.
@@ -238,61 +238,61 @@ h2 { font-size: .98rem; margin: 0; letter-spacing: -.005em; }
 <header class="top"><div class="top-in">
   <div class="marque">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#3b5bdb"/><path d="M9 23V9l14 14V9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>nissya <small>tableau de bord</small></span>
+    <span>nissya <small>dashboard</small></span>
   </div>
   <a class="bouton" href="/modeles" style="text-decoration:none" title="Live view of every model: quotas, running calls, errors">Models</a>
   <div class="espace"></div>
-  <div class="maj" role="status" aria-live="polite"><span class="point" id="point"></span><span class="txt" id="maj">Chargement…</span></div>
-  <button class="bouton icone" id="actualiser" title="Actualiser maintenant" aria-label="Actualiser maintenant">
+  <div class="maj" role="status" aria-live="polite"><span class="point" id="point"></span><span class="txt" id="maj">Loading…</span></div>
+  <button class="bouton icone" id="actualiser" title="Refresh now" aria-label="Refresh now">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
-  <button class="bouton icone" id="theme" title="Changer de thème" aria-label="Changer de thème">
+  <button class="bouton icone" id="theme" title="Switch theme" aria-label="Switch theme">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div></header>
 
 <main>
-  <section class="pilotage" id="pilotage" aria-label="Pilotage" hidden>
-    <div class="pil-etat"><span class="pastille p-ok" id="pil-pastille">Actif</span><div class="pil-texte"><span id="pil-texte"></span><span class="det" id="pil-detail" hidden></span></div></div>
+  <section class="pilotage" id="pilotage" aria-label="Controls" hidden>
+    <div class="pil-etat"><span class="pastille p-ok" id="pil-pastille">Active</span><div class="pil-texte"><span id="pil-texte"></span><span class="det" id="pil-detail" hidden></span></div></div>
     <div class="pil-actions" id="pil-actions" hidden>
       <div class="menu-pause">
         <button class="bouton" type="button" id="pause-bouton" aria-haspopup="true" aria-expanded="false" aria-controls="pause-menu">Pause ▾</button>
         <div class="menu" id="pause-menu" role="menu" hidden></div>
       </div>
-      <button class="bouton" type="button" id="reprendre">Reprendre</button>
-      <button class="bouton" type="button" id="jeton-bouton" aria-controls="pil-jeton" aria-expanded="false">Jeton</button>
+      <button class="bouton" type="button" id="reprendre">Resume</button>
+      <button class="bouton" type="button" id="jeton-bouton" aria-controls="pil-jeton" aria-expanded="false">Token</button>
     </div>
     <form class="pil-jeton" id="pil-jeton" hidden>
       <p class="msg" id="jeton-msg"></p>
-      <input class="champ" id="jeton-champ" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Jeton du tableau" aria-label="Jeton du tableau (TABLEAU_JETON)">
-      <button class="bouton principal" type="submit">Enregistrer</button>
-      <button class="bouton" type="button" id="jeton-oublier">Oublier</button>
+      <input class="champ" id="jeton-champ" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Dashboard token" aria-label="Dashboard token (TABLEAU_JETON)">
+      <button class="bouton principal" type="submit">Save</button>
+      <button class="bouton" type="button" id="jeton-oublier">Forget</button>
     </form>
   </section>
   <div id="decisions"></div>
   <div class="kpis" id="kpis"></div>
   <div class="duo">
-    <section class="carte" aria-labelledby="t-act"><div class="carte-tete"><h2 id="t-act">Activité des 14 derniers jours</h2><span class="sous">appels aux travailleurs, par résultat</span></div><div id="activite"></div></section>
-    <section class="carte" aria-labelledby="t-eco"><div class="carte-tete"><h2 id="t-eco">Économies</h2></div><div id="eco"></div></section>
+    <section class="carte" aria-labelledby="t-act"><div class="carte-tete"><h2 id="t-act">Activity over the last 14 days</h2><span class="sous">calls to workers, by result</span></div><div id="activite"></div></section>
+    <section class="carte" aria-labelledby="t-eco"><div class="carte-tete"><h2 id="t-eco">Savings</h2></div><div id="eco"></div></section>
   </div>
 
   <section class="carte" aria-labelledby="t-four">
-    <div class="carte-tete"><h2 id="t-four">Fournisseurs</h2><span class="sous" id="sous-four"></span></div>
+    <div class="carte-tete"><h2 id="t-four">Providers</h2><span class="sous" id="sous-four"></span></div>
     <div class="outils">
-      <div class="chips" id="chips" role="group" aria-label="Filtrer les fournisseurs"></div>
-      <input class="recherche" id="recherche" type="search" placeholder="Rechercher…" aria-label="Rechercher un fournisseur">
+      <div class="chips" id="chips" role="group" aria-label="Filter providers"></div>
+      <input class="recherche" id="recherche" type="search" placeholder="Search…" aria-label="Search a provider">
     </div>
     <div class="cartes" id="fournisseurs"></div>
   </section>
 
-  <section class="carte" aria-labelledby="t-del"><div class="carte-tete"><h2 id="t-del">Dernières délégations</h2><span class="sous">30 dernières, la plus récente en haut</span></div><div class="liste" id="dernieres"></div></section>
+  <section class="carte" aria-labelledby="t-del"><div class="carte-tete"><h2 id="t-del">Latest delegations</h2><span class="sous">last 30, most recent first</span></div><div class="liste" id="dernieres"></div></section>
 
-  <section class="carte" aria-labelledby="t-chef"><div class="carte-tete"><h2 id="t-chef">Orchestrateur</h2><span class="sous" id="sous-chef"></span></div><div id="chef"></div></section>
-  <div class="pied" id="pied">Actualisation toutes les 30 s</div>
+  <section class="carte" aria-labelledby="t-chef"><div class="carte-tete"><h2 id="t-chef">Orchestrator</h2><span class="sous" id="sous-chef"></span></div><div id="chef"></div></section>
+  <div class="pied" id="pied">Refreshes every 30 s</div>
 </main>
 
 <div class="voile" id="voile"></div>
 <aside class="tiroir" id="tiroir" aria-hidden="true" aria-labelledby="tiroir-titre" role="dialog">
-  <div class="tiroir-tete"><h2 id="tiroir-titre">Sortie</h2>
-    <button class="bouton" id="copier">Copier</button><button class="bouton" id="fermer" aria-label="Fermer">Fermer</button></div>
+  <div class="tiroir-tete"><h2 id="tiroir-titre">Output</h2>
+    <button class="bouton" id="copier">Copy</button><button class="bouton" id="fermer" aria-label="Close">Close</button></div>
   <pre id="tiroir-corps"></pre>
 </aside>
 <div id="tip" role="tooltip"></div>
@@ -300,16 +300,16 @@ h2 { font-size: .98rem; margin: 0; letter-spacing: -.005em; }
 
 <script>
 const $ = id => document.getElementById(id);
-const nb = v => v == null ? '—' : Number(v).toLocaleString('fr-FR');
+const nb = v => v == null ? '—' : Number(v).toLocaleString('en-GB');
 const compact = v => { v = Number(v) || 0; const a = Math.abs(v);
-  return a >= 1e9 ? (v / 1e9).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' G' : a >= 1e6 ? (v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' M'
-    : a >= 1e4 ? (v / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' k' : v.toLocaleString('fr-FR'); };
-const heure = s => new Date(s).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-const complet = s => new Date(s).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'medium' });
+  return a >= 1e9 ? (v / 1e9).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' G' : a >= 1e6 ? (v / 1e6).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' M'
+    : a >= 1e4 ? (v / 1e3).toLocaleString('en-GB', { maximumFractionDigits: 0 }) + ' k' : v.toLocaleString('en-GB'); };
+const heure = s => new Date(s).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+const complet = s => new Date(s).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium', hour12: false });
 function depuis(s) {
   const d = (Date.now() - Date.parse(s)) / 1000;
-  if (d < 45) return "à l'instant"; if (d < 3600) return `il y a ${Math.round(d / 60)} min`;
-  if (d < 86400) return `il y a ${Math.round(d / 3600)} h`; return `il y a ${Math.round(d / 86400)} j`;
+  if (d < 45) return "just now"; if (d < 3600) return `${Math.round(d / 60)} min ago`;
+  if (d < 86400) return `${Math.round(d / 3600)} h ago`; return `${Math.round(d / 86400)} d ago`;
 }
 function h(tag, a, ...kids) {
   const e = document.createElement(tag);
@@ -356,14 +356,14 @@ function dire(texte, mauvais) {
 }
 // Une écriture : message d'échec si elle échoue, état relu si elle réussit. Renvoie la réponse en cas de réussite, sinon null.
 async function ecrire(chemin, corps) {
-  if (!jeton()) { etat.formJeton = true; afficherPilotage(); dire('Saisis d\'abord le jeton du tableau.', true); $('jeton-champ').focus(); return null; }
+  if (!jeton()) { etat.formJeton = true; afficherPilotage(); dire('Enter the dashboard token first.', true); $('jeton-champ').focus(); return null; }
   try {
     const r = await appel(chemin, corps);
     if (r.ok) { charger(); return r; }
-    if (r.code === 401) { etat.jetonRefuse = true; afficherPilotage(); dire('Jeton refusé : saisis le bon jeton.', true); }
-    else if (r.code === 429) dire('Trop d\'échecs d\'authentification : réessaie dans une minute.', true);
-    else dire((r.donnees && r.donnees.erreur) || `Erreur HTTP ${r.code}`, true);
-  } catch (e) { dire('Échec : ' + e.message, true); }
+    if (r.code === 401) { etat.jetonRefuse = true; afficherPilotage(); dire('Token rejected: enter the right token.', true); }
+    else if (r.code === 429) dire('Too many authentication failures: try again in a minute.', true);
+    else dire((r.donnees && r.donnees.erreur) || `HTTP error ${r.code}`, true);
+  } catch (e) { dire('Failed: ' + e.message, true); }
   return null;
 }
 
@@ -383,24 +383,24 @@ document.addEventListener('pointerleave', () => tip.classList.remove('visible'))
 
 /* ---------- tiroir (sortie complète) ---------- */
 function ouvrir(titre, href) {
-  $('tiroir-titre').textContent = titre; $('tiroir-corps').textContent = 'Chargement…';
+  $('tiroir-titre').textContent = titre; $('tiroir-corps').textContent = 'Loading…';
   $('voile').classList.add('ouvert'); $('tiroir').classList.add('ouvert'); $('tiroir').setAttribute('aria-hidden', 'false'); $('fermer').focus();
   appel(href).then(r => r.ok ? r.texte : Promise.reject(new Error('HTTP ' + r.code))).then(t => {
-    $('tiroir-corps').textContent = t.length > 300000 ? t.slice(0, 300000) + '\n\n… (' + nb(t.length - 300000) + ' caractères de plus : voir le fichier du journal)' : (t || '(vide)');
-  }, e => { $('tiroir-corps').textContent = 'Lecture impossible : ' + e.message; });
+    $('tiroir-corps').textContent = t.length > 300000 ? t.slice(0, 300000) + '\n\n… (' + nb(t.length - 300000) + ' more characters: see the journal file)' : (t || '(empty)');
+  }, e => { $('tiroir-corps').textContent = 'Cannot read: ' + e.message; });
 }
 function fermer() { $('voile').classList.remove('ouvert'); $('tiroir').classList.remove('ouvert'); $('tiroir').setAttribute('aria-hidden', 'true'); }
 $('fermer').onclick = fermer; $('voile').onclick = fermer;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
-$('copier').onclick = async () => { try { await navigator.clipboard.writeText($('tiroir-corps').textContent); $('copier').textContent = 'Copié'; } catch { $('copier').textContent = 'Échec'; } setTimeout(() => $('copier').textContent = 'Copier', 1500); };
-const boutonSortie = (lien, titre) => lien ? h('button', { class: 'lien', onclick: () => ouvrir(titre, lien) }, 'Sortie') : h('span', { class: 'faint', title: 'Sortie purgée ou absente' }, '—');
+$('copier').onclick = async () => { try { await navigator.clipboard.writeText($('tiroir-corps').textContent); $('copier').textContent = 'Copied'; } catch { $('copier').textContent = 'Failed'; } setTimeout(() => $('copier').textContent = 'Copy', 1500); };
+const boutonSortie = (lien, titre) => lien ? h('button', { class: 'lien', onclick: () => ouvrir(titre, lien) }, 'Output') : h('span', { class: 'faint', title: 'Output purged or missing' }, '—');
 
 /* ---------- thème, actualisation ---------- */
 $('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('nissya-theme', t); } catch {} };
 $('actualiser').onclick = () => charger();
 
 /* ---------- indicateurs ---------- */
-const categorie = f => f.etat === 'ok' ? 'ok' : (f.pause || /^(pause|limite)/.test(f.etat)) ? 'pause' : f.etat === 'désactivé' ? 'off' : 'config';
+const categorie = f => f.etat === 'ok' ? 'ok' : (f.pause || /^(pause|paused|limite|limit)/i.test(f.etat)) ? 'pause' : (f.etat === 'désactivé' || f.etat === 'disabled') ? 'off' : 'config';
 function kpi(lib, val, det) { return h('div', { class: 'carte kpi' }, h('div', { class: 'lib' }, lib), h('div', { class: 'val num' }, val), h('div', { class: 'det' }, det)); }
 function afficherKpis(d) {
   const f = d.fournisseurs, cat = f.map(categorie);
@@ -409,24 +409,24 @@ function afficherKpis(d) {
   const jetons = f.reduce((s, x) => s + x.jour.entree + x.jour.sortie, 0), sem = f.reduce((s, x) => s + x.semaine.appels, 0);
   const attente = d.decisions.filter(x => x.statut === 'attente').length, autres = d.decisions.length - attente;
   $('kpis').replaceChildren(
-    kpi('Appels aujourd\'hui', nb(appels), appels ? `${Math.round(ok / appels * 100)} % réussis ou en cache · ${nb(sem)} sur 7 jours` : `${nb(sem)} sur 7 jours`),
-    kpi('Jetons traités', compact(jetons), 'par les travailleurs, aujourd\'hui'),
-    kpi('Épargné au chef', compact(d.economise.jour), `${compact(d.economise.semaine)} sur 7 jours`),
-    kpi('Disponibles', `${actifs}`, `sur ${configurables} configurables${pauses ? ` · ${pauses} en pause` : ''}`),
-    kpi('Décisions', nb(attente), attente ? `en attente de ta réponse${autres ? ` · ${autres} en cours` : ''}` : autres ? `rien en attente · ${autres} en cours` : 'rien en attente'));
+    kpi('Calls today', nb(appels), appels ? `${Math.round(ok / appels * 100)}% succeeded or cached · ${nb(sem)} over 7 days` : `${nb(sem)} over 7 days`),
+    kpi('Tokens processed', compact(jetons), 'by workers, today'),
+    kpi('Saved for the orchestrator', compact(d.economise.jour), `${compact(d.economise.semaine)} over 7 days`),
+    kpi('Available', `${actifs}`, `of ${configurables} configurable${pauses ? ` · ${pauses} paused` : ''}`),
+    kpi('Decisions', nb(attente), attente ? `waiting for your answer${autres ? ` · ${autres} in progress` : ''}` : autres ? `nothing waiting · ${autres} in progress` : 'nothing waiting'));
 }
 
 /* ---------- pilotage : pause, reprise, jeton ---------- */
-const DUREES = [['30 minutes', '30m'], ['2 heures', '2h'], ['Jusqu\'à la reprise', '']];
+const DUREES = [['30 minutes', '30m'], ['2 hours', '2h'], ['Until resumed', '']];
 function afficherPilotage() {
   const d = etat.donnees, a = etat.acces, pause = !a && d ? d.pause : null, possible = !a && !!d && d.ecriture.possible;
   $('pilotage').hidden = !d && !a;
   $('pilotage').classList.toggle('en-pause', !!pause);
   $('pil-pastille').className = 'pastille ' + (a ? 'p-bad' : pause ? 'p-info' : possible ? 'p-ok' : 'p-off');
-  $('pil-pastille').textContent = a ? 'Accès' : pause ? 'En pause' : possible ? 'Actif' : 'Lecture seule';
-  $('pil-texte').textContent = a ? (a.code === 401 ? 'Accès protégé : le jeton du tableau est nécessaire.' : a.code === 429 ? 'Trop d\'échecs d\'authentification : réessaie dans une minute.' : a.message)
-    : pause ? maj1(pause.texte) : possible ? 'Aucune pause : les travailleurs répondent normalement.' : 'Pour piloter d\'ici, définir TABLEAU_JETON (16 caractères au moins) dans .env, puis relancer le tableau.';
-  $('pil-detail').textContent = pause ? (pause.via ? 'Seuls les travailleurs visés sont suspendus.' : 'Aucun appel aux travailleurs tant que la pause dure.') : '';
+  $('pil-pastille').textContent = a ? 'Access' : pause ? 'Paused' : possible ? 'Active' : 'Read-only';
+  $('pil-texte').textContent = a ? (a.code === 401 ? 'Protected access: the dashboard token is required.' : a.code === 429 ? 'Too many authentication failures: try again in a minute.' : a.message)
+    : pause ? maj1(pause.texte) : possible ? 'No pause: workers answer normally.' : 'To control from here, set TABLEAU_JETON (16 characters at least) in .env, then restart the dashboard.';
+  $('pil-detail').textContent = pause ? (pause.via ? 'Only the targeted workers are suspended.' : 'No calls to workers while the pause lasts.') : '';
   $('pil-detail').hidden = !pause;
   $('pil-actions').hidden = !possible;
   $('reprendre').disabled = !pause;
@@ -434,29 +434,29 @@ function afficherPilotage() {
   $('pil-jeton').hidden = !formulaire;
   $('jeton-bouton').setAttribute('aria-expanded', String(formulaire));
   $('jeton-oublier').hidden = !jeton();
-  $('jeton-msg').textContent = etat.jetonRefuse || (a && a.code === 401 && jeton()) ? 'Jeton refusé : vérifie TABLEAU_JETON dans .env.'
-    : !jeton() ? 'Saisis le jeton du tableau (TABLEAU_JETON dans .env) : il reste dans ce navigateur.' : 'Un jeton est enregistré dans ce navigateur ; saisis-en un autre pour le remplacer.';
+  $('jeton-msg').textContent = etat.jetonRefuse || (a && a.code === 401 && jeton()) ? 'Token rejected: check TABLEAU_JETON in .env.'
+    : !jeton() ? 'Enter the dashboard token (TABLEAU_JETON in .env): it stays in this browser.' : 'A token is saved in this browser; enter another to replace it.';
 }
 const menu = $('pause-menu'), boutonMenu = $('pause-bouton');
 const fermerMenu = () => { menu.hidden = true; boutonMenu.setAttribute('aria-expanded', 'false'); };
-menu.replaceChildren(...DUREES.map(([lib, duree]) => h('button', { type: 'button', role: 'menuitem', onclick: () => { fermerMenu(); ecrire('/api/pause', duree ? { duree } : {}).then(r => r && dire(duree ? `Pause de ${lib.toLowerCase()}.` : 'Pause jusqu\'à la reprise.')); } }, lib)));
+menu.replaceChildren(...DUREES.map(([lib, duree]) => h('button', { type: 'button', role: 'menuitem', onclick: () => { fermerMenu(); ecrire('/api/pause', duree ? { duree } : {}).then(r => r && dire(duree ? `Paused for ${lib.toLowerCase()}.` : 'Paused until resumed.')); } }, lib)));
 // Le menu s'aligne sur le bord droit du bouton ; à gauche si le bouton est en début de ligne (écran étroit) et qu'il sortirait de l'écran.
 const placerMenu = () => { menu.style.left = 'auto'; menu.style.right = '0'; if (menu.getBoundingClientRect().left < 8) { menu.style.left = '0'; menu.style.right = 'auto'; } };
 boutonMenu.onclick = ev => { ev.stopPropagation(); const ouvert = menu.hidden; menu.hidden = !ouvert; boutonMenu.setAttribute('aria-expanded', String(ouvert)); if (ouvert) { placerMenu(); menu.firstElementChild.focus(); } };
 document.addEventListener('click', ev => { if (!menu.hidden && !menu.contains(ev.target)) fermerMenu(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !menu.hidden) { fermerMenu(); boutonMenu.focus(); } });
-$('reprendre').onclick = () => ecrire('/api/reprendre', {}).then(r => r && dire('Reprise : les travailleurs repartent.'));
+$('reprendre').onclick = () => ecrire('/api/reprendre', {}).then(r => r && dire('Resumed: workers are running again.'));
 $('jeton-bouton').onclick = () => { etat.formJeton = $('pil-jeton').hidden; afficherPilotage(); if (etat.formJeton) $('jeton-champ').focus(); };
 $('pil-jeton').onsubmit = ev => {
   ev.preventDefault();
   const j = $('jeton-champ').value.trim(); if (!j) return;
   retenir(j); $('jeton-champ').value = ''; etat.jetonRefuse = false; etat.formJeton = false;
-  dire('Jeton enregistré dans ce navigateur.'); charger();
+  dire('Token saved in this browser.'); charger();
 };
-$('jeton-oublier').onclick = () => { retenir(''); etat.jetonRefuse = false; etat.formJeton = false; dire('Jeton oublié.'); afficherPilotage(); charger(); };
+$('jeton-oublier').onclick = () => { retenir(''); etat.jetonRefuse = false; etat.formJeton = false; dire('Token forgotten.'); afficherPilotage(); charger(); };
 
 /* ---------- décisions ---------- */
-const STATUTS = { attente: ['p-pause', 'En attente'], reponse: ['p-info', 'Réponse enregistrée'], relance: ['p-info', 'Relance en cours'] };
+const STATUTS = { attente: ['p-pause', 'Waiting'], reponse: ['p-info', 'Answer saved'], relance: ['p-info', 'Restart in progress'] };
 const brouillons = {}; // par décision : texte libre et option choisie, conservés d'une actualisation à l'autre
 const enEnvoi = new Set();
 async function repondre(x, saisie) {
@@ -464,12 +464,12 @@ async function repondre(x, saisie) {
   enEnvoi.add(x.id);
   try {
     const r = await ecrire(`/api/decisions/${encodeURIComponent(x.id)}/repondre`, { reponse: saisie });
-    if (r) { delete brouillons[x.id]; dire(r.donnees && r.donnees.attend_reprise ? 'Réponse enregistrée : l\'agent repartira à la reprise.' : 'Réponse enregistrée : l\'agent est relancé.'); }
+    if (r) { delete brouillons[x.id]; dire(r.donnees && r.donnees.attend_reprise ? 'Answer saved: the agent will restart on resume.' : 'Answer saved: the agent is restarting.'); }
   } finally { enEnvoi.delete(x.id); }
 }
 async function clore(x) {
   const r = await ecrire(`/api/decisions/${encodeURIComponent(x.id)}/clore`, {});
-  if (r) { delete brouillons[x.id]; dire('Décision close, aucune relance.'); }
+  if (r) { delete brouillons[x.id]; dire('Decision closed, no restart.'); }
 }
 // Confirmation en ligne : un message, un bouton qui confirme, un bouton qui annule.
 function zoneConfirmation() {
@@ -477,14 +477,14 @@ function zoneConfirmation() {
   return { el, cacher: () => { el.hidden = true; },
     demander(message, libelle, action, annuler) {
       el.replaceChildren(h('span', { class: 'msg' }, message), h('button', { class: 'bouton principal', type: 'button', onclick: action }, libelle),
-        h('button', { class: 'bouton', type: 'button', onclick: () => { el.hidden = true; if (annuler) annuler(); } }, 'Annuler'));
+        h('button', { class: 'bouton', type: 'button', onclick: () => { el.hidden = true; if (annuler) annuler(); } }, 'Cancel'));
       el.hidden = false;
     } };
 }
 // Tout le texte venu d'un agent (question, options, dossier, réponse) passe par h() : des nœuds texte, jamais de balisage.
 function carteDecision(x, pauseGenerale, possible) {
   const b = brouillons[x.id] ||= { texte: '', choix: null }, [cl, lib] = STATUTS[x.statut] || ['p-off', x.statut];
-  const corps = [h('div', { class: 'dec-tete' }, h('span', { class: 'mono' }, x.id), h('span', { class: 'muted' }, `${x.cmd} · ${x.travailleur} · `, h('span', { 'data-depuis': x.cree }, depuis(x.cree))),
+  const corps = [h('div', { class: 'dec-tete' }, h('span', { class: 'mono' }, x.id), h('span', { class: 'muted' }, `${cmdNom(x.cmd)} · ${x.travailleur} · `, h('span', { 'data-depuis': x.cree }, depuis(x.cree))),
       h('span', { class: 'pastille ' + cl }, lib)),
     h('div', { class: 'dec-dossier mono', title: x.dossier }, x.dossier), h('p', { class: 'dec-question' }, x.question)];
   const cOption = zoneConfirmation(), cClore = zoneConfirmation();
@@ -496,33 +496,33 @@ function carteDecision(x, pauseGenerale, possible) {
         b.choix = b.choix === i ? null : i;
         boutons.forEach((bt, k) => bt.setAttribute('aria-pressed', String(b.choix === k)));
         if (b.choix == null) cOption.cacher();
-        else cOption.demander(`Envoyer l'option ${i + 1} : ${x.options[i]} ?`, 'Envoyer', () => repondre(x, String(i + 1)), () => choisir(i));
+        else cOption.demander(`Send option ${i + 1}: ${x.options[i]}?`, 'Send', () => repondre(x, String(i + 1)), () => choisir(i));
       };
-      corps.push(h('div', { class: 'dec-options', role: 'group', 'aria-label': 'Options proposées' }, boutons), cOption.el);
+      corps.push(h('div', { class: 'dec-options', role: 'group', 'aria-label': 'Proposed options' }, boutons), cOption.el);
       if (b.choix != null && b.choix < boutons.length) { const k = b.choix; b.choix = null; choisir(k); }
     }
     if (possible) {
-      const zone = h('textarea', { class: 'champ', rows: '2', maxlength: '4000', placeholder: x.options.length ? 'Ou une autre réponse…' : 'Ta réponse…', 'aria-label': `Réponse libre à la décision ${x.id}` });
-      const envoi = h('button', { class: 'bouton principal', type: 'submit', disabled: !b.texte.trim() }, 'Envoyer');
+      const zone = h('textarea', { class: 'champ', rows: '2', maxlength: '4000', placeholder: x.options.length ? 'Or another answer…' : 'Your answer…', 'aria-label': `Free-text answer to decision ${x.id}` });
+      const envoi = h('button', { class: 'bouton principal', type: 'submit', disabled: !b.texte.trim() }, 'Send');
       zone.value = b.texte;
       zone.addEventListener('input', () => { b.texte = zone.value; envoi.disabled = !b.texte.trim(); });
       zone.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && b.texte.trim()) { ev.preventDefault(); repondre(x, b.texte.trim()); } });
       corps.push(h('form', { class: 'dec-reponse', onsubmit: ev => { ev.preventDefault(); if (b.texte.trim()) repondre(x, b.texte.trim()); } }, zone, envoi));
-    } else corps.push(h('p', { class: 'dec-etat' }, 'Lecture seule.', h('span', { class: 'aide' }, `Pour répondre : node nissya.mjs repondre ${x.id} <choix|texte>`)));
+    } else corps.push(h('p', { class: 'dec-etat' }, 'Read-only.', h('span', { class: 'aide' }, `To answer: node nissya.mjs answer ${x.id} <choice|text>`)));
   } else if (x.statut === 'reponse') {
-    corps.push(h('p', { class: 'dec-etat' }, `Réponse enregistrée : ${x.reponse ? x.reponse.texte : ''}`,
-      h('span', { class: 'aide' }, pauseGenerale ? 'La relance de l\'agent partira à la reprise.' : `La relance de l'agent démarre. Si elle ne démarre pas : node nissya.mjs repondre ${x.id}`)));
+    corps.push(h('p', { class: 'dec-etat' }, `Answer saved: ${x.reponse ? x.reponse.texte : ''}`,
+      h('span', { class: 'aide' }, pauseGenerale ? 'The agent restart will happen on resume.' : `The agent restart is starting. If it does not start: node nissya.mjs answer ${x.id}`)));
   } else if (x.statut === 'relance') {
     const r = x.relance || {};
-    corps.push(h('p', { class: 'dec-etat' }, `Relance en cours${r.debut ? ` depuis ${heure(r.debut)}` : ''} (${r.mode === 'reprise' ? 'reprise de la session de l\'agent' : 'nouveau brief avec la réponse'}).`,
-      x.reponse ? h('span', { class: 'aide' }, `Réponse : ${x.reponse.texte}`) : null));
+    corps.push(h('p', { class: 'dec-etat' }, `Restart in progress${r.debut ? ` since ${heure(r.debut)}` : ''} (${r.mode === 'reprise' ? 'resuming the agent session' : 'new brief with the answer'}).`,
+      x.reponse ? h('span', { class: 'aide' }, `Answer: ${x.reponse.texte}`) : null));
   }
   const actions = [];
-  if (x.lien) actions.push(h('button', { class: 'bouton', type: 'button', onclick: () => ouvrir(`Décision ${x.id} · sortie de l'agent`, x.lien) }, 'Sortie de l\'agent'));
-  if (x.lien_relance) actions.push(h('button', { class: 'bouton', type: 'button', onclick: () => ouvrir(`Décision ${x.id} · journal de la relance`, x.lien_relance) }, 'Journal de la relance'));
-  if (possible && x.statut !== 'relance') actions.push(h('button', { class: 'bouton danger', type: 'button', onclick: () => cClore.demander('Clore cette décision sans relancer l\'agent ?', 'Clore', () => clore(x)) }, 'Clore'));
+  if (x.lien) actions.push(h('button', { class: 'bouton', type: 'button', onclick: () => ouvrir(`Decision ${x.id} · agent output`, x.lien) }, 'Agent output'));
+  if (x.lien_relance) actions.push(h('button', { class: 'bouton', type: 'button', onclick: () => ouvrir(`Decision ${x.id} · restart log`, x.lien_relance) }, 'Restart log'));
+  if (possible && x.statut !== 'relance') actions.push(h('button', { class: 'bouton danger', type: 'button', onclick: () => cClore.demander('Close this decision without restarting the agent?', 'Close', () => clore(x)) }, 'Close'));
   if (actions.length) corps.push(h('div', { class: 'dec-actions' }, actions), cClore.el);
-  return h('article', { class: 'decision', 'aria-label': `Décision ${x.id}` }, corps);
+  return h('article', { class: 'decision', 'aria-label': `Decision ${x.id}` }, corps);
 }
 function afficherDecisions(d) {
   const liste = d.decisions, pauseGenerale = !!(d.pause && !d.pause.via), possible = d.ecriture.possible, zone = $('decisions');
@@ -533,7 +533,7 @@ function afficherDecisions(d) {
   if (!liste.length) { zone.replaceChildren(); return; }
   const attente = liste.filter(x => x.statut === 'attente').length;
   zone.replaceChildren(h('section', { class: 'dec-carte', 'aria-labelledby': 't-dec' },
-    h('div', { class: 'dec-carte-tete' }, ICONE_ALERTE(), h('h2', { id: 't-dec' }, 'Décisions'), h('span', { class: 'sous' }, attente ? `${attente} en attente de ta réponse` : 'aucune en attente de réponse')),
+    h('div', { class: 'dec-carte-tete' }, ICONE_ALERTE(), h('h2', { id: 't-dec' }, 'Decisions'), h('span', { class: 'sous' }, attente ? `${attente} waiting for your answer` : 'none waiting for an answer')),
     h('div', { class: 'dec-liste' }, liste.map(x => carteDecision(x, pauseGenerale, possible)))));
 }
 
@@ -555,37 +555,37 @@ function colonnes({ jours, segments, valeur, etiquette, tipFn, max }) {
 const jourCourt = s => { const [, m, d] = s.split('-'); return `${d}/${m}`; };
 function afficherActivite(d) {
   const j = d.activite || [], tot = j.reduce((s, x) => s + x.ok + x.cache + x.echec + x.quota + x.decision, 0);
-  if (!tot) { $('activite').replaceChildren(h('div', { class: 'vide' }, 'Aucune délégation sur les 14 derniers jours.')); return; }
+  if (!tot) { $('activite').replaceChildren(h('div', { class: 'vide' }, 'No delegation in the last 14 days.')); return; }
   const seg = [['ok', 'c-ok'], ['cache', 'c-cache'], ['quota', 'c-quota'], ['echec', 'c-echec']];
-  const noms = { ok: 'Réussis', cache: 'En cache', quota: 'Quota', echec: 'Échecs' };
+  const noms = { ok: 'Succeeded', cache: 'Cached', quota: 'Quota', echec: 'Failed' };
   $('activite').replaceChildren(
     h('div', { class: 'legende' }, seg.map(([k, c]) => h('span', null, h('i', { class: c }), noms[k]))),
     colonnes({ jours: j, segments: seg, valeur: (x, k) => x[k] + (k === 'quota' ? x.decision : 0), etiquette: (x, i) => i % 2 === (j.length - 1) % 2 ? jourCourt(x.jour) : '',
-      tipFn: x => `${new Date(x.jour + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}\n${seg.map(([k]) => `${noms[k]} : ${nb(x[k] + (k === 'quota' ? x.decision : 0))}`).join('\n')}` }));
+      tipFn: x => `${new Date(x.jour + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}\n${seg.map(([k]) => `${noms[k]}: ${nb(x[k] + (k === 'quota' ? x.decision : 0))}`).join('\n')}` }));
 }
 function barres(liste) {
   const max = Math.max(1, ...liste.map(x => x.jetons));
-  return h('div', { class: 'eco-barres' }, liste.map(x => h('div', { class: 'eco-barre', 'data-tip': `${x.nom}\n${nb(x.jetons)} jetons` },
+  return h('div', { class: 'eco-barres' }, liste.map(x => h('div', { class: 'eco-barre', 'data-tip': `${x.nom}\n${nb(x.jetons)} tokens` },
     h('span', { class: 'n', title: x.nom }, x.nom), h('span', { class: 'num muted' }, compact(x.jetons)), h('div', { class: 'piste' }, h('i', { style: `width:${x.jetons / max * 100}%` })))));
 }
 function afficherEco(d) {
   const e = d.economies, cmds = Object.entries(e.par_commande).map(([nom, jetons]) => ({ nom, jetons })).sort((a, b) => b.jetons - a.jetons);
   const chiffre = (l, v) => h('div', null, h('div', { class: 'v num', title: nb(v) }, compact(v)), h('div', { class: 'l' }, l));
   // replaceChildren n'accepte pas null ni les tableaux : aplatis et épurés d'abord.
-  $('eco').replaceChildren(...[h('div', { class: 'eco-grand num', title: nb(e.total) }, compact(e.total)), h('div', { class: 'muted' }, 'jetons économisés depuis le début'),
-    h('div', { class: 'eco-chiffres' }, chiffre('aujourd\'hui', e.jour), chiffre('7 jours', e.sept_jours), chiffre('30 jours', e.trente_jours)),
-    e.ratio_chef_7j != null ? h('div', { class: 'eco-ratio num' }, `${(e.ratio_chef_7j * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % de la consommation de l'orchestrateur sur 7 jours`) : null,
-    cmds.length ? [h('h3', { class: 'eco-h' }, 'Par commande'), barres(cmds)] : null,
-    e.par_famille?.length ? [h('h3', { class: 'eco-h' }, 'Filtres de lancer, par famille'), barres(e.par_famille)] : null,
-    e.allege?.total > 0 ? h('p', { class: 'eco-note num', title: nb(e.allege.total) }, `JSON compacté avant l'envoi aux travailleurs : ${compact(e.allege.total)} jetons (${compact(e.allege.sept_jours)} sur 7 jours), comptés à part.`) : null,
-    e.par_travailleur.length ? [h('h3', { class: 'eco-h' }, 'Travailleurs qui économisent le plus'), barres(e.par_travailleur)] : null,
-    h('p', { class: 'eco-note' }, 'Estimation : jetons traités par le travailleur moins ceux affichés à l\'orchestrateur.')].flat().filter(Boolean));
+  $('eco').replaceChildren(...[h('div', { class: 'eco-grand num', title: nb(e.total) }, compact(e.total)), h('div', { class: 'muted' }, 'tokens saved since the start'),
+    h('div', { class: 'eco-chiffres' }, chiffre('today', e.jour), chiffre('7 days', e.sept_jours), chiffre('30 days', e.trente_jours)),
+    e.ratio_chef_7j != null ? h('div', { class: 'eco-ratio num' }, `${(e.ratio_chef_7j * 100).toLocaleString('en-GB', { maximumFractionDigits: 1 })}% of the orchestrator usage over 7 days`) : null,
+    cmds.length ? [h('h3', { class: 'eco-h' }, 'By command'), barres(cmds)] : null,
+    e.par_famille?.length ? [h('h3', { class: 'eco-h' }, 'Run filters, by family'), barres(e.par_famille)] : null,
+    e.allege?.total > 0 ? h('p', { class: 'eco-note num', title: nb(e.allege.total) }, `JSON compacted before sending to workers: ${compact(e.allege.total)} tokens (${compact(e.allege.sept_jours)} over 7 days), counted separately.`) : null,
+    e.par_travailleur.length ? [h('h3', { class: 'eco-h' }, 'Workers that save the most'), barres(e.par_travailleur)] : null,
+    h('p', { class: 'eco-note' }, 'Estimate: tokens processed by the worker minus those shown to the orchestrator.')].flat().filter(Boolean));
 }
 
 /* ---------- fournisseurs ---------- */
-const FILTRES = [['utiles', 'Utilisables', c => c === 'ok' || c === 'pause'], ['ok', 'Disponibles', c => c === 'ok'], ['pause', 'En pause', c => c === 'pause'],
-  ['config', 'À configurer', c => c === 'config' || c === 'off'], ['tous', 'Tous', () => true]];
-const LIBELLE = { ok: 'Disponible', pause: 'En pause', off: 'Désactivé', config: 'À configurer' };
+const FILTRES = [['utiles', 'Usable', c => c === 'ok' || c === 'pause'], ['ok', 'Available', c => c === 'ok'], ['pause', 'Paused', c => c === 'pause'],
+  ['config', 'To configure', c => c === 'config' || c === 'off'], ['tous', 'All', () => true]];
+const LIBELLE = { ok: 'Available', pause: 'Paused', off: 'Disabled', config: 'To configure' };
 function jauge(lib, restant, limite, unite) {
   const pris = Math.max(0, limite - restant), p = Math.min(100, pris / limite * 100);
   return h('div', { class: 'jauge' + (p >= 100 ? ' plein' : p >= 80 ? ' chaud' : '') }, h('div', { class: 'lg' }, h('span', null, lib), h('span', { class: 'num' }, `${compact(pris)} / ${compact(limite)} ${unite}`)),
@@ -593,24 +593,24 @@ function jauge(lib, restant, limite, unite) {
 }
 function carteFournisseur(f) {
   const c = categorie(f), j = f.jour, tot = j.ok + j.echec + j.quota + j.cache + j.decision;
-  const corps = [h('div', { class: 'four-tete' }, h('span', { class: 'nom', title: f.nom }, f.nom), h('span', { class: 'type' }, f.type === 'cli' ? 'agent' : 'texte'),
-    h('span', { class: 'pastille p-' + c }, c === 'pause' && /^limite/.test(f.etat) ? 'Limite atteinte' : LIBELLE[c])),
-    h('div', { class: 'modele mono', title: f.modele || '' }, f.modele || 'aucun modèle fixé')];
-  if (c === 'pause') corps.push(h('div', { class: 'note-etat pause' }, f.pause ? `Reprise vers ${heure(f.pause.jusqua)}${f.pause.raison ? ' · ' + f.pause.raison : ''}` : f.etat));
+  const corps = [h('div', { class: 'four-tete' }, h('span', { class: 'nom', title: f.nom }, f.nom), h('span', { class: 'type' }, f.type === 'cli' ? 'agent' : 'text'),
+    h('span', { class: 'pastille p-' + c }, c === 'pause' && /^(limite|limit)/i.test(f.etat) ? 'Limit reached' : LIBELLE[c])),
+    h('div', { class: 'modele mono', title: f.modele || '' }, f.modele || 'no model set')];
+  if (c === 'pause') corps.push(h('div', { class: 'note-etat pause' }, f.pause ? `Resumes around ${heure(f.pause.jusqua)}${f.pause.raison ? ' · ' + f.pause.raison : ''}` : f.etat));
   else if (c === 'config') corps.push(h('div', { class: 'note-etat' }, f.etat[0].toUpperCase() + f.etat.slice(1)));
   if (c === 'ok' || c === 'pause') {
-    if (f.limites.rpj != null) corps.push(jauge('Requêtes / jour', f.restant.rpj ?? 0, f.limites.rpj, 'req.'));
-    if (f.limites.tpj != null) corps.push(jauge('Jetons / jour', f.restant.tpj ?? 0, f.limites.tpj, 'jetons'));
-    if (f.limites.rpj == null && f.limites.tpj == null) corps.push(h('div', { class: 'faint', style: 'font-size:.8rem' }, 'Aucune limite connue'));
+    if (f.limites.rpj != null) corps.push(jauge('Requests / day', f.restant.rpj ?? 0, f.limites.rpj, 'req.'));
+    if (f.limites.tpj != null) corps.push(jauge('Tokens / day', f.restant.tpj ?? 0, f.limites.tpj, 'tokens'));
+    if (f.limites.rpj == null && f.limites.tpj == null) corps.push(h('div', { class: 'faint', style: 'font-size:.8rem' }, 'No known limit'));
     if (tot) {
-      const seg = [['ok', 'c-ok', 'réussis'], ['cache', 'c-cache', 'en cache'], ['quota', 'c-quota', 'quota'], ['echec', 'c-echec', 'échecs']];
-      corps.push(h('div', { class: 'repart', 'data-tip': `Aujourd'hui\n${seg.map(([k, , n]) => `${nb(k === 'quota' ? j.quota + j.decision : j[k])} ${n}`).join('\n')}` },
+      const seg = [['ok', 'c-ok', 'succeeded'], ['cache', 'c-cache', 'cached'], ['quota', 'c-quota', 'quota'], ['echec', 'c-echec', 'failed']];
+      corps.push(h('div', { class: 'repart', 'data-tip': `Today\n${seg.map(([k, , n]) => `${nb(k === 'quota' ? j.quota + j.decision : j[k])} ${n}`).join('\n')}` },
         seg.map(([k, cl]) => { const v = k === 'quota' ? j.quota + j.decision : j[k]; return v ? h('i', { class: cl, style: `width:${v / tot * 100}%` }) : null; })));
     }
     corps.push(h('div', { class: 'stats' },
-      h('div', null, h('div', { class: 'v num' }, nb(j.appels)), h('div', { class: 'l' }, 'appels / jour')),
-      h('div', null, h('div', { class: 'v num' }, compact(j.entree + j.sortie)), h('div', { class: 'l' }, 'jetons / jour')),
-      h('div', null, h('div', { class: 'v num' }, j.duree_moy == null ? '—' : j.duree_moy.toLocaleString('fr-FR') + ' s'), h('div', { class: 'l' }, 'durée moy.'))));
+      h('div', null, h('div', { class: 'v num' }, nb(j.appels)), h('div', { class: 'l' }, 'calls / day')),
+      h('div', null, h('div', { class: 'v num' }, compact(j.entree + j.sortie)), h('div', { class: 'l' }, 'tokens / day')),
+      h('div', null, h('div', { class: 'v num' }, j.duree_moy == null ? '—' : j.duree_moy.toLocaleString('en-GB') + ' s'), h('div', { class: 'l' }, 'avg. duration'))));
   }
   return h('article', { class: 'four ' + c }, corps);
 }
@@ -623,68 +623,71 @@ function afficherFournisseurs(d) {
   const fn = FILTRES.find(x => x[0] === etat.filtre)[2], ordre = { ok: 0, pause: 1, config: 2, off: 3 };
   const vus = f.map((x, i) => [x, cats[i]]).filter(([x, c]) => fn(c) && (!q || (x.nom + ' ' + (x.modele || '')).toLowerCase().includes(q)))
     .sort((a, b) => ordre[a[1]] - ordre[b[1]] || b[0].jour.appels - a[0].jour.appels || a[0].nom.localeCompare(b[0].nom));
-  $('sous-four').textContent = `${cats.filter(c => c === 'ok').length} disponible(s) sur ${f.length}`;
-  $('fournisseurs').replaceChildren(...(vus.length ? vus.map(([x]) => carteFournisseur(x)) : [h('div', { class: 'vide', style: 'grid-column:1/-1' }, 'Aucun fournisseur ne correspond.')]));
+  $('sous-four').textContent = `${cats.filter(c => c === 'ok').length} available of ${f.length}`;
+  $('fournisseurs').replaceChildren(...(vus.length ? vus.map(([x]) => carteFournisseur(x)) : [h('div', { class: 'vide', style: 'grid-column:1/-1' }, 'No provider matches.')]));
 }
 $('recherche').addEventListener('input', e => { etat.recherche = e.target.value; if (etat.donnees) afficherFournisseurs(etat.donnees); });
 
 /* ---------- délégations ---------- */
-const RESULTATS = { ok: ['p-ok', 'Réussi'], cache: ['p-info', 'Cache'], echec: ['p-bad', 'Échec'], quota: ['p-pause', 'Quota'], decision: ['p-pause', 'Décision'] };
+const RESULTATS = { ok: ['p-ok', 'Succeeded'], cache: ['p-info', 'Cached'], echec: ['p-bad', 'Failed'], quota: ['p-pause', 'Quota'], decision: ['p-pause', 'Decision'] }
+// Display labels for the persisted (French) command names.
+const CMDS = { lancer: 'run', agir: 'act', resumer: 'summarize', relire: 'review', carte: 'map', texte: 'text', banc: 'bench', crochet: 'hook', sonder: 'probe', meilleur: 'best', video: 'video' };
+const cmdNom = c => CMDS[c] || c;;
 function afficherDernieres(d) {
-  if (!d.dernieres.length) { $('dernieres').replaceChildren(h('div', { class: 'vide' }, 'Aucune délégation pour le moment.')); return; }
+  if (!d.dernieres.length) { $('dernieres').replaceChildren(h('div', { class: 'vide' }, 'No delegation yet.')); return; }
   $('dernieres').replaceChildren(...d.dernieres.map(x => {
     const [cl, lib] = RESULTATS[x.resultat] || ['p-off', x.resultat];
     return h('div', { class: 'ligne' },
-      h('span', { class: 'muted', title: complet(x.quand) }, depuis(x.quand)), h('span', { class: 'cmd' }, x.cmd),
+      h('span', { class: 'muted', title: complet(x.quand) }, depuis(x.quand)), h('span', { class: 'cmd' }, cmdNom(x.cmd)),
       h('span', null, x.travailleur, x.dans ? h('span', { class: 'dans mono', title: x.dans }, x.dans) : null),
-      h('span', { class: 'pastille ' + cl, style: 'margin-left:0' }, lib), h('span', { class: 'duree num' }, x.duree != null ? x.duree + ' s' : ''), boutonSortie(x.lien, `${x.cmd} · ${x.travailleur} · ${heure(x.quand)}`));
+      h('span', { class: 'pastille ' + cl, style: 'margin-left:0' }, lib), h('span', { class: 'duree num' }, x.duree != null ? x.duree + ' s' : ''), boutonSortie(x.lien, `${cmdNom(x.cmd)} · ${x.travailleur} · ${heure(x.quand)}`));
   }));
 }
 
 /* ---------- orchestrateur ---------- */
 function rangs(liste) {
   const val = x => x.entree + x.sortie + x.cache_creation, max = Math.max(1, ...liste.map(val));
-  if (!liste.length) return h('div', { class: 'vide' }, 'Aucune donnée.');
-  return h('div', { class: 'rangs' }, liste.slice(0, 8).map(x => h('div', { class: 'rang', 'data-tip': `${x.nom}\nEntrée : ${nb(x.entree)}\nSortie : ${nb(x.sortie)}\nCache écrit : ${nb(x.cache_creation)}\nCache lu : ${nb(x.cache_lecture)}` },
+  if (!liste.length) return h('div', { class: 'vide' }, 'No data.');
+  return h('div', { class: 'rangs' }, liste.slice(0, 8).map(x => h('div', { class: 'rang', 'data-tip': `${x.nom}\nInput: ${nb(x.entree)}\nOutput: ${nb(x.sortie)}\nCache written: ${nb(x.cache_creation)}\nCache read: ${nb(x.cache_lecture)}` },
     h('span', { class: 'n', title: x.nom }, x.nom), h('span', { class: 'num muted' }, compact(val(x))), h('div', { class: 'piste' }, h('i', { style: `width:${val(x) / max * 100}%` })))));
 }
 function afficherChef(d) {
   const c = d.chef;
   if (!c.disponible) {
     $('sous-chef').textContent = '';
-    $('chef').replaceChildren(h('div', { class: 'vide' }, h('div', null, c.indication), h('div', { class: 'faint', style: 'margin-top:.3rem' }, 'Dans .env : HISTORIQUE_AGENT = dossier des transcriptions JSONL (voir README.md, section Tableau)')));
+    $('chef').replaceChildren(h('div', { class: 'vide' }, h('div', null, c.indication), h('div', { class: 'faint', style: 'margin-top:.3rem' }, 'In .env: HISTORIQUE_AGENT = folder of the JSONL transcripts (see README.md, Dashboard section)')));
     return;
   }
-  const seg = [['entree', 'c-e', 'Entrée'], ['sortie', 'c-s', 'Sortie'], ['cache_creation', 'c-w', 'Cache écrit']];
+  const seg = [['entree', 'c-e', 'Input'], ['sortie', 'c-s', 'Output'], ['cache_creation', 'c-w', 'Cache written']];
   const lu = c.par_jour.reduce((s, x) => s + x.cache_lecture, 0);
-  $('sous-chef').textContent = `consommation par jour (le cache lu, ${compact(lu)} sur la période, n'est pas tracé : il écraserait l'échelle)`;
+  $('sous-chef').textContent = `usage per day (cache read, ${compact(lu)} over the period, is not plotted: it would crush the scale)`;
   $('chef').replaceChildren(
     h('div', { class: 'legende' }, seg.map(([, cl, n]) => h('span', null, h('i', { class: cl }), n))),
     colonnes({ jours: c.par_jour, segments: seg.map(([k, cl]) => [k, cl]), valeur: (x, k) => x[k], etiquette: (x, i) => i % 2 === (c.par_jour.length - 1) % 2 ? jourCourt(x.jour) : '',
-      tipFn: x => `${new Date(x.jour + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}\nEntrée : ${nb(x.entree)}\nSortie : ${nb(x.sortie)}\nCache écrit : ${nb(x.cache_creation)}\nCache lu : ${nb(x.cache_lecture)}` }),
-    h('div', { class: 'deux' }, h('div', null, h('h3', null, 'Par projet'), rangs(c.par_projet)), h('div', null, h('h3', null, 'Par modèle'), rangs(c.par_modele))));
+      tipFn: x => `${new Date(x.jour + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}\nInput: ${nb(x.entree)}\nOutput: ${nb(x.sortie)}\nCache written: ${nb(x.cache_creation)}\nCache read: ${nb(x.cache_lecture)}` }),
+    h('div', { class: 'deux' }, h('div', null, h('h3', null, 'By project'), rangs(c.par_projet)), h('div', null, h('h3', null, 'By model'), rangs(c.par_modele))));
 }
 
 /* ---------- boucle ---------- */
 function afficher(d) {
   etat.donnees = d;
   afficherPilotage(); afficherDecisions(d); afficherKpis(d); afficherActivite(d); afficherEco(d); afficherFournisseurs(d); afficherDernieres(d); afficherChef(d);
-  $('pied').textContent = `${location.host} · ${d.ecriture.possible ? 'écritures protégées par jeton' : 'lecture seule'} · actualisation toutes les 30 s`;
+  $('pied').textContent = `${location.host} · ${d.ecriture.possible ? 'writes protected by token' : 'read-only'} · refreshes every 30 s`;
 }
 function horloge() {
   document.querySelectorAll('[data-depuis]').forEach(e => { e.textContent = depuis(e.dataset.depuis); });
   $('point').classList.toggle('erreur', etat.erreur || !!etat.acces);
-  if (etat.acces) { $('maj').textContent = etat.acces.code === 401 ? 'Jeton requis' : etat.acces.code === 429 ? 'Trop d\'essais' : 'Accès refusé'; return; }
-  if (etat.erreur) { $('maj').textContent = 'Connexion perdue'; return; }
+  if (etat.acces) { $('maj').textContent = etat.acces.code === 401 ? 'Token required' : etat.acces.code === 429 ? 'Too many attempts' : 'Access denied'; return; }
+  if (etat.erreur) { $('maj').textContent = 'Connection lost'; return; }
   if (!etat.maj) return;
   const s = Math.round((Date.now() - etat.maj) / 1000);
-  $('maj').textContent = s < 5 ? 'À jour' : `Actualisé il y a ${s < 90 ? s + ' s' : Math.round(s / 60) + ' min'}`;
+  $('maj').textContent = s < 5 ? 'Up to date' : `Refreshed ${s < 90 ? s + ' s' : Math.round(s / 60) + ' min'} ago`;
 }
 async function charger() {
   try {
     const r = await appel('/api/etat');
     if (r.ok && r.donnees) { etat.acces = null; afficher(r.donnees); etat.maj = Date.now(); etat.erreur = false; }
-    else if (r.code === 401 || r.code === 403 || r.code === 429) { etat.acces = { code: r.code, message: (r.donnees && r.donnees.erreur) || 'Accès refusé' }; etat.erreur = false; afficherPilotage(); }
+    else if (r.code === 401 || r.code === 403 || r.code === 429) { etat.acces = { code: r.code, message: (r.donnees && r.donnees.erreur) || 'Access denied' }; etat.erreur = false; afficherPilotage(); }
     else throw new Error('HTTP ' + r.code);
   } catch (e) { etat.erreur = true; etat.acces = null; afficherPilotage(); }
   horloge();
