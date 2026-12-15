@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>nissya · dashboard</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b5bdb'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23111614'/%3E%3Cpath d='M21 46V31a11 11 0 0 1 22 0v15' fill='none' stroke='%23233029' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M21 46V31a11 11 0 0 1 22 0v15' fill='none' stroke='%235DCAA5' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round' pathLength='100' stroke-dasharray='64 100'/%3E%3C/svg%3E">
 <script>
 // Thème choisi avant le premier affichage : pas de flash.
 (function () {
@@ -49,6 +49,8 @@ button { cursor: pointer; }
 .top-in { max-width: 1280px; margin: 0 auto; padding: .7rem 1.25rem; display: flex; align-items: center; gap: 1rem; }
 .marque { display: flex; align-items: center; gap: .65rem; font-weight: 650; font-size: 1.08rem; letter-spacing: -.01em; }
 .marque svg { width: 28px; height: 28px; flex: none; }
+.logo-fil { animation: logo-remplir 1.4s cubic-bezier(.2,.8,.2,1) .15s both; }
+@keyframes logo-remplir { from { stroke-dasharray: 0 100; } }
 .marque small { font-weight: 450; color: var(--muted); font-size: .86rem; letter-spacing: 0; }
 .espace { flex: 1; }
 .vues { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); flex: none; }
@@ -243,7 +245,7 @@ h2 { font-size: .98rem; margin: 0; letter-spacing: -.005em; }
 <body>
 <header class="top"><div class="top-in">
   <div class="marque">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#3b5bdb"/><path d="M9 23V9l14 14V9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" rx="14.5" fill="#111614" stroke="#ffffff" stroke-opacity=".12" stroke-width="2"/><path d="M21 46V31a11 11 0 0 1 22 0v15" fill="none" stroke="#233029" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path class="logo-fil" d="M21 46V31a11 11 0 0 1 22 0v15" fill="none" stroke="#5DCAA5" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="64 100"/></svg>
     <span>nissya <small>dashboard</small></span>
   </div>
   <nav class="vues" aria-label="Views"><a href="/" aria-current="page">Dashboard</a><a href="/modeles">Models</a></nav>
