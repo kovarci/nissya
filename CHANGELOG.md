@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The CLI is English by default: command names, options and messages. `statut` is now `status`, `lancer` `run`, `agir` `act`, `texte` `text`, `resumer` `summarize`, `relire` `review`, `carte` `map`, `manuel` `manual`, `hote` `host`, `meilleur` `best`, `file` `queue`, `reprendre` `resume`, `repondre` `answer`, `reveiller` `wake`, `tableau` `dashboard`, `journal` `log`, `competence` `skill`, `aide` `help`, `crochet` `hook`; options follow (`--fichier` is `--file`, `--dans` `--in`, `--critere` `--check`, `--discret` `--private`…).
+- The French command and option names keep working as hidden aliases.
+- The skill is renamed `delegate` (folder `skill/delegate`); `env.exemple` is now `env.example`.
+- Configuration keys, environment variable names and the files in `journal/` are unchanged.
+
 ## v0.1.1
 
 - `lancer` with several arguments quotes each one for the shell: single quotes on Linux and macOS, double quotes around spaces and cmd special characters on Windows (`node -e console.log(7*6)` used to break under bash).

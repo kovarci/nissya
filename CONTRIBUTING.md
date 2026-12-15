@@ -7,4 +7,4 @@
 - Only durable free tiers are accepted: no prepaid credit, no card on file, no one-off trial credit.
 - Keep commit subjects short and descriptive.
 
-The CLI's commands and messages are in French; documentation and contributions in English are welcome.
+Documentation and contributions in English are welcome.

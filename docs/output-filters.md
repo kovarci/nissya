@@ -1,8 +1,8 @@
-# Output filters for lancer
+# Output filters for run
 
 [README](../README.md) · [Commands](commands.md) · [How it works](how-it-works.md) · [Workers](workers.md) · [Terms of use](terms-of-use.md) · [Output filters](output-filters.md) · [Dashboard](dashboard.md) · [Pause and decisions](pause-and-decisions.md) · [GPU hosts](gpu-hosts.md) · [Manual relay](manual-relay.md)
 
-`lancer` picks a filter from the command: the last segment of an `&&` chain, the first of a pipe; environment assignments, `npx`, `python -m` and `uv run` are skipped. Output of at most 40 lines and 1,500 characters is shown as is; beyond that, the family filter replaces the default display, and the last line states what is missing: `… n lignes omises (filtre testeur), voir <fichier>`.
+`run` picks a filter from the command: the last segment of an `&&` chain, the first of a pipe; environment assignments, `npx`, `python -m` and `uv run` are skipped. Output of at most 40 lines and 1,500 characters is shown as is; beyond that, the family filter replaces the default display, and the last line states what is missing: `… n line(s) omitted (filtre testeur), see <file>`.
 
 | Family | Commands | Shown |
 |---|---|---|
@@ -15,8 +15,8 @@
 | `listing` | ls, dir, tree, find, `git ls-files` | counts per folder, then the names |
 | `json` | any command whose output is JSON | see below |
 
-- No error disappears: every diagnostic is shown or counted with its locations (« aussi : … »). git `warning:`, `error:` and `fatal:` lines, refusals from `ls`, `find` and `tree`, and a progress line that reports an error (pip) are always shown, grouped with their count when only a name differs. The exit code is the command's; the full output stays in the log. Unknown format or a command outside every family: default display (error lines and the last 15 lines). `--brut`: whole output, no filter. git commands run with `LC_ALL=C` (the filters read the English form).
-- JSON (`lib/json.mjs`): identical items deduplicated (`{"×": n, "valeur": …}`), arrays of objects as `{colonnes, lignes}` (missing key = `null`), arrays of more than 10 items cut to the first 4, the last 2 and the omitted count, strings over 160 characters cut with their length, depth 7 at most; the result stays valid JSON, preceded by a legend. Applies to `lancer` output and to JSON or JSONL files passed to `texte --fichier` and `resumer` from 4,000 characters (`--brut`: sent as is; the saving is logged in the `allege` field); refused if an integer exceeds 15 digits or if the saving is under 15%.
+- No error disappears: every diagnostic is shown or counted with its locations (« aussi : … »). git `warning:`, `error:` and `fatal:` lines, refusals from `ls`, `find` and `tree`, and a progress line that reports an error (pip) are always shown, grouped with their count when only a name differs. The exit code is the command's; the full output stays in the log. Unknown format or a command outside every family: default display (error lines and the last 15 lines). `--raw`: whole output, no filter. git commands run with `LC_ALL=C` (the filters read the English form).
+- JSON (`lib/json.mjs`): identical items deduplicated (`{"×": n, "valeur": …}`), arrays of objects as `{colonnes, lignes}` (missing key = `null`), arrays of more than 10 items cut to the first 4, the last 2 and the omitted count, strings over 160 characters cut with their length, depth 7 at most; the result stays valid JSON, preceded by a legend. Applies to `lancer` output and to JSON or JSONL files passed to `texte --file` and `resumer` from 4,000 characters (`--raw`: sent as is; the saving is logged in the `allege` field); refused if an integer exceeds 15 digits or if the saving is under 15%.
 - Measurement: `node test/mesure-filtres.mjs` (estimated tokens = characters / 4), real outputs from test projects (node:test, pytest, cargo) and from this repository, anonymized in `test/fixtures/filtres`; tsc, eslint, gcc, go test, dotnet test and build, mvn test and compile, and Python tracebacks follow their documented formats, tried on hand-written samples, not on real outputs. Measured on 13/12/2026 over 28 outputs:
 
 | Family | Cases | Before | After | Saving |

@@ -106,7 +106,7 @@ Not retained for lack of a verified, lasting free offer:
 
 ## Installing the agents
 
-Install the agents you want (see each one's site), for example `npm i -g @openai/codex`, then run `codex` once to sign in. npm packages: `@kilocode/cli` (`kilo`, no sign-in), `@qwen-code/qwen-code` (`qwen`), `cline` (then `cline auth -p gemini -k <key>`), `@qoder-ai/qodercli` (`qoder`, then `/login`), `@tencent-ai/codebuddy-code` (`codebuddy`, sign-in on first launch); Crush and Goose: archive or script from their GitHub page; Aider: `uv tool install --python 3.12 aider-chat`. A disabled agent is enabled (`"actif": false` removed) after a successful real `agir` run.
+Install the agents you want (see each one's site), for example `npm i -g @openai/codex`, then run `codex` once to sign in. npm packages: `@kilocode/cli` (`kilo`, no sign-in), `@qwen-code/qwen-code` (`qwen`), `cline` (then `cline auth -p gemini -k <key>`), `@qoder-ai/qodercli` (`qoder`, then `/login`), `@tencent-ai/codebuddy-code` (`codebuddy`, sign-in on first launch); Crush and Goose: archive or script from their GitHub page; Aider: `uv tool install --python 3.12 aider-chat`. A disabled agent is enabled (`"actif": false` removed) after a successful real `act` run.
 
 ## API keys
 

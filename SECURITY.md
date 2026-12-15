@@ -8,9 +8,9 @@ Please report vulnerabilities privately through GitHub: **Security → Report a 
 
 Reports are most useful on:
 
-- the command-rewriting hook (`crochet`): a command that should never be rewritten but is, or a rewritten command that is not quoted safely;
-- the local dashboard (`tableau`): token handling, origin and host checks, XSS, path traversal;
-- decisions and wake-up (`decisions`, `repondre`, `reveiller`): agent-supplied text reaching a command line or a terminal;
+- the command-rewriting hook (`hook`): a command that should never be rewritten but is, or a rewritten command that is not quoted safely;
+- the local dashboard (`dashboard`): token handling, origin and host checks, XSS, path traversal;
+- decisions and wake-up (`decisions`, `answer`, `wake`): agent-supplied text reaching a command line or a terminal;
 - secrets: an API key from `.env` written to the journal, sent to the wrong provider or shown in output.
 
 ## What never leaves the machine
