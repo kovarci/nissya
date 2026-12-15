@@ -1,20 +1,23 @@
 # nissya
 
-[![Licence Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
-![Node 18 ou plus](https://img.shields.io/badge/node-%E2%89%A5%2018-339933.svg)
-![Zéro dépendance](https://img.shields.io/badge/d%C3%A9pendances-0-brightgreen.svg)
+[![test](https://github.com/kovarci/nissya/actions/workflows/test.yml/badge.svg)](https://github.com/kovarci/nissya/actions/workflows/test.yml)
+[![License Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Node 18 or later](https://img.shields.io/badge/node-%E2%89%A5%2018-339933.svg)
+![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
 
-Outil en ligne de commande qui confie à des modèles et agents de code gratuits le travail lourd d'un agent de code payant, pour les développeurs qui veulent économiser son quota.
+A command-line tool that hands the heavy lifting of a paid coding agent to free models and free coding agents, for developers who want to save that agent's quota.
 
-Claude Code reste le chef : il découpe, écrit le brief, vérifie et décide. Des modèles gratuits exécutent les tranches mécaniques, résument les longs journaux, relisent les diffs, dressent la carte d'un projet et regardent les vidéos. Le quota Claude sert à la conception.
+Claude Code stays in charge: it splits the work, writes the brief, checks the result and decides. Free models run the mechanical slices, summarize long logs, review diffs, map a project and watch videos. The Claude quota goes to design work.
 
-- **Économie de jetons mesurée.** Les filtres de `lancer` réduisent de 81 % la sortie lue par le chef (28 sorties réelles ou documentées, 110 049 jetons estimés ramenés à 21 360, mesure du 15/12/2026). Chaque appel note au journal les jetons épargnés.
-- **Utilisable sans aucune clé.** Sans clé restent `kilo…`, `horde…`, `opencode-texte` et les agents `opencode` et `kilo-cli` ; des dizaines d'autres travailleurs gratuits s'ajoutent avec une clé. L'ordre suit les réussites mesurées et saute ceux qui sont à leur limite.
-- **Crochet sans appel de modèle.** Les tests, builds, linters et installations de l'agent passent par `lancer` : code de sortie, erreurs et fin de sortie seulement ; la sortie complète reste dans le journal local.
-- **Tableau de bord local.** Économies, fournisseurs, activité et dernières délégations sur `127.0.0.1`, en un seul fichier sans ressource externe.
-- **Pause et décisions.** Un agent gratuit qui a besoin d'un choix s'arrête à sa question ; la réponse, en ligne de commande ou depuis le tableau, relance sa conversation.
+The CLI's commands, options and messages are in French; the documentation is in English.
 
-## Exemple
+- **Measured token savings.** The `lancer` filters cut the output read by the orchestrator by 81 % (28 real or documented outputs, 110,049 estimated tokens reduced to 21,360, measured on 15/12/2026). Every call logs the tokens saved.
+- **Works without any key.** Without a key, `kilo…`, `horde…`, `opencode-texte` and the `opencode` and `kilo-cli` agents remain available; dozens of other free workers are added with a key. The order follows measured success rates and skips workers that have hit their limit.
+- **Hook with no model call.** The agent's tests, builds, linters and installs go through `lancer`: exit code, errors and the end of the output only; the full output stays in the local log.
+- **Local dashboard.** Savings, providers, activity and latest delegations on `127.0.0.1`, in a single file with no external resource.
+- **Pause and decisions.** A free agent that needs a choice stops at its question; the answer, given on the command line or from the dashboard, resumes its conversation.
+
+## Example
 
 ```console
 $ node nissya.mjs statut
@@ -36,131 +39,136 @@ code 0, 0,1 s, 661 lignes, sortie complète : journal/2026-12-15/161013-lancer.t
 $ node nissya.mjs agir --brief brief.md --dans . --critere "node test/essai.mjs" --essais 2
 ```
 
-Avec `agir`, un agent gratuit modifie le dossier et la commande du critère décide du succès (code 0, ou 2 si le critère échoue).
+With `agir`, a free agent edits the folder and the criterion command decides success (exit code 0, or 2 if the criterion fails).
 
-## Sommaire
+## Contents
 
 - [Installation](#installation)
-- [Commandes](#commandes)
-- [Fonctionnement en bref](#fonctionnement-en-bref)
-- [Crochet](#crochet)
-- [Variables facultatives](#variables-facultatives)
+- [Commands](#commands)
+- [How it works](#how-it-works)
+- [Hook](#hook)
+- [Optional variables](#optional-variables)
 - [Documentation](#documentation)
-- [Sécurité](#sécurité)
-- [Limites](#limites)
-- [Licence](#licence)
+- [Security](#security)
+- [Limitations](#limitations)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Installation
 
-`nissya.mjs` (le cœur) et les modules de `lib/` (tableau, file, meilleur de N), sans dépendance : Node 18 ou plus ; Windows, macOS, Linux. Aucune installation npm : cloner le dépôt suffit.
+`nissya.mjs` (the core) and the `lib/` modules (dashboard, queue, best of N), with no dependency: Node 18 or later; Windows, macOS, Linux. No npm install: cloning the repository is enough.
 
-1. Copier `env.exemple` en `.env` (ignoré par git) et ne remplir que les clés voulues, d'après le tableau des [clés d'API](docs/travailleurs.md#clés-dapi).
-2. Installer les agents voulus (voir le site de chacun), par exemple `npm i -g @openai/codex` puis `codex` une fois pour se connecter. Paquets et connexion de chaque agent : [Installer les agents](docs/travailleurs.md#installer-les-agents). Un agent désactivé s'active (`"actif": false` retiré) après un `agir` réel réussi.
-3. `node nissya.mjs statut`, puis `node nissya.mjs sonder` : une ligne par travailleur texte, ok ou l'erreur reçue (clé refusée, modèle inconnu, quota).
-4. `node nissya.mjs competence ~/.claude/skills` (dossier des compétences de Claude Code) : installe la compétence `deleguer`.
-5. Facultatif : `node nissya.mjs crochet installer --reglages ~/.claude/settings.json` (voir [Crochet](#crochet)).
-6. Essais sans aucun modèle : `node test/essai.mjs`.
+1. Copy `env.exemple` to `.env` (ignored by git) and fill in only the keys you want, using the API keys table in [Workers](docs/workers.md).
+2. Install the agents you want (see each one's website), for example `npm i -g @openai/codex`, then run `codex` once to sign in. Packages and sign-in for each agent: [Workers](docs/workers.md). A disabled agent is enabled (`"actif": false` removed) after a successful real `agir` run.
+3. `node nissya.mjs statut`, then `node nissya.mjs sonder`: one line per text worker, ok or the error received (key rejected, unknown model, quota).
+4. `node nissya.mjs competence ~/.claude/skills` (the Claude Code skills folder): installs the `deleguer` skill.
+5. Optional: `node nissya.mjs crochet installer --reglages ~/.claude/settings.json` (see [Hook](#hook)).
+6. Tests without any model: `node test/essai.mjs`.
 
-## Commandes
+## Commands
 
-| Commande | Rôle |
+| Command | Purpose |
 |---|---|
-| `statut` | travailleurs disponibles, reste du jour, réussites, ordre effectif |
-| `sonder [--via a,b] [--delai s]` | une question neutre à chaque travailleur texte : valide les clés |
-| `banc [--via a,b] [--taches t1,t2] [--agents]` | tâches courtes vérifiées localement, une ligne par travailleur |
-| `agir --brief b.md [--dans <dossier>] --critere "<cmd>"` | un agent gratuit modifie le dossier ; le critère décide |
-| `meilleur --brief b.md --dans <dépôt> --critere "<cmd>" [--n 3]` | N agents en parallèle dans des worktrees ; le premier qui passe gagne |
-| `texte "question" --fichier a.md` | réponse texte : gros documents, traductions |
-| `resumer <fichier \| ->` | journal ou sortie longue en 15 lignes |
-| `lancer -- <commande…>` | exécute, garde la sortie au journal, n'affiche que l'utile |
-| `crochet installer \| retirer \| etat --reglages <fichier>` | crochet `PreToolUse` de Claude Code (voir [Crochet](#crochet)) |
-| `relire [--dans <dépôt>]` | relecture du diff : `fichier:ligne — problème` ou « RAS » |
-| `carte <dossier>` | carte du projet en 200 lignes au plus |
-| `hote ajouter \| retirer \| etat` | hôte GPU éphémère compatible OpenAI |
-| `manuel "tâche"` | relais par le presse-papiers vers un chat web gratuit |
-| `video <url \| fichier> "question"` | Gemini regarde la vidéo |
-| `brief nouveau [code\|doc\|essais]` | gabarit de brief |
-| `file ajouter \| executer \| etat \| relancer` | file d'attente de commandes nissya |
-| `pause [--duree 2h]`, `reprendre` | suspend ou rétablit les appels aux travailleurs |
-| `decisions`, `repondre <id> <choix>`, `reveiller` | décisions en attente des agents |
-| `tableau [--port 4321]` | tableau de bord local |
-| `journal [n]` | dernières délégations, compte du jour |
-| `competence ~/.claude/skills` | installe la compétence `deleguer` pour Claude Code |
+| `statut` | available workers, remaining daily quota, success rates, effective order |
+| `sonder [--via a,b] [--delai s]` | sends a neutral question to each text worker: validates the keys |
+| `banc [--via a,b] [--taches t1,t2] [--agents]` | short tasks checked locally, one line per worker |
+| `agir --brief b.md [--dans <dossier>] --critere "<cmd>"` | a free agent edits the folder; the criterion decides |
+| `meilleur --brief b.md --dans <dépôt> --critere "<cmd>" [--n 3]` | N agents in parallel in worktrees; the first one that passes wins |
+| `texte "question" --fichier a.md` | text answer: large documents, translations |
+| `resumer <fichier \| ->` | log or long output in 15 lines |
+| `lancer -- <commande…>` | runs the command, keeps the output in the log, shows only what matters |
+| `crochet installer \| retirer \| etat --reglages <fichier>` | Claude Code `PreToolUse` hook (see [Hook](#hook)) |
+| `relire [--dans <dépôt>]` | diff review: `fichier:ligne — problème` or « RAS » |
+| `carte <dossier>` | project map in 200 lines at most |
+| `hote ajouter \| retirer \| etat` | ephemeral OpenAI-compatible GPU host |
+| `manuel "tâche"` | clipboard relay to a free web chat |
+| `video <url \| fichier> "question"` | Gemini watches the video |
+| `brief nouveau [code\|doc\|essais]` | brief template |
+| `file ajouter \| executer \| etat \| relancer` | queue of nissya commands |
+| `pause [--duree 2h]`, `reprendre` | suspends or restores calls to workers |
+| `decisions`, `repondre <id> <choix>`, `reveiller` | decisions pending from agents |
+| `tableau [--port 4321]` | local dashboard |
+| `journal [n]` | latest delegations, today's count |
+| `competence ~/.claude/skills` | installs the `deleguer` skill for Claude Code |
 
-Toutes les commandes se lancent par `node nissya.mjs <commande>` ; `node nissya.mjs aide` les affiche. Options, codes de sortie et rôle détaillé de chaque commande : [docs/commandes.md](docs/commandes.md).
+All commands run as `node nissya.mjs <commande>`; `node nissya.mjs aide` lists them. Options, exit codes and the detailed purpose of each command: [docs/commands.md](docs/commands.md).
 
-Codes de sortie : 0 succès, 1 erreur, 2 critère en échec, 3 décision requise, 4 aucun travailleur, 5 pause globale.
+Exit codes: 0 success, 1 error, 2 criterion failed, 3 decision required, 4 no worker available, 5 global pause.
 
-## Fonctionnement en bref
+## How it works
 
-- Les profils de `nissya.config.json` (`agir`, `texte`, `resumer`, `relire`, `carte`, `video`) donnent l'ordre des travailleurs ; les réussites des 30 derniers jours le corrigent.
-- Limites de requêtes et de jetons comptées dans le journal local ; un quota atteint met le travailleur en pause et le suivant prend la main.
-- Réponses texte en cache 24 h ; `journal/journal.jsonl` garde une ligne par appel (jetons, durée, économie estimée).
+- The profiles in `nissya.config.json` (`agir`, `texte`, `resumer`, `relire`, `carte`, `video`) set the order of workers; success rates over the last 30 days adjust it.
+- Request and token limits are counted in the local log; a reached quota pauses the worker and the next one takes over.
+- Text answers are cached for 24 h; `journal/journal.jsonl` keeps one line per call (tokens, duration, estimated savings).
 
-Détail (routage, limites, comptes, cache, `agir`, `video`, `file`, journal) : [docs/fonctionnement.md](docs/fonctionnement.md).
+Details (routing, limits, accounts, cache, `agir`, `video`, `file`, log): [docs/how-it-works.md](docs/how-it-works.md).
 
-## Crochet
+## Hook
 
-`node nissya.mjs crochet installer --reglages ~/.claude/settings.json` ajoute à ce fichier de réglages de Claude Code un crochet `PreToolUse` sur l'outil Bash : une commande bruyante est réécrite en `node …/nissya.mjs lancer --crochet -- '<commande>'`. Le chef lit le code de sortie, les lignes d'erreur et la fin ; la sortie complète reste dans le journal ; aucun modèle n'est appelé. Idée de RTK (rtk-ai/rtk, Apache-2.0), recodée sans dépendance.
+`node nissya.mjs crochet installer --reglages ~/.claude/settings.json` adds to this Claude Code settings file a `PreToolUse` hook on the Bash tool: a noisy command is rewritten as `node …/nissya.mjs lancer --crochet -- '<commande>'`. The orchestrator reads the exit code, the error lines and the end of the output; the full output stays in the log; no model is called. The idea comes from RTK (rtk-ai/rtk, Apache-2.0), reimplemented without dependencies.
 
-- Fichier de réglages : `--reglages <fichier>`, ou `REGLAGES_AGENT` dans `.env` (`~` développé), pour `installer`, `retirer` et `etat` ; nissya ne devine aucun chemin. Le dossier du fichier doit exister (une faute de frappe est refusée), le fichier est créé s'il manque. Sans fichier connu, `installer` et `retirer` refusent, `etat` le dit et le crochet ne réécrit rien. La commande installée est `node …/nissya.mjs crochet reecrire --reglages "<fichier>"`.
-- `installer` fusionne sans rien détruire (autres réglages et crochets intacts), garde une copie `<fichier>.bak-AAAA-MM-JJ-HHMMSS`, ne fait rien si le crochet est déjà là et met la commande à jour si nissya a changé de dossier. `retirer` n'enlève que ce crochet. `etat` dit s'il est installé, les règles de permission lues, la taille de la liste blanche et les jetons épargnés ; `etat "npm test"` dit, à blanc, ce qu'il ferait d'une commande. Les sessions déjà ouvertes gardent leurs crochets : les relancer.
-- Liste blanche : `crochet.commandes` de `nissya.config.json`, des débuts de commande mot à mot (`cargo test`) ; un mot qui finit par `*` est un début de mot (`npm run build*`). Livrée : npm, pnpm, yarn et bun (test, build, lint, install), `git status`, `git diff` et `git log`, ls, tree, tsc, eslint, jest, vitest run, playwright test, pytest, pip install, ruff, mypy, cargo, go, dotnet, mvn, gradle, make, cmake, docker build. `crochet.exclure` ajoute des options exclues ; `crochet.actif: false` ou `NISSYA_CROCHET=0` coupent le crochet.
-- Jamais réécrites : tube, redirection (sauf `2>&1` final), `&&`, `||`, `;`, `&`, substitution, variable, guillemet simple (seul `cd dossier && commande` passe) ; affectation en tête (`NISSYA_BRUT=1 npm test` la laisse brute) ou chemin comme premier mot ; `git` sauf `status`, `diff` et `log` (sans option globale ni `--output`, `--ext-diff`, `--open-files-in-pager`, `--exec`, abréviations comprises), suppression, copie, écriture, réseau, élévation, interpréteurs, éditeurs ; un mot `publish`, `deploy`, `login` ou `push`, même entre guillemets ; un programme écrit avec son extension (`git.exe`), un lanceur (`env`, `nohup`, `time`, `timeout`, `start`, `call`, `wsl`…), une commande interne de cmd qui écrit (`mklink`, `attrib`, `icacls`…), `tree -o` (même groupée : `tree -ao`) ; entre guillemets, tout caractère hors ASCII imprimable (accents, guillemets typographiques, pleine chasse, tabulation : `cd "été" && …` reste brute) ; une option interactive ou de surveillance (`--watch`, tout mot contenant `watch`, `--inspect`, `--ui`…) ; une commande déjà passée par nissya, lancée en arrière-plan ou hors de la liste.
-- Permissions : Claude Code évalue `allow`, `deny` et `ask` sur la commande réécrite, pas sur l'originale. Une commande visée par une règle `deny` ou `ask` n'est donc jamais réécrite, et le crochet ne donne aucune décision de permission. Les règles sont lues dans le fichier indiqué, puis, pour le dossier courant et chacun de ses parents, dans `<dossier>/<nom du dossier du fichier indiqué>/settings.json` et `settings.local.json` (`.claude` pour `~/.claude/settings.json`), enfin dans les fichiers de `REGLAGES_AGENT_AUTRES` (liste séparée par `;` sous Windows, `:` ailleurs : réglages gérés par exemple). Un fichier de règles illisible ou mal formé, ou le fichier indiqué introuvable : rien n'est réécrit. Limite : le dossier de réglages du projet est déduit du nom du dossier du fichier indiqué ; un projet qui en utilise un autre, ou une commande lancée hors du projet, échappe à cette lecture : indiquer leurs fichiers par `REGLAGES_AGENT_AUTRES`. Une règle `allow` sur `npm test` ne couvre pas la commande réécrite : en mode `default`, elle demande une approbation. N'autorisez pas `node …/nissya.mjs lancer` en bloc : ce serait autoriser n'importe quelle commande.
-- Délai : celui de l'outil Bash (120 s par défaut, `BASH_DEFAULT_TIMEOUT_MS` ou le délai demandé) moins 5 s ; `lancer` arrête alors la commande (code 124) et sa fin reste visible. Le code de sortie est toujours celui de la commande.
-- Économies : `lancer --crochet` note `crochet` au journal ; la carte Économies du tableau les compte à part dans « Par commande », et par famille de filtre. Un filtre peut cacher une ligne utile : `NISSYA_BRUT=1` devant la commande la laisse brute.
-- Vérification (Claude Code 2.1.345, contre un faux serveur d'API local : ni modèle ni quota) : `hookSpecificOutput.updatedInput` est appliqué à l'outil Bash, et les règles de permission sont évaluées sur la commande réécrite. Une version qui ignorerait `updatedInput` laisserait le crochet sans effet, la commande s'exécutant telle quelle ; la compétence `deleguer` (point 6) demande de toute façon au chef de passer ses commandes bruyantes par `lancer`. Un autre crochet qui réécrit les commandes Bash (RTK par exemple) : un seul l'emporte.
+- Settings file: `--reglages <fichier>`, or `REGLAGES_AGENT` in `.env` (`~` expanded), for `installer`, `retirer` and `etat`; nissya never guesses a path. The file's folder must exist (a typo is rejected); the file is created if missing. With no known file, `installer` and `retirer` refuse, `etat` says so and the hook rewrites nothing. The installed command is `node …/nissya.mjs crochet reecrire --reglages "<fichier>"`.
+- `installer` merges without destroying anything (other settings and hooks stay intact), keeps a backup `<fichier>.bak-AAAA-MM-JJ-HHMMSS`, does nothing if the hook is already there and updates the command if nissya has moved to another folder. `retirer` removes only this hook. `etat` reports whether it is installed, the permission rules read, the size of the allowlist and the tokens saved; `etat "npm test"` shows, as a dry run, what it would do with a command. Sessions already open keep their hooks: restart them.
+- Allowlist: `crochet.commandes` in `nissya.config.json`, word-for-word command prefixes (`cargo test`); a word ending in `*` is a word prefix (`npm run build*`). Shipped: npm, pnpm, yarn and bun (test, build, lint, install), `git status`, `git diff` and `git log`, ls, tree, tsc, eslint, jest, vitest run, playwright test, pytest, pip install, ruff, mypy, cargo, go, dotnet, mvn, gradle, make, cmake, docker build. `crochet.exclure` adds excluded options; `crochet.actif: false` or `NISSYA_CROCHET=0` turn the hook off.
+- Never rewritten: pipe, redirection (except a trailing `2>&1`), `&&`, `||`, `;`, `&`, substitution, variable, single quote (only `cd dossier && commande` is allowed); a leading assignment (`NISSYA_BRUT=1 npm test` leaves it raw) or a path as the first word; `git` except `status`, `diff` and `log` (without a global option or `--output`, `--ext-diff`, `--open-files-in-pager`, `--exec`, abbreviations included), deletion, copy, write, network, privilege elevation, interpreters, editors; a word `publish`, `deploy`, `login` or `push`, even in quotes; a program written with its extension (`git.exe`), a launcher (`env`, `nohup`, `time`, `timeout`, `start`, `call`, `wsl`…), a cmd built-in that writes (`mklink`, `attrib`, `icacls`…), `tree -o` (even grouped: `tree -ao`); inside quotes, any character outside printable ASCII (accents, typographic quotes, full-width characters, tab: `cd "été" && …` stays raw); an interactive or watch option (`--watch`, any word containing `watch`, `--inspect`, `--ui`…); a command that already went through nissya, runs in the background or is not on the list.
+- Permissions: Claude Code evaluates `allow`, `deny` and `ask` on the rewritten command, not the original. A command matched by a `deny` or `ask` rule is therefore never rewritten, and the hook never returns a permission decision. Rules are read from the given file, then, for the current folder and each of its parents, from `<dossier>/<name of the given file's folder>/settings.json` and `settings.local.json` (`.claude` for `~/.claude/settings.json`), and finally from the files in `REGLAGES_AGENT_AUTRES` (a list separated by `;` on Windows, `:` elsewhere: managed settings, for example). If a rules file is unreadable or malformed, or the given file is missing, nothing is rewritten. Limitation: the project's settings folder is inferred from the name of the given file's folder; a project that uses another one, or a command run outside the project, escapes this lookup: list their files in `REGLAGES_AGENT_AUTRES`. An `allow` rule on `npm test` does not cover the rewritten command: in `default` mode, it asks for approval. Do not allow `node …/nissya.mjs lancer` as a whole: that would allow any command.
+- Timeout: the Bash tool's timeout (120 s by default, `BASH_DEFAULT_TIMEOUT_MS` or the requested timeout) minus 5 s; `lancer` then stops the command (exit code 124) and the end of its output stays visible. The exit code is always the command's own.
+- Savings: `lancer --crochet` logs `crochet`; the dashboard's Savings card counts them separately under « Par commande », and by filter family. A filter can hide a useful line: `NISSYA_BRUT=1` in front of the command leaves it raw.
+- Verification (Claude Code 2.1.345, against a local fake API server: no model, no quota): `hookSpecificOutput.updatedInput` is applied to the Bash tool, and permission rules are evaluated on the rewritten command. A version that ignored `updatedInput` would leave the hook without effect, the command running as is; the `deleguer` skill (step 6) asks the orchestrator to route its noisy commands through `lancer` anyway. Another hook that rewrites Bash commands (RTK, for example): only one wins.
 
-Familles de filtres et mesures : [docs/filtres.md](docs/filtres.md).
+Filter families and measurements: [docs/output-filters.md](docs/output-filters.md).
 
-## Variables facultatives
+## Optional variables
 
-À mettre dans `.env`. Les clés des travailleurs sont listées dans [docs/travailleurs.md](docs/travailleurs.md#clés-dapi).
+Set them in `.env`. Worker keys are listed in [docs/workers.md](docs/workers.md).
 
-| Variable | Rôle | Travailleurs |
+| Variable | Purpose | Workers |
 |---|---|---|
-| `HISTORIQUE_AGENT` | facultatif : dossier lu par le tableau (voir [Tableau](docs/tableau.md)) ; pour Claude Code : `HISTORIQUE_AGENT=~/.claude/projects` | — |
-| `REGLAGES_AGENT` | facultatif : fichier de réglages de l'agent, à la place de `--reglages` (voir [Crochet](#crochet)) | — |
-| `REGLAGES_AGENT_AUTRES` | facultatif : autres fichiers de règles de permission, séparés par `;` sous Windows, `:` ailleurs (voir [Crochet](#crochet)) | — |
-| `TABLEAU_JETON` | facultatif : 16 caractères au moins, à inventer ; active les écritures du tableau (voir [Tableau](docs/tableau.md#écritures)) | — |
-| `TABLEAU_HOTES` | facultatif : noms d'hôte d'un tunnel, séparés par des virgules (voir [Tableau](docs/tableau.md#depuis-le-téléphone)) | — |
-| `NTFY_SUJET` | facultatif : sujet ntfy des alertes de décision (voir [Escalade](docs/pause-decisions.md#escalade)) | — |
-| `REVEIL_COMMANDE` | facultatif : commande de l'agent de pilotage ouverte par `reveiller` (voir [Escalade](docs/pause-decisions.md#escalade)) | — |
+| `HISTORIQUE_AGENT` | optional: folder read by the dashboard (see [Dashboard](docs/dashboard.md)); for Claude Code: `HISTORIQUE_AGENT=~/.claude/projects` | — |
+| `REGLAGES_AGENT` | optional: the agent's settings file, instead of `--reglages` (see [Hook](#hook)) | — |
+| `REGLAGES_AGENT_AUTRES` | optional: other permission rule files, separated by `;` on Windows, `:` elsewhere (see [Hook](#hook)) | — |
+| `TABLEAU_JETON` | optional: at least 16 characters, of your own choosing; enables dashboard writes (see [Dashboard](docs/dashboard.md#write-access)) | — |
+| `TABLEAU_HOTES` | optional: host names of a tunnel, comma-separated (see [Dashboard](docs/dashboard.md#from-a-phone)) | — |
+| `NTFY_SUJET` | optional: ntfy topic for decision alerts (see [Escalation](docs/pause-and-decisions.md#escalation)) | — |
+| `REVEIL_COMMANDE` | optional: command of the supervising agent opened by `reveiller` (see [Escalation](docs/pause-and-decisions.md#escalation)) | — |
 
-Avec `HISTORIQUE_AGENT`, le tableau affiche la consommation de l'orchestrateur par jour, par projet et par modèle, et la part économisée sur 7 jours.
+With `HISTORIQUE_AGENT`, the dashboard shows the orchestrator's usage per day, per project and per model, and the share saved over 7 days.
 
 ## Documentation
 
-| Page | Contenu |
+| Page | Contents |
 |---|---|
-| [Commandes](docs/commandes.md) | toutes les commandes et leurs options, codes de sortie |
-| [Fonctionnement](docs/fonctionnement.md) | profils, routage, limites, comptes, contexte, `--discret`, cache, `agir`, `lancer`, `meilleur`, `video`, `file`, journal, économie estimée |
-| [Travailleurs](docs/travailleurs.md) | travailleurs disponibles (décembre 2026), offres non retenues, installation des agents, clés d'API |
-| [Conditions d'utilisation](docs/conditions.md) | verdict par fournisseur : conforme, zone grise, interdit |
-| [Filtres de lancer](docs/filtres.md) | familles de filtres, compactage JSON, mesures |
-| [Tableau](docs/tableau.md) | tableau de bord, écritures protégées, accès depuis le téléphone |
-| [Pause et décisions](docs/pause-decisions.md) | pause globale, boîte de décisions, notifications et réveil |
-| [Hôtes GPU](docs/hotes-gpu.md) | notebook GPU comme travailleur, conditions des plates-formes |
-| [Relais manuel](docs/relais-manuel.md) | aller-retour par le presse-papiers avec un chat web gratuit |
+| [Commands](docs/commands.md) | all commands and their options, exit codes |
+| [How it works](docs/how-it-works.md) | profiles, routing, limits, accounts, context, `--discret`, cache, `agir`, `lancer`, `meilleur`, `video`, `file`, log, estimated savings |
+| [Workers](docs/workers.md) | available workers (December 2026), offers not retained, agent installation, API keys |
+| [Terms of use](docs/terms-of-use.md) | verdict per provider: compliant, grey area, forbidden |
+| [Output filters](docs/output-filters.md) | filter families, JSON compaction, measurements |
+| [Dashboard](docs/dashboard.md) | dashboard, protected writes, access from a phone |
+| [Pause and decisions](docs/pause-and-decisions.md) | global pause, decision inbox, notifications and wake-up |
+| [GPU hosts](docs/gpu-hosts.md) | GPU notebook as a worker, platform terms |
+| [Manual relay](docs/manual-relay.md) | clipboard round trip with a free web chat |
 
-## Sécurité
+## Security
 
-- **Ce qui reste sur la machine.** `.env` et le journal (`journal/` : appels, sorties complètes, cache, décisions, hôtes éphémères) restent locaux et sont ignorés par git. Ne partent que les demandes et fichiers envoyés aux travailleurs, et les notifications ntfy si `NTFY_SUJET` est défini.
-- **Ce qui part chez les travailleurs.** La plupart des offres gratuites entraînent leurs modèles sur les données reçues ou n'en disent rien : aucun secret ni code confidentiel. `--discret` ne garde que les travailleurs marqués `"entraine": false`. Le relais manuel refuse un prompt qui contient une valeur secrète connue de nissya.
-- **Tableau.** Il n'écoute que sur `127.0.0.1` ; sans `TABLEAU_JETON`, il reste en lecture seule. Les écritures exigent le jeton (16 caractères au moins) dans l'en-tête `Authorization: Bearer`, comparé en temps constant, depuis la même origine ; au plus dix jetons faux par minute. Qui détient le jeton peut faire exécuter des instructions par des agents qui approuvent tout : le garder secret et ne l'utiliser qu'en HTTPS. Détail : [Tableau](docs/tableau.md#écritures).
-- **Crochet.** Il n'appelle aucun modèle et ne donne aucune décision de permission ; une commande visée par une règle `deny` ou `ask` n'est jamais réécrite ; il ne réécrit que la liste blanche et jamais une commande composée, destructrice, réseau ou de publication. Ne pas autoriser `node …/nissya.mjs lancer` en bloc.
-- **Notifications.** Les messages de bureau et ntfy disent seulement « N décision(s) en attente », jamais la question ni un chemin. Le sujet ntfy fait office de mot de passe : le mettre dans `.env`.
-- **Hôtes GPU.** Le serveur exige une clé générée ; la plate-forme du notebook et Cloudflare voient le trafic.
+- **What stays on the machine.** `.env` and the log (`journal/`: calls, full outputs, cache, decisions, ephemeral hosts) stay local and are ignored by git. Only the requests and files sent to workers leave the machine, plus ntfy notifications if `NTFY_SUJET` is set.
+- **What goes to workers.** Most free offers train their models on the data they receive or say nothing about it: send no secrets and no confidential code. `--discret` keeps only the workers marked `"entraine": false`. The manual relay refuses a prompt that contains a secret value known to nissya.
+- **Dashboard.** It listens only on `127.0.0.1`; without `TABLEAU_JETON`, it stays read-only. Writes require the token (at least 16 characters) in the `Authorization: Bearer` header, compared in constant time, from the same origin; at most ten wrong tokens per minute. Whoever holds the token can have instructions executed by agents that approve everything: keep it secret and use it only over HTTPS. Details: [Dashboard](docs/dashboard.md#write-access).
+- **Hook.** It calls no model and returns no permission decision; a command matched by a `deny` or `ask` rule is never rewritten; it rewrites only allowlisted commands and never a compound, destructive, network or publishing command. Do not allow `node …/nissya.mjs lancer` as a whole.
+- **Notifications.** Desktop and ntfy messages only say « N décision(s) en attente », never the question or a path. The ntfy topic acts as a password: put it in `.env`.
+- **GPU hosts.** The server requires a generated key; the notebook platform and Cloudflare see the traffic.
 
-## Limites
+## Limitations
 
-- nissya ne fait jamais passer un abonnement Claude par un proxy : les conditions d'Anthropic l'interdisent depuis février 2026. Claude Code garde son abonnement ; seuls les travailleurs sont externes.
-- Limites et économies sont estimées à partir du journal local.
-- Hôtes GPU gratuits : héberger un serveur d'inférence derrière un tunnel est exclu sur Colab, Kaggle, SageMaker Studio Lab et Hugging Face ZeroGPU ; permis sur Lightning AI et Modal, sans GPU gratuit durable. Détail et sources : [Conditions des plates-formes](docs/hotes-gpu.md#conditions-des-plates-formes).
-- Vidéo locale : 2 Go au plus (limite de l'API Files) ; au-delà, la découper ou la compresser.
-- Conditions des fournisseurs : lecture à une date donnée, pas un avis juridique (voir [Conditions d'utilisation](docs/conditions.md)).
+- nissya never routes a Claude subscription through a proxy: Anthropic's terms have forbidden it since February 2026. Claude Code keeps its subscription; only the workers are external.
+- Limits and savings are estimated from the local log.
+- Free GPU hosts: hosting an inference server behind a tunnel is ruled out on Colab, Kaggle, SageMaker Studio Lab and Hugging Face ZeroGPU; it is allowed on Lightning AI and Modal, which offer no lasting free GPU. Details and sources: [GPU hosts](docs/gpu-hosts.md).
+- Local video: 2 GB at most (Files API limit); beyond that, split or compress it.
+- Provider terms: a reading at a given date, not legal advice (see [Terms of use](docs/terms-of-use.md)).
 
-## Licence
+## Contributing
 
-Apache-2.0 : voir [LICENSE](LICENSE) et [NOTICE](NOTICE).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md). Report vulnerabilities privately: [SECURITY.md](SECURITY.md).
+
+## License
+
+Apache-2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE).
