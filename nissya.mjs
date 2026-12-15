@@ -677,7 +677,9 @@ function lignesErreur(l, max = 20) {
 }
 async function lancer(opts, commande) {
   if (!commande.length) throw new Error('usage : lancer [--delai s] [--lignes n] [--resumer] [--brut] -- <commande…>');
-  const ligne = commande.map(a => commande.length > 1 && /\s/.test(a) && !a.includes('"') ? `"${a}"` : a).join(' '), max = Number(opts.lignes || 40), delai = Number(opts.delai || 1800);
+  // Un seul argument : une ligne de shell (le crochet passe ainsi la commande). Plusieurs : chaque argument est protégé
+  // (Unix : guillemets simples dès qu'un caractère du shell apparaît ; Windows : guillemets doubles autour d'un espace).
+  const ligne = commande.length === 1 ? commande[0] : commande.map(a => process.platform === 'win32' ? (/\s/.test(a) && !a.includes('"') ? `"${a}"` : a) : (/^[\w@%+=:,./-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(' '), max = Number(opts.lignes || 40), delai = Number(opts.delai || 1800);
   const b = fichierJournal('lancer'), t0 = Date.now(), fam = opts.brut ? null : F.famille(ligne);
   let f = b + '.txt'; for (let k = 2; fs.existsSync(f); k++) f = `${b}-${k}.txt`; // deux lancements dans la même seconde ne partagent pas leur sortie
   // git en anglais : les filtres de lib/filtres.mjs lisent sa forme anglaise.
